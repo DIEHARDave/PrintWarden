@@ -1658,11 +1658,23 @@ async function loadLanes(t) {
   // Only a complete read may drive auto sync: a failed read looks like empty
   // lanes, and syncing that would clear every spool's location
   let ok = true;
+  // lane_data says which spool is assigned to a lane, not whether filament
+  // is in it (HelixScreen keeps the assignment after an unload). AFC's lane
+  // sensors and lane_data's own `loaded: false` decide that.
+  const { present: afc, order, tools, spools, ok: afcOk } = await loadAfcPresence(t);
+  if (!afcOk) ok = false;
   try {
     const db = await getJson(moonrakerUrl(t.p, "/server/database/item?namespace=lane_data"), 4000);
-    t.lanes = mergeLanes(Object.entries(db?.value || {})
+    let entries = Object.entries(db?.value || {})
       .filter(([, v]) => v && typeof v === "object" && ("lane" in v || "spool_id" in v))
-      .map(([key, v]) => ({ key, ...v })))
+      .map(([key, v]) => ({ key, ...v }));
+    // Kiln without AFC: Kiln writes lane1..laneN, and the T0.. records
+    // (virtual tools too, e.g. T8) are left over from AFC, which was switched
+    // off. They name spools that are no longer assigned: no tile for them.
+    if (afcOk && !order.length && entries.some((e) => /^lane\d+$/i.test(e.key))) {
+      entries = entries.filter((e) => !/^T\d+$/.test(e.key));
+    }
+    t.lanes = mergeLanes(entries)
       .sort((a, b) => (+a.lane - +b.lane) || a.key.localeCompare(b.key, undefined, { numeric: true }));
     t.laneState = "ok";
   } catch (e) {
@@ -1671,11 +1683,6 @@ async function loadLanes(t) {
     t.laneState = e.message === "404" ? "none" : "offline";
     if (t.laneState === "offline") ok = false;
   }
-  // lane_data says which spool is assigned to a lane, not whether filament
-  // is in it (HelixScreen keeps the assignment after an unload). AFC's lane
-  // sensors and lane_data's own `loaded: false` decide that.
-  const { present: afc, order, tools, spools, ok: afcOk } = await loadAfcPresence(t);
-  if (!afcOk) ok = false;
   t.lanes.forEach((l) => {
     // lane_data's `lane` is the 0-based physical lane; its T0..T3 keys only
     // match AFC's tools while the map is 1:1, and AFC remaps tools every
@@ -1750,6 +1757,12 @@ async function loadAfcPresence(t) {
     if (!t.afcLanes.length) return { present: m, order, tools, spools, ok };
     const q = ["AFC=lanes", ...t.afcLanes.map(encodeURIComponent)].join("&");
     const st = (await getJson(moonrakerUrl(t.p, "/printer/objects/query?" + q), 4000))?.status || {};
+    // AFC switched off since the object list was read (Kiln's DISABLE_PLUGIN
+    // NAME=afc): Klipper leaves the objects out. Read the list again next time.
+    if (!t.afcLanes.some((o) => o in st)) {
+      t.afcLanes = null;
+      return { present: m, order, tools, spools, ok };
+    }
     order = (st.AFC?.lanes || []).map(String);
     Object.entries(st).forEach(([obj, v]) => {
       if (!obj.startsWith("AFC_lane ")) return;
