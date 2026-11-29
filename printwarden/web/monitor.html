@@ -1703,6 +1703,12 @@ async function loadLanes(t) {
     const p = (afcLane && afc.get(afcLane)) ?? afc.get(l.key) ?? (l.keys || []).map((k) => afc.get(k)).find((v) => v !== undefined);
     l.absent = p === false || (p === undefined && l.loaded === false);
   });
+  // Only physical lanes get a tile: with AFC, a lane_data entry whose lane
+  // index has no AFC lane is a virtual tool (AD5X-2 writes T8 for a tool AFC
+  // mapped onto lane4), not a spool that is inserted anywhere
+  if (order.length) {
+    t.lanes = t.lanes.filter((l) => !/^\d+$/.test(String(l.lane)) || order[+l.lane] !== undefined);
+  }
   // AFC lanes nothing wrote lane_data for still get a tile, from AFC alone
   // (entries without a lane index are matched by key: lane name or tool)
   const seen = new Set(t.lanes.map((l) => l.key));
