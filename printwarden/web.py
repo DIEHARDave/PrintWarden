@@ -205,10 +205,20 @@ async def put_settings(request: web.Request) -> web.Response:
     sup = request.app["sup"]
     try:
         data = await request.json()
+        # Printers renamed on the page: [{"from", "to", "folders"}]. Render history and
+        # baseline always follow the name; folders only when the page said so.
+        raw = data.pop("renames", None) or []
+        names = {p.get("name") for p in data.get("printers") or []}
+        renames = [(str(r["from"]), str(r["to"]), bool(r.get("folders"))) for r in raw]
+        renames = [r for r in renames if r[0] != r[1] and config.NAME_RE.match(r[0]) and r[1] in names]
         config.save_settings(sup.cfg, data)
-    except (ValueError, TypeError) as e:
+    except (ValueError, TypeError, KeyError) as e:
         return web.json_response({"error": str(e)}, status=400)
+    if renames:
+        sup.rename_keys([(a, b) for a, b, _ in renames])
     sup.apply()
+    if any(f for *_, f in renames):
+        await asyncio.to_thread(sup.rename_folders, [(a, b) for a, b, f in renames if f])
     log.info("settings saved from the web page")
     return web.json_response(public_settings(sup.cfg))
 

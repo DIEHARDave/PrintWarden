@@ -476,6 +476,54 @@ class Supervisor:
         found = self.detectors.get(name)
         return found[0] if found else None
 
+    def rename_keys(self, renames: list[tuple[str, str]]) -> None:
+        """Carry a renamed printer's render history and detection baseline over to its
+        new name. Call before apply(), so the new tasks start from them."""
+        for old, new in renames:
+            if old in self.state.data:
+                self.state.data[new] = self.state.data.pop(old) + self.state.data.get(new, [])
+            if old in self.store.data:
+                self.store.data[new] = self.store.data.pop(old)
+        for obj in (self.state, self.store):
+            obj.path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = obj.path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(obj.data, indent=2), encoding="utf-8")
+            tmp.replace(obj.path)
+
+    def rename_folders(self, renames: list[tuple[str, str]]) -> None:
+        """Move a renamed printer's timelapse and flagged-frame folders to its new name
+        (merged into the new folder if one is already there), and update its AI Training
+        records. Blocking: run it in a thread."""
+        from . import training
+        log = logging.getLogger("supervisor")
+        for old, new in renames:
+            for base in (self.cfg.output_dir, self.cfg.detection.flagged_dir):
+                src, dst = base / old, base / new
+                if not src.is_dir():
+                    continue
+                try:
+                    if not dst.exists():
+                        src.rename(dst)
+                    else:
+                        for f in src.iterdir():
+                            target = dst / f.name
+                            if not target.exists():
+                                shutil.move(str(f), str(target))
+                        if not any(src.iterdir()):
+                            src.rmdir()
+                    log.info("renamed folder %s -> %s", src, dst)
+                except OSError as e:
+                    log.error("could not rename folder %s -> %s: %s", src, dst, e)
+            tdir = training.folder(self)
+            for js in tdir.glob("*.json") if tdir.is_dir() else ():
+                try:
+                    rec = json.loads(js.read_text(encoding="utf-8"))
+                    if rec.get("printer") == old:
+                        rec["printer"] = new
+                        js.write_text(json.dumps(rec, indent=2), encoding="utf-8")
+                except (OSError, ValueError) as e:
+                    log.error("could not update %s: %s", js, e)
+
 
 async def serve(cfg: Config) -> None:
     from . import web

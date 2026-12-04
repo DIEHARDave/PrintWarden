@@ -442,9 +442,15 @@
   dialog {
     background: var(--panel); color: var(--text);
     border: 1px solid var(--border); border-radius: 8px;
-    width: min(1000px, calc(100vw - 32px)); padding: 16px;
+    width: min(1500px, calc(100vw - 32px)); padding: 16px;
   }
   dialog::backdrop { background: rgba(0,0,0,.5); }
+  /* Buttons in Settings (and the button that opens it) stand out in blue */
+  dialog button, #settingsBtn {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+  }
+  dialog button:hover, #settingsBtn:hover { filter: brightness(1.15); border-color: var(--accent); }
+  dialog button:disabled { opacity: .55; cursor: default; filter: none; }
   dialog h2 { margin: 0 0 4px; font-size: 15px; }
   dialog p { margin: 0 0 12px; color: var(--muted); }
   .rows { display: grid; gap: 6px; }
@@ -505,6 +511,8 @@
   .row .wsub .wmore { flex-basis: 100%; display: none; flex-wrap: wrap; gap: 4px 10px; }
   .row .wsub.open .wmore { display: flex; }
   .row .wsub.off > :not(.won) { display: none; }
+  /* Timelapse options only for the mode that uses them */
+  .row .wsub:not([data-mode="sync"]) .wsync, .row .wsub:not([data-mode="frames"]) .wframes { display: none; }
   .row .wsub .wnote { font-size: 11px; color: var(--muted); align-self: center; }
   .pwglob label { display: grid; gap: 2px; font-size: 11px; color: var(--muted); }
   .pwglob input, .pwglob select, #pwSubnet {
@@ -567,7 +575,7 @@
   </label>
   <span class="spacer"></span>
   <a class="wlink" id="watchLink" href="label/" target="_blank" rel="noopener" hidden title="AI Training: label frames for the next detector">AI Training</a>
-  <button id="settingsBtn" type="button">Printers…</button>
+  <button id="settingsBtn" type="button">Settings</button>
 </div>
 
 <div class="grid" id="grid"></div>
@@ -576,15 +584,16 @@
 
 <dialog id="settings">
   <h2>Printers</h2>
-  <p>Leave Name empty to use the name set in the printer's Mainsail. Host is the printer's address. Camera and Screen list the cameras and screen pages set up in the printer's Mainsail (its Moonraker webcam list); pick Custom… to type a path on that host or a full URL instead. The camera picked here is also the one the server checks for failures. Changes are saved in this browser.</p>
+  <p>Leave Name empty to use the name set in the printer's Mainsail. With AI Monitoring on, the name is also the printer's folder name on the server. Host is the printer's address. Camera and Screen list the cameras and screen pages set up in the printer's Mainsail (its Moonraker webcam list); pick Custom… to type a path on that host or a full URL instead. The camera picked here is also the one the server checks for failures. Changes are saved in this browser.</p>
   <div class="rows" id="rows"></div>
+  <div class="actions"><button type="button" id="addRow">Add printer</button></div>
   <label class="spoolman-url">Spoolman <input type="text" id="spoolmanUrl" placeholder="http://192.168.1.20:7912 (empty = off)"></label>
   <label class="spoolman-auto" title="When filament goes in or comes out, set the spool's Location in Spoolman to the printer and lane without pressing Sync. Runs while this page is open in a browser."><input type="checkbox" id="autoSync"> Auto sync spool locations while this page is open</label>
   <label class="spoolman-auto" title="Leave moonraker-timelapse's per-layer commands (TIMELAPSE_TAKE_FRAME and the SET_GCODE_VARIABLE that resets it) out of the Console row, as Mainsail does by default."><input type="checkbox" id="hideTimelapse"> Hide timelapse lines in the console</label>
   <label class="spoolman-auto" title="Leave AFC's SET_WEIGHT LANE=... commands (the spool weight updates sent while printing) out of the Console row."><input type="checkbox" id="hideWeight"> Hide AFC SET_WEIGHT lines in the console</label>
   <section id="pwSet" hidden>
     <h2>Detection, alerts and timelapses</h2>
-    <p>Each printer's row above has its server settings under it: tick <b>Watch</b> to have the PrintWarden server handle it. Timelapse: <b>Render frames</b> renders moonraker-timelapse frames on the server; <b>Copy videos</b> copies finished videos from printers that render on-device (Snapmaker U1). <b>Spaghetti</b> (Obico's model) and <b>Moved parts</b> each have their own setting: <b>Alert</b> notifies; <b>Alert + pause</b> also pauses the print. These live on the server, so they apply to everyone, and Save applies them at once. <span id="pwModel"></span></p>
+    <p>Each printer's row above has its server settings under it: tick <b>AI Monitoring</b> to have the PrintWarden server handle it. Timelapse: <b>Render frames</b> renders moonraker-timelapse frames on the server; <b>Copy videos</b> copies finished videos from printers that render on-device (Snapmaker U1). <b>Spaghetti</b> (Obico's model) and <b>Moved parts</b> each have their own setting: <b>Alert</b> notifies; <b>Alert + pause</b> also pauses the print. These live on the server, so they apply to everyone, and Save applies them at once. <span id="pwModel"></span></p>
     <div class="actions">
       <input id="pwSubnet" style="width:150px" placeholder="192.168.1.0/24">
       <button type="button" id="pwScan" title="Look for Moonraker on port 7125 across the subnet">Find printers</button>
@@ -606,7 +615,6 @@
     <p style="margin-top:10px">The webhook URL is never shown again once saved, here or anywhere else; paste a new one to replace it. Scoring follows Obico's failure detection: the first 30 checks of a print (5 min at 10 s) only learn what the print normally looks like; its thresholds are tuned for 10 s. Moved parts compares the last 2 minutes of snapshots with the 2 minutes before.</p>
   </section>
   <div class="actions">
-    <button type="button" id="addRow">Add printer</button>
     <button type="button" id="resetRows">Reset to defaults</button>
     <button type="button" id="exportSettings" title="Save all settings (printers and view) to a file">Export…</button>
     <button type="button" id="importSettings" title="Load settings from an exported file">Import…</button>
@@ -620,7 +628,7 @@
 
 <script>
 // ---------------------------------------------------------------------
-// Default printers. Edit here, or use "Printers…" in the page.
+// Default printers. Edit here, or use "Settings" in the page.
 // name: "" = use the printer name set in its Mainsail; anything else overrides it
 // stream: MJPEG path on the host (or a full http:// URL)
 // screen: remote screen page ("" = none). Zmod and U1 serve it at /screen/
@@ -628,7 +636,7 @@
 // rotate: 0, 90, 180, 270   flip: true mirrors horizontally
 // ---------------------------------------------------------------------
 // Empty: a browser without a saved list starts from the server's printers
-// (config.yaml), or from Printers… → Find printers. Entries added here
+// (config.yaml), or from Settings → Find printers. Entries added here
 // later are appended once to lists saved before.
 const DEFAULT_PRINTERS = [];
 // Names this page shipped with before it read them from Mainsail. A saved
@@ -824,7 +832,7 @@ async function loadMainsailMeta(t) {
 // Auto backing, the same dark box for every logo so they all match:
 //   "none" - corners are opaque, so the logo brings its own (dark) background
 //   "dark" - everything else
-// (Printers… → Logo box can still set Light or None per printer.)
+// (Settings → Logo box can still set Light or None per printer.)
 function logoBacking(img) {
   const W = 64, H = 64;
   try {
@@ -1116,7 +1124,7 @@ function buildGrid() {
             <img class="clogo" alt="" hidden>
             <div class="ctext"><div class="cstatus">Connecting…</div><div class="cfile"></div></div>
           </div>
-          <span class="copen"><span>OPEN MAINSAIL</span></span>
+          <span class="copen"><span>OPEN PRINTER</span></span>
         </a>
         <div class="cprev"></div>
       </div>
@@ -1966,7 +1974,7 @@ function renderSpools(t) {
   // Footer: whether Spoolman's locations match, and the Sync button
   let text = "", warn = false;
   const plan = canSync(t) ? syncPlan(t) : { changes: [], conflicts: [] };
-  if (!spoolmanBase) text = "Spoolman off (Printers…)";
+  if (!spoolmanBase) text = "Spoolman off (Settings)";
   else if (!spoolmanOk) { text = "Spoolman unreachable"; warn = true; }
   else if (t.laneState === "offline") text = "";
   else {
@@ -2288,7 +2296,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) fetc
 // --- Server settings --------------------------------------------------
 // The server's own settings, shown when this page is served by
 // PrintWarden. Per-printer ones sit under each printer's row in the
-// Printers… dialog (matched by host); the rest are in their own section.
+// Settings dialog (matched by host); the rest are in their own section.
 // Save writes them to the server before the browser-side list.
 let pwSettings = null, pwOriginal = "", pwHookClear = false;
 // Order-free form of a server printer list, to tell whether anything changed
@@ -2305,21 +2313,22 @@ function pwBlank(host = "", name = "") {
 function wsubHtml(host) {
   const w = pwSettings.printers.find((p) => p.host === host);
   const p = w || pwBlank(host);
-  return `<div class="wsub${w ? "" : " off"}" data-whost="${esc(w ? host : "")}">
-    <label class="won" title="Let the server render this printer's timelapses and watch its prints"><input type="checkbox" data-w="on"${w ? " checked" : ""}> Watch</label>
+  // The server's name for the printer (its folder name too) is the row's Name;
+  // data-wname keeps the name it had, so a change can offer to move its folders
+  return `<div class="wsub${w ? "" : " off"}" data-whost="${esc(w ? host : "")}" data-wname="${esc(w ? p.name : "")}" data-mode="${esc(p.mode)}">
+    <label class="won" title="Let the server render this printer's timelapses and watch its prints"><input type="checkbox" data-w="on"${w ? " checked" : ""}> AI Monitoring</label>
     <label>Timelapse<select data-w="mode">${pwOpts(PW_TL, p.mode)}</select></label>
+    <label class="wframes">Frame download<select data-w="fetch">${pwOpts([["files", "One by one"], ["zip", "As one zip"]], p.fetch)}</select></label>
+    <label class="wsync">Video folder<input type="text" data-w="sync_root" value="${esc(p.sync_root)}"></label>
+    <label class="wsync">Delete after copying<select data-w="delete_after_sync">${pwOpts([["false", "No"], ["true", "Yes"]], String(p.delete_after_sync))}</select></label>
     <label title="Obico's spaghetti model">Spaghetti<select data-w="detect">${pwOpts(PW_DT, p.detect)}</select></label>
     <label title="Raise to catch failures sooner, lower if this printer gives false alarms">Sensitivity<input type="number" data-w="sensitivity" step="0.1" min="0.1" max="5" value="${esc(p.sensitivity)}"></label>
     <label title="A part that moved, tipped over or came off the bed">Moved parts<select data-w="motion">${pwOpts(PW_DT, typeof p.motion === "boolean" ? (p.motion ? "alert" : "off") : p.motion)}</select></label>
     <label>Moved sensitivity<input type="number" data-w="motion_sensitivity" step="0.1" min="0.1" max="5" value="${esc(p.motion_sensitivity)}"></label>
-    <button type="button" data-wmore title="More server options">⋯</button>
+    <button type="button" data-wmore title="Moonraker port and API key">⋯</button>
     <div class="wmore">
-      <label title="Also the printer's folder for finished timelapses">Server name<input type="text" data-w="name" value="${esc(w ? p.name : "")}" placeholder="from the printer name"></label>
       <label>Moonraker port<input type="number" data-w="port" value="${esc(p.port)}"></label>
       <label>API key<input type="password" autocomplete="off" data-w="api_key" value="${esc(p.api_key)}" placeholder="only if Moonraker needs one"></label>
-      <label>Frame download<select data-w="fetch">${pwOpts([["files", "One by one"], ["zip", "As one zip"]], p.fetch)}</select></label>
-      <label>Video folder (copy mode)<input type="text" data-w="sync_root" value="${esc(p.sync_root)}"></label>
-      <label>Delete after copying<select data-w="delete_after_sync">${pwOpts([["false", "No"], ["true", "Yes"]], String(p.delete_after_sync))}</select></label>
     </div></div>`;
 }
 const rowHost = (r) => r.querySelector('[data-k="host"]').value.trim();
@@ -2440,7 +2449,7 @@ async function pwLoad() {
   attachWsubs();
 }
 // The server's printer list, read back from the rows
-function pwReadPrinters() {
+function pwReadPrinters(renames = []) {
   const out = [], used = new Set();
   for (const r of $("rows").querySelectorAll("[data-row]")) {
     const host = rowHost(r), sub = r.querySelector(".wsub");
@@ -2458,12 +2467,15 @@ function pwReadPrinters() {
     });
     const cam = r.querySelector('[data-pick="cam"]').value;
     if (cam !== "__custom") p.webcam = cam;
-    let name = p.name || r.querySelector('[data-k="name"]').value.trim()
-      || tiles.find((t) => t.p.host === host)?.mainsailName || host;
-    name = name.replace(/[^A-Za-z0-9 ._-]/g, "-").slice(0, 40);
-    while (used.has(name.toLowerCase())) name += "-2";
+    // One name: the row's Name, else the printer's Mainsail name. While that
+    // is not known yet (printer offline) the server keeps the name it has.
+    const old = sub.dataset.wname || "";
+    let name = r.querySelector('[data-k="name"]').value.trim() || mainsailNameFor(host) || old || host;
+    name = name.replace(/[^A-Za-z0-9 ._-]/g, "-").replace(/^[^A-Za-z0-9]+/, "").slice(0, 40) || host;
+    while (used.has(name.toLowerCase())) name = name.slice(0, 38) + "-2";
     used.add(name.toLowerCase());
     p.name = name;
+    if (old && old !== name) renames.push({ from: old, to: name });
     out.push(p);
   }
   return out;
@@ -2475,6 +2487,7 @@ $("rows").addEventListener("click", (e) => {
 $("rows").addEventListener("change", (e) => {
   const sub = e.target.closest(".wsub");
   if (sub && e.target.dataset.w === "on") sub.classList.toggle("off", !e.target.checked);
+  if (sub && e.target.dataset.w === "mode") sub.dataset.mode = e.target.value;
 });
 $("pwScan").addEventListener("click", async () => {
   const btn = $("pwScan");
@@ -2513,8 +2526,9 @@ $("pwTest").addEventListener("click", async () => {
 async function pwSave() {
   if (!pwSettings) return true;
   const hook = $("pwWebhook").value.trim();
+  const renames = [];
   const next = {
-    printers: pwReadPrinters(),
+    printers: pwReadPrinters(renames),
     detection: { interval: Number($("pwInterval").value), threads: Number($("pwThreads").value) },
     notify: { console: $("pwConsole").value === "1" },
   };
@@ -2525,6 +2539,12 @@ async function pwSave() {
     && next.detection.interval === pwSettings.detection.interval && next.detection.threads === pwSettings.detection.threads
     && next.notify.console === pwSettings.notify.console && !("discord_webhook" in next.notify);
   if (same) return true;
+  // A renamed printer: offer to move its server folders (timelapses, flagged
+  // frames) to the new name; otherwise they stay under the old one
+  renames.forEach((r) => r.folders = confirm(`"${r.from}" is now called "${r.to}".\n\n`
+    + `Rename its folders on the PrintWarden server too (timelapses and flagged frames)?\n\n`
+    + `OK: move them to "${r.to}".\nCancel: leave them under "${r.from}"; new files go to "${r.to}".`));
+  if (renames.length) next.renames = renames;
   try {
     const res = await fetch("api/settings", { method: "PUT", headers: { "Content-Type": "application/json" },
       body: JSON.stringify(next) });

@@ -233,6 +233,7 @@ class Detector:
             try:
                 await self.poll_state()
                 self.online = True
+                self.error = ""        # reached the printer: an old connection error is over
                 if self.state == "printing" and (self.printer.detect != "off"
                                                  or self.printer.motion != "off"):
                     await self.check()
