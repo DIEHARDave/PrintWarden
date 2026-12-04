@@ -172,6 +172,12 @@
     object-fit: var(--fit, contain);
     display: block;
   }
+  .video iframe.cam {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    border: 0;
+    pointer-events: none; /* a click on the tile enlarges it */
+  }
   /* The printer's Mainsail sidebar logo, top left of the camera frame.
      Sized by height so wide wordmarks keep their shape. The backing is
      picked per logo (see logoBacking): light behind dark artwork, dark
@@ -786,6 +792,8 @@ let hideWeight = store.get("hideWeight", true);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// camera-streamer's WebRTC player page (the Snapmaker U1's /webcam/webrtc)
+const isWebrtc = (stream) => /\/webrtc\/?$/i.test(stream || "");
 function streamUrl(p) {
   if (/^https?:\/\//i.test(p.stream)) return p.stream;
   const path = p.stream.startsWith("/") ? p.stream : "/" + p.stream;
@@ -1233,6 +1241,19 @@ function buildGrid() {
     loadMainsailMeta(t);
     t.img.style.transform = imgTransform(p);
     t.lov.style.transform = imgTransform(p);
+    if (isWebrtc(p.stream)) {
+      // WebRTC (hardware H.264): the printer's own player page in a frame.
+      // Far lighter on the printer than MJPEG; the Snapmaker U1 shuts a
+      // print down under a live MJPEG viewer.
+      const f = document.createElement("iframe");
+      f.className = "cam";
+      f.allow = "autoplay";
+      f.title = displayName(t) + " camera";
+      f.style.transform = imgTransform(p);
+      t.img.replaceWith(f);
+      t.webrtc = f;
+      t.msg.style.display = "none";
+    }
     // Watch what is inside each row, not the row itself: the row is held at the
     // tallest copy's height, so content shrinking (Activity closed) would go unseen
     el.querySelectorAll(".rbody > *").forEach((c) => rowObserver.observe(c));
@@ -1269,12 +1290,22 @@ function buildGrid() {
 
 function startStream(t) {
   if (t.p.show === false || document.hidden || !showRow("cam")) return;
+  if (t.webrtc) {
+    const u = streamUrl(t.p);
+    if (t.webrtc.getAttribute("src") !== u) t.webrtc.src = u;
+    return;
+  }
   // Cache-buster so a reconnect opens a fresh stream instead of a stale one
   const url = streamUrl(t.p);
   t.img.src = url + (url.includes("?") ? "&" : "?") + "_t=" + Date.now();
 }
 function stopStream(t) {
   clearTimeout(t.retry);
+  if (t.webrtc) {
+    // Dropping the frame ends the session, freeing one of the printer's few WebRTC slots
+    t.webrtc.removeAttribute("src");
+    return;
+  }
   // Dropping src closes the MJPEG connection, so a printer isn't streaming to a hidden tab
   t.img.removeAttribute("src");
   t.img.src = "data:,";
@@ -2369,12 +2400,12 @@ function attachWsubs() {
 }
 // --- camera / screen pickers ---
 // Filled from the printer's Moonraker webcam list. Cameras give the MJPEG
-// stream this page shows (and the webcam name the server checks); iframe
-// entries are screen pages. A value that matches none stays as Custom….
+// stream or camera-streamer WebRTC page this page shows (and the webcam name
+// the server checks); iframe entries are screen pages. A value that matches none stays as Custom….
 const camLists = {};   // host -> Promise of the webcam list
 function camStream(c) {
   const url = c.stream_url || "";
-  if (/^webrtc-camerastreamer/.test(c.service || "") && /\/webrtc\/?$/.test(url)) return url.replace(/webrtc\/?$/, "stream.mjpg");
+  if (/^webrtc-camerastreamer/.test(c.service || "") && isWebrtc(url)) return url.replace(/\/$/, "");
   return ["mjpegstreamer", "mjpegstreamer-adaptive", "uv4l-mjpeg"].includes(c.service) ? url : "";
 }
 // Path on the printer, so "/webcam/x" and "http://<host>/webcam/x" compare equal
@@ -2411,12 +2442,16 @@ async function loadPick(r) {
   const pages = cams.filter((c) => c.service === "iframe");
   // The camera whose stream this row already uses; a row still on the page's
   // default guess takes the server's webcam, or else the first camera
-  let pick = videos.find((c) => camStream(c) && samePath(camStream(c), stream.value, host));
+  // A row still on camera-streamer's stream.mjpg (older pages swapped WebRTC
+  // for it) matches its WebRTC entry and moves to the lighter player
+  const sameCam = (c) => samePath(camStream(c), stream.value, host)
+    || (isWebrtc(camStream(c)) && samePath(camStream(c).replace(/webrtc$/i, "stream.mjpg"), stream.value, host));
+  let pick = videos.find((c) => camStream(c) && sameCam(c));
   if (!pick && stream.value.trim() === "/webcam/?action=stream") {
     const want = pwSettings?.printers.find((x) => x.host === host)?.webcam;
     pick = videos.find((c) => camStream(c) && (want ? c.name === want : true));
   }
-  camSel.innerHTML = videos.map((c) => `<option value="${esc(c.name)}" data-stream="${esc(camStream(c))}"${camStream(c) ? "" : " disabled"}${c === pick ? " selected" : ""}>${esc(c.name)}${camStream(c) ? "" : " (no MJPEG stream)"}</option>`).join("")
+  camSel.innerHTML = videos.map((c) => `<option value="${esc(c.name)}" data-stream="${esc(camStream(c))}"${camStream(c) ? "" : " disabled"}${c === pick ? " selected" : ""}>${esc(c.name)}${camStream(c) ? "" : " (no stream this page can show)"}</option>`).join("")
     + `<option value="__custom"${pick ? "" : " selected"}>Custom…</option>`;
   if (pick) stream.value = camStream(pick);
   const page = pages.find((c) => samePath(c.stream_url, screen.value, host));
@@ -2583,6 +2618,27 @@ async function pwSave() {
 
 // --- enlarged view ----------------------------------------------------
 function openZoom(t) {
+  if (t.webrtc) {
+    // The printer's player, enlarged. The tile's own session pauses meanwhile,
+    // so zooming takes no extra WebRTC slot (the U1 serves four).
+    stopStream(t);
+    zoomCam = t;
+    $("zoomCap").textContent = displayName(t);
+    $("zoomHint").textContent = "";
+    $("zoomImg").style.display = "none";
+    const box = document.createElement("div");
+    box.className = "zframe";
+    box.style.setProperty("--zoom-ar", view.ar);
+    const f = document.createElement("iframe");
+    f.title = displayName(t) + " camera";
+    f.allow = "autoplay; fullscreen";
+    f.style.transform = imgTransform(t.p);
+    f.src = streamUrl(t.p);
+    box.appendChild(f);
+    $("zoom").appendChild(box);
+    $("zoom").classList.add("open");
+    return;
+  }
   $("zoomCap").textContent = displayName(t);
   $("zoomHint").textContent = "";
   $("zoomImg").style.display = "";
@@ -2609,7 +2665,9 @@ function openScreenZoom(t) {
   requestAnimationFrame(() => fitFrame(box, f, t.screenSize));
 }
 let zoomScreen = null;
+let zoomCam = null;   // a WebRTC tile paused while its camera is enlarged
 function closeZoom() {
+  if (zoomCam) { const t = zoomCam; zoomCam = null; startStream(t); }
   $("zoom").classList.remove("open");
   $("zoomImg").src = "data:,";
   $("zoom").querySelectorAll(".zframe").forEach((f) => f.remove());
