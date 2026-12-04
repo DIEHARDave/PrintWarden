@@ -824,6 +824,12 @@ async function getJson(url, ms = 5000) {
 // Mainsail keeps the name in Moonraker's database and a custom logo at
 // config/.theme/sidebar-logo.*; without one it shows its own /img/logo.svg.
 async function loadMainsailMeta(t) {
+  // Camera orientation from the printer's Moonraker webcam settings
+  getCams(t.p.host).then((cams) => {
+    const videos = (cams || []).filter((c) => c.service !== "iframe");
+    t.cam = videos.find((c) => samePath(c.stream_url, t.p.stream, t.p.host) || samePath(camStream(c), t.p.stream, t.p.host)) || videos[0];
+    applyOrientation(t);
+  });
   try {
     const general = await getJson(moonrakerUrl(t.p, "/server/database/item?namespace=mainsail&key=general"));
     if (general?.value?.printername) t.mainsailName = general.value.printername;
@@ -885,11 +891,27 @@ function setName(t) {
   if (t.frame) t.frame.title = displayName(t) + " screen";
 }
 
-function imgTransform(p) {
+// The camera's orientation: this page's setting for the printer when it has
+// one, else the printer's own Moonraker webcam config (rotation, flips), the
+// one Mainsail and Fluidd use.
+function imgTransform(p, cam) {
   const parts = [];
-  if (p.rotate) parts.push(`rotate(${p.rotate}deg)`);
-  if (p.flip) parts.push("scaleX(-1)");
+  if (p.rotate || p.flip || !cam) {
+    if (p.rotate) parts.push(`rotate(${p.rotate}deg)`);
+    if (p.flip) parts.push("scaleX(-1)");
+  } else {
+    if (cam.rotation) parts.push(`rotate(${cam.rotation}deg)`);
+    if (cam.flip_horizontal) parts.push("scaleX(-1)");
+    if (cam.flip_vertical) parts.push("scaleY(-1)");
+  }
   return parts.join(" ");
+}
+// The detection boxes turn with the video, since they come from the same camera
+function applyOrientation(t) {
+  const tr = imgTransform(t.p, t.cam);
+  t.img.style.transform = tr;
+  t.lov.style.transform = tr;
+  if (t.webrtc) t.webrtc.style.transform = tr;
 }
 
 // --- view controls ----------------------------------------------------
@@ -2632,7 +2654,7 @@ function openZoom(t) {
     const f = document.createElement("iframe");
     f.title = displayName(t) + " camera";
     f.allow = "autoplay; fullscreen";
-    f.style.transform = imgTransform(t.p);
+    f.style.transform = imgTransform(t.p, t.cam);
     f.src = streamUrl(t.p);
     box.appendChild(f);
     $("zoom").appendChild(box);
@@ -2642,7 +2664,7 @@ function openZoom(t) {
   $("zoomCap").textContent = displayName(t);
   $("zoomHint").textContent = "";
   $("zoomImg").style.display = "";
-  $("zoomImg").style.transform = imgTransform(t.p);
+  $("zoomImg").style.transform = imgTransform(t.p, t.cam);
   $("zoomImg").src = t.img.src;
   $("zoom").classList.add("open");
 }
