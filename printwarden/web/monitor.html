@@ -253,6 +253,8 @@
   .aimon .allframes:hover { text-decoration: underline; }
   .aimon .thumbs a:hover img { outline: 2px solid var(--accent); }
   .aimon .tw { position: relative; flex: none; display: block; }
+  /* Every thumbnail listed still needs a review: highlight behind it */
+  .aimon .thumbs .tw { padding: 2px; border-radius: 5px; background: color-mix(in srgb, var(--warn) 55%, transparent); }
   .aimon .tw svg.tov { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .aimon .tw .lb {
     position: absolute; right: 2px; top: 2px; padding: 0 4px; border-radius: 3px;
@@ -270,6 +272,20 @@
   }
   .bar a.wlink:hover { border-color: var(--accent); }
   .bar a.wlink[hidden], .bar label[hidden] { display: none; }
+  /* Frames waiting on the AI Training page: the link glows and shows how many */
+  .bar a.wlink.pending { border-color: var(--warn); animation: wglow 1.6s ease-in-out infinite; }
+  .bar a.wlink .wcount {
+    display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px;
+    background: var(--warn); color: #000; font-size: 11px; font-weight: 600; text-align: center;
+  }
+  .bar a.wlink .wcount:empty { display: none; }
+  @keyframes wglow {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warn) 0%, transparent); }
+    50% { box-shadow: 0 0 10px 2px color-mix(in srgb, var(--warn) 70%, transparent); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar a.wlink.pending { animation: none; box-shadow: 0 0 6px 1px color-mix(in srgb, var(--warn) 60%, transparent); }
+  }
   .video .msg {
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
@@ -574,7 +590,7 @@
     </select>
   </label>
   <span class="spacer"></span>
-  <a class="wlink" id="watchLink" href="label/" target="_blank" rel="noopener" hidden title="AI Training: label frames for the next detector">AI Training</a>
+  <a class="wlink" id="watchLink" href="label/" target="_blank" rel="noopener" hidden title="AI Training: label frames for the next detector">AI Training<span class="wcount" id="watchCount"></span></a>
   <button id="settingsBtn" type="button">Settings</button>
 </div>
 
@@ -2268,7 +2284,7 @@ async function fetchWatch() {
     const data = res.ok ? await res.json() : null;
     if (!Array.isArray(data?.printers)) throw new Error("no PrintWarden server here");
     watchOn = true;
-    watchMeta = { interval: data.interval, model_ready: data.model_ready, model_error: data.model_error };
+    watchMeta = { interval: data.interval, model_ready: data.model_ready, model_error: data.model_error, to_review: data.to_review || 0 };
     tiles.forEach((t) => {
       t.watch = data.printers.find((w) => w.host === t.p.host) || null;
       renderWatch(t);
@@ -2282,9 +2298,13 @@ async function fetchWatch() {
     watchOn = false;
   }
   $("watchLink").hidden = !watchOn;
+  const due = watchOn ? watchMeta?.to_review || 0 : 0;
+  $("watchLink").classList.toggle("pending", due > 0);
+  $("watchCount").textContent = due ? String(due) : "";
   if (was !== watchOn) { applyRows(); if (fitting()) scheduleFit(); }
-  $("watchLink").title = !watchMeta ? "" : watchMeta.model_error ? "Detection model: " + watchMeta.model_error
-    : watchMeta.model_ready ? `Checking every ${watchMeta.interval}s while printing` : "Detection model loads on first print";
+  $("watchLink").title = (due ? `${due} frame${due > 1 ? "s" : ""} to review. ` : "")
+    + (!watchMeta ? "" : watchMeta.model_error ? "Detection model: " + watchMeta.model_error
+    : watchMeta.model_ready ? `Checking every ${watchMeta.interval}s while printing` : "Detection model loads on first print");
   return watchOn;
 }
 async function pollWatch() {

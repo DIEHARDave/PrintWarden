@@ -232,32 +232,65 @@ def _export_empty() -> bytes:
     return buf.getvalue()
 
 
-_reviewed: tuple = (None, set())
+_reviewed: tuple = (None, set(), set())
 
 
-def reviewed_flagged(sup) -> set:
-    """(printer, file) of every flagged frame that has been labelled on the AI Training page
-    (shows a problem / looks fine / not sure). Cached until the training folder changes."""
+def _scan(sup) -> tuple:
+    """Read the training folder once per change: (key, reviewed flagged frames,
+    (printer, source) of training frames still without a verdict)."""
     global _reviewed
     d = folder(sup)
     if not d.exists():
-        return set()
+        return (None, set(), set())
     key = (d.stat().st_mtime, max((p.stat().st_mtime for p in d.glob("*.json")), default=0))
     if _reviewed[0] != key:
-        done = set()
+        done, unlabelled = set(), set()
         for js in d.glob("*.json"):
             rec = _read(js)
             src = str(rec.get("source", ""))
             if src.startswith("flagged/") and rec.get("verdict"):
                 done.add((rec.get("printer"), src[len("flagged/"):]))
-        _reviewed = (key, done)
-    return _reviewed[1]
+            if rec.get("id") and not rec.get("verdict"):
+                unlabelled.add((rec.get("printer"), src or rec["id"]))
+        _reviewed = (key, done, unlabelled)
+    return _reviewed
+
+
+def reviewed_flagged(sup) -> set:
+    """(printer, file) of every flagged frame that has been labelled on the AI Training page
+    (shows a problem / looks fine / not sure). Cached until the training folder changes."""
+    return _scan(sup)[1]
+
+
+def pending_flagged(sup) -> list[dict]:
+    """Flagged frames of every print, on all printers, not yet labelled; newest first."""
+    done = reviewed_flagged(sup)
+    out = []
+    for p in sup.cfg.printers:
+        d = sup.cfg.detection.flagged_dir / p.name
+        if d.is_dir():
+            out += [{"printer": p.name, "file": f.name} for f in d.glob("*.jpg")
+                    if (p.name, f.name) not in done]
+    # File names start with the time (YYYYmmdd_HHMMSS), so they sort by time
+    return sorted(out, key=lambda x: x["file"], reverse=True)
+
+
+def to_review(sup) -> int:
+    """Frames still waiting on the AI Training page: unlabelled flagged frames plus
+    training frames without a verdict (a flagged frame opened but not saved counts once)."""
+    pending = {(x["printer"], "flagged/" + x["file"]) for x in pending_flagged(sup)}
+    return len(pending | _scan(sup)[2])
+
+
+async def pending(request: web.Request) -> web.Response:
+    return web.json_response({"items": pending_flagged(request.app["sup"])})
 
 
 def routes() -> list:
     return [
         web.get("/api/training", listing),
         web.get("/api/training/labels", labels),
+        web.get("/api/training/pending", pending),
         web.get("/api/training/export.zip", export),
         web.post("/api/training/capture", capture),
         web.post("/api/training/from-flagged", from_flagged),

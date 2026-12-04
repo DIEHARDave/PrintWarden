@@ -67,6 +67,11 @@ textarea { width: 100%; min-height: 60px; font: inherit; font-size: 13px; color:
 .item:hover { border-color: var(--accent); text-decoration: none; }
 .item img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
 .item div { padding: 6px 8px; font-size: 12.5px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+/* Frames that still need a review: highlighted behind the image */
+.item.todo { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 22%, var(--panel)); box-shadow: 0 0 0 1px var(--warn); }
+.item.todo img { margin: 4px 4px 0; width: calc(100% - 8px); border-radius: 5px; }
+.gsec { grid-column: 1 / -1; margin: 6px 0 -4px; font-size: 14px; }
+.gsec .hint { font-weight: normal; margin-left: 8px; }
 .chip { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
 .chip.problem { color: var(--bad); } .chip.fine { color: var(--ok); } .chip.none { color: var(--warn); }
 .center { padding: 60px 16px; text-align: center; color: var(--muted); }
@@ -325,17 +330,29 @@ $("refUse").addEventListener("click", () => {
 
 // ---------- list ----------
 async function showList() {
-  const d = await api("api/training");
+  const [d, pend] = await Promise.all([api("api/training"), api("api/training/pending")]);
   $("title").textContent = "AI Training";
   const done = d.items.filter((i) => i.verdict).length;
-  $("meta").textContent = `${d.items.length} frame${d.items.length === 1 ? "" : "s"}, ${done} labelled`;
+  // Flagged frames from earlier prints not labelled yet, unless already opened (a training frame)
+  const opened = new Set(d.items.map((i) => `${i.printer}/${i.source}`));
+  const todo = pend.items.filter((f) => !opened.has(`${f.printer}/flagged/${f.file}`));
+  const waiting = todo.length + d.items.length - done;
+  $("meta").textContent = `${d.items.length} frame${d.items.length === 1 ? "" : "s"}, ${done} labelled`
+    + (waiting ? ` · ${waiting} to review` : "");
   $("listHint").textContent = d.items.length
     ? "Frames taken with the camera button on PrintWarden, or copied from flagged frames. Click one to label it. Export downloads the labelled ones as a YOLO dataset."
     : "No frames yet. Use the camera button at the bottom of a printer's camera on PrintWarden, or a flagged frame in its Activity list.";
-  $("gallery").innerHTML = d.items.map((i) => {
+  const todoHtml = todo.map((f) => {
+    const m = f.file.match(/^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})_([a-z]+)\.jpg$/);
+    const t = m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).toLocaleString() : f.file;
+    const src = `api/printers/${encodeURIComponent(f.printer)}/flagged/${encodeURIComponent(f.file)}`;
+    return `<a class="item todo" href="label/?flagged=${encodeURIComponent(f.printer + "/" + f.file)}"><img loading="lazy" src="${src}" alt="">
+      <div><b>${esc(f.printer)}</b><span class="chip none">to review</span>${m ? `<span class="chip">${esc(KINDS[m[7]] || m[7])}</span>` : ""}<span class="chip">${esc(t)}</span></div></a>`;
+  }).join("");
+  $("gallery").innerHTML = (todo.length ? `<h2 class="gsec">To review (${todo.length})<span class="hint">Flagged frames from finished prints. Mark each as a problem, fine or not sure.</span></h2>${todoHtml}<h2 class="gsec">Training frames</h2>` : "") + d.items.map((i) => {
     const counts = {};
     (i.boxes || []).forEach((b) => { counts[b.label] = (counts[b.label] || 0) + 1; });
-    return `<a class="item" href="label/?id=${encodeURIComponent(i.id)}"><img loading="lazy" src="api/training/${encodeURIComponent(i.id)}.jpg" alt="">
+    return `<a class="item${i.verdict ? "" : " todo"}" href="label/?id=${encodeURIComponent(i.id)}"><img loading="lazy" src="api/training/${encodeURIComponent(i.id)}.jpg" alt="">
       <div><b>${esc(i.printer)}</b><span class="chip ${i.verdict || "none"}">${i.verdict ? esc(i.verdict) : "not labelled"}</span>
       ${Object.entries(counts).map(([k, n]) => `<span class="chip">${esc(LABELS[k] || k)}${n > 1 ? " ×" + n : ""}</span>`).join("")}
       <span class="chip">${esc(when(i.taken))}</span></div></a>`;
@@ -350,6 +367,8 @@ async function showFrames(printer) {
   const st = await api("api/status");
   const p = st.printers.find((x) => x.name === printer);
   if (!p) throw new Error(`no printer ${printer}`);
+  // The print is over (or nothing left to review): its frames are in the main list
+  if (!p.flagged.length) return showList();
   $("title").textContent = `${printer}: flagged frames`;
   $("meta").textContent = [p.print_started ? `print started ${when(p.print_started)}` : "", p.filename,
     `${p.flagged.length} frame${p.flagged.length === 1 ? "" : "s"}`].filter(Boolean).join(" · ");
@@ -360,7 +379,7 @@ async function showFrames(printer) {
     const t = m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).toLocaleString() : f;
     const kind = m ? (KINDS[m[7]] || m[7]) : "";
     const src = `api/printers/${encodeURIComponent(printer)}/flagged/${encodeURIComponent(f)}`;
-    return `<a class="item" href="label/?flagged=${encodeURIComponent(printer + "/" + f)}"><img loading="lazy" src="${src}" alt="">
+    return `<a class="item todo" href="label/?flagged=${encodeURIComponent(printer + "/" + f)}"><img loading="lazy" src="${src}" alt="">
       <div><span class="chip ${m && /fail|paused|moved/.test(m[7]) ? "problem" : "none"}">${esc(kind)}</span><span class="chip">${esc(t)}</span></div></a>`;
   }).join("") || '<p class="hint">No flagged frames for this print.</p>';
   $("loading").hidden = true; $("list").hidden = false;

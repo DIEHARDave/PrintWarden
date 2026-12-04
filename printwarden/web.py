@@ -70,13 +70,16 @@ async def status(request: web.Request) -> web.Response:
         if det is None:
             continue
         s = det.status()
-        # Frames already reviewed on the AI Training page are done with
+        # Frames already reviewed on the AI Training page are done with. The card only
+        # lists the running print's frames; once it ends they are on the AI Training page.
         done = training.reviewed_flagged(sup)
-        frames = [f.name for f in det.flagged(this_print=True)]
+        active = det.state in ("printing", "paused")
+        frames = [f.name for f in det.flagged(this_print=True)] if active else []
         s["flagged"] = [f for f in frames if (p.name, f) not in done]
         s["flagged_reviewed"] = len(frames) - len(s["flagged"])
         printers.append(s)
     return web.json_response({"printers": printers, "interval": sup.cfg.detection.interval,
+                              "to_review": training.to_review(sup),
                               "model_ready": sup.model._session is not None,
                               "model_error": sup.model.error}, dumps=_dumps)
 
