@@ -308,14 +308,14 @@ class Detector:
                     "It only alerts; it never pauses a print."))
         if mres is not None and mres.state == "moved" and not self.moved:
             self.moved = True
-            self.log.warning("part moved (area %.3f)", mres.area)
+            self.log.warning("part detached (area %.3f)", mres.area)
             before = self.motion.before_jpeg
             if self.printer.motion == "pause" and not self.paused_by_us:
                 self.paused_by_us = True
-                await self.pause(snap, "moved", "Print paused: a part moved or came loose",
+                await self.pause(snap, "moved", "Print paused: a part detached (moved, tipped over or came off the bed)",
                                  before)
             else:
-                await self.alert(snap, "moved", "A part moved or came loose", 0xD83C3E,
+                await self.alert(snap, "moved", "A part detached (moved, tipped over or came off the bed)", 0xD83C3E,
                                  before)
             return
         if self.printer.detect == "off" or not started:

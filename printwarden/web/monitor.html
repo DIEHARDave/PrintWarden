@@ -2335,7 +2335,7 @@ function renderWatch(t) {
   if (!w) text = "Not watched by the server";
   else if (!watching) text = !watchingOn(w) ? "Detection is off for this printer" : "Watching starts when a print starts";
   else if (w.ignored) text = "Not a failure (this print)";
-  else if (moved) text = "Part moved or came loose";
+  else if (moved) text = "Part detached";
   else if (w.faults?.alerted?.length) text = "Possible " + w.faults.alerted.map((k) => (FAULT_NAMES[k] || k).toLowerCase()).join(", ");
   else if (!w.frames) text = w.state === "paused" ? "Paused" : w.extruding === false ? "Waiting for the first layer" : "Starting";
   else if (w.level === "warming") text = `Learning ${w.frames}/${w.safe_frames}`;

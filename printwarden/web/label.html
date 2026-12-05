@@ -306,7 +306,7 @@ async function loadDetected(f) {
   if (info.reason) lines.push(info.reason);
   const sp = info.boxes || [];
   if (sp.length) lines.push(`Red: spaghetti (Obico), ${sp.length} box${sp.length > 1 ? "es" : ""}, up to ${Math.round(Math.max(...sp.map((b) => b.conf)) * 100)}%`);
-  if ((info.cells || []).length) lines.push("Orange: the area that changed (part moved)");
+  if ((info.cells || []).length) lines.push("Orange: the area that changed (part detached)");
   const ft = {};
   (info.faults || []).forEach((b) => { ft[b.label] = Math.max(ft[b.label] || 0, b.conf); });
   for (const [k, c] of Object.entries(ft)) lines.push(`${LABELS[k] || k} (problem-type detector), ${Math.round(c * 100)}%`);
@@ -361,7 +361,7 @@ async function showList() {
 }
 
 // ---------- one print's flagged frames ----------
-const KINDS = { warning: "Possible failure", failure: "Likely failure", paused: "Paused", moved: "Part moved",
+const KINDS = { warning: "Possible failure", failure: "Likely failure", paused: "Paused", moved: "Part detached",
   before: "Before the move", fault: "Problem type (trial)" };
 async function showFrames(printer) {
   const st = await api("api/status");
