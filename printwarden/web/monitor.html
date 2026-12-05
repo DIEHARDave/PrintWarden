@@ -95,7 +95,12 @@
   /* Each row sits in a wrapper with a slim bar on its left: drag grip to
      reorder, chevron to collapse. Order, collapse and on/off apply to every
      printer's column alike, so the rows stay level across tiles. */
-  .tile > .rw { display: grid; grid-template-columns: 14px minmax(0, 1fr); }
+  .tile > .rw { display: grid; grid-template-columns: 14px minmax(0, 1fr); grid-template-rows: auto auto; }
+  .rw > .rbar { grid-column: 1; grid-row: 1 / span 2; }
+  .rw > .rcol, .rw > .scompact { grid-column: 2; grid-row: 1; }
+  .rw > .rbody, .rw > .scompact { grid-column: 2; grid-row: 2; }
+  /* The header carries the row's top line; the content's own would double it */
+  .rw > .rbody > :first-child { border-top: 0; }
   .tile > .rw[data-row="cam"] { order: var(--o-cam, 1); }
   .tile > .rw[data-row="screen"] { order: var(--o-screen, 2); }
   .tile > .rw[data-row="card"] { order: var(--o-card, 3); }
@@ -117,17 +122,50 @@
   .rw.rdragging { opacity: .45; }
   .rw.rdrop-before { box-shadow: 0 -2px 0 var(--accent); }
   .rw.rdrop-after { box-shadow: 0 2px 0 var(--accent); }
-  /* Collapsed: a thin strip with the row's name instead of the row */
+  /* Every row's header: always shown, open or folded. ▾/▸, icon and name fold
+     the row on click; the row's own buttons sit on the right. A folded row
+     shows its status after the name (Card, Console). */
   .rw > .rcol {
-    display: none; align-items: center; gap: 4px; min-height: 17px; line-height: 16px; padding: 0 6px;
+    display: flex; align-items: center; gap: 4px; min-height: 21px; line-height: 16px; padding: 1px 4px 1px 6px;
     border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); cursor: pointer;
     white-space: nowrap; overflow: hidden;
   }
+  .rcol .rarr::before { content: "▾"; }
+  .rw.collapsed .rcol .rarr::before { content: "▸"; }
   .rcol .ricon { flex: none; width: 13px; height: 13px; fill: currentColor; }
-  .rcol .rtxt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .rw > .rcol:hover { color: var(--accent); }
+  .rcol .rtxt { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--text); }
+  .rcol .rarr { flex: none; }
+  .rcol .rstat { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; visibility: hidden; }
+  .rw.collapsed .rcol .rstat { visibility: visible; }
+  .rcol .rtools { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; flex: none; cursor: default; }
+  .rcol .rtools:empty { display: none; }
+  .rw > .rcol:hover .rtxt, .rw > .rcol:hover .rarr { color: var(--accent); }
   .rw.collapsed > .rbody { display: none; }
-  .rw.collapsed > .rcol { display: flex; }
+  /* Pills in row headers (AI Monitor detectors, timelapse, Screen, Camera, Sync) */
+  .wchips { display: inline-flex; gap: 4px; min-width: 0; }
+  .wchip {
+    font: inherit; font-size: 11px; line-height: 16px; padding: 0 7px;
+    border-radius: 999px; border: 1px solid var(--border);
+    color: var(--muted); background: transparent; white-space: nowrap;
+  }
+  button.wchip { cursor: pointer; }
+  button.wchip:hover { border-color: var(--accent); }
+  button.wchip.alert, .wchip.on { color: var(--accent); }
+  .wchip.on { border-color: var(--accent); }
+  button.wchip.pause { color: var(--warn); }
+  button.wchip:disabled { opacity: .5; cursor: default; }
+  .wchip[hidden] { display: none; }
+  .wchip.cam { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+  /* Folded Spools row: one line per lane */
+  .rw > .scompact { display: none; padding: 3px 6px 4px; font-size: 11px; color: var(--muted); }
+  .rw.collapsed > .scompact { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1px 10px; }
+  .scompact .sl { display: flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; color: inherit; text-decoration: none; }
+  .scompact a.sl:hover { color: var(--accent); }
+  .scompact .sl > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .scompact .sl b { color: var(--text); font-weight: 600; }
+  .scompact .sl.active b { color: var(--accent); }
+  .scompact .sl.empty { opacity: .55; }
+  .scompact .cdot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(128,128,128,.5); }
   /* Rows switched off in the Rows menu */
   .no-cam .rw[data-row="cam"], .no-screens .rw[data-row="screen"], .no-cards .rw[data-row="card"],
   .no-spools .rw[data-row="spools"], .no-ai .rw[data-row="ai"], .no-console .rw[data-row="console"] { display: none; }
@@ -223,19 +261,6 @@
   /* AI Monitor card: the last checked frame with every detection drawn on
      it, the scores, and the alert history */
   .aimon { border-top: 1px solid var(--border); font-size: 12px; }
-  .aimon .aihead { display: flex; align-items: center; gap: 6px; padding: 4px 7px 0; min-height: 24px; white-space: nowrap; }
-  .aimon .aititle { font-weight: 600; }
-  .aimon .aihead .wchips { margin-left: auto; display: inline-flex; gap: 4px; min-width: 0; }
-  .aimon .wchip {
-    font: inherit; font-size: 11px; line-height: 16px; padding: 0 7px;
-    border-radius: 999px; border: 1px solid var(--border);
-    color: var(--muted); background: transparent; white-space: nowrap;
-  }
-  .aimon button.wchip { cursor: pointer; }
-  .aimon button.wchip:hover { border-color: var(--accent); }
-  .aimon button.wchip.alert { color: var(--accent); }
-  .aimon button.wchip.pause { color: var(--warn); }
-  .aimon button.wchip:disabled { opacity: .5; cursor: default; }
   .aimon .aistate {
     display: block; padding: 2px 7px 0; color: var(--muted); text-decoration: none;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -334,7 +359,7 @@
   }
   /* View-only: a transparent shield takes the click and opens the enlarged view */
   .screen .shield { position: absolute; inset: 0; cursor: zoom-in; }
-  .touch .screen .shield { display: none; }
+  .tile.touch .screen .shield { display: none; }
   body.no-screens .screen { display: none; }
   /* A printer without a remote screen keeps an empty box, so the card row stays level */
   .screen.empty {
@@ -514,7 +539,13 @@
   .spoolman-auto { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--muted); }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   /* Server settings (kept on the PrintWarden server) */
-  #pwSet { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .sset { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .sset .spoolman-url { margin-top: 6px; }
+  .cfilters { display: grid; gap: 4px; margin-top: 10px; color: var(--muted); max-width: 640px; }
+  .cfilters textarea {
+    font: 12px ui-monospace, Consolas, monospace; color: var(--text); background: var(--bg);
+    border: 1px solid var(--border); border-radius: 5px; padding: 4px 6px; resize: vertical;
+  }
   #pwSet[hidden] { display: none; }
   #pwSet h3 { margin: 14px 0 4px; font-size: 13px; }
   /* Camera and screen pickers: the printer's own Moonraker webcam list,
@@ -598,12 +629,6 @@
   <label><input id="compact" type="checkbox"> Compact</label>
   <label><input id="logos" type="checkbox"> Logos</label>
   <details class="rowsmenu" id="rowsMenu"><summary title="Which rows each printer's column shows">Rows ▾</summary><div id="rowsList"></div></details>
-  <label title="Zoomed: clicking a screen opens it large, and touches go to the printer there. Inline: clicks on the small screens go straight to the printer.">Screen touch
-    <select id="touch">
-      <option value="zoom">Zoomed</option>
-      <option value="inline">Inline</option>
-    </select>
-  </label>
   <span class="spacer"></span>
   <a class="wlink" id="watchLink" href="label/" target="_blank" rel="noopener" hidden title="AI Training: label frames for the next detector">AI Training<span class="wcount" id="watchCount"></span></a>
   <button id="settingsBtn" type="button">Settings</button>
@@ -618,12 +643,24 @@
   <p>Leave Name empty to use the name set in the printer's Mainsail. With AI Monitoring on, the name is also the printer's folder name on the server. Host is the printer's address. Camera and Screen list the cameras and screen pages set up in the printer's Mainsail (its Moonraker webcam list); pick Custom… to type a path on that host or a full URL instead. The camera picked here is also the one the server checks for failures. Changes are saved in this browser.</p>
   <div class="rows" id="rows"></div>
   <div class="actions"><button type="button" id="addRow">Add printer</button></div>
-  <label class="spoolman-url">Spoolman <input type="text" id="spoolmanUrl" placeholder="http://192.168.1.20:7912 (empty = off)"></label>
-  <label class="spoolman-auto" title="When filament goes in or comes out, set the spool's Location in Spoolman to the printer and lane without pressing Sync. Runs while this page is open in a browser."><input type="checkbox" id="autoSync"> Auto sync spool locations while this page is open</label>
-  <label class="spoolman-auto" title="Leave moonraker-timelapse's per-layer commands (TIMELAPSE_TAKE_FRAME and the SET_GCODE_VARIABLE that resets it) out of the Console row, as Mainsail does by default."><input type="checkbox" id="hideTimelapse"> Hide timelapse lines in the console</label>
-  <label class="spoolman-auto" title="Leave AFC's SET_WEIGHT LANE=... commands (the spool weight updates sent while printing) out of the Console row."><input type="checkbox" id="hideWeight"> Hide AFC SET_WEIGHT lines in the console</label>
-  <section id="pwSet" hidden>
-    <h2>Detection, alerts and timelapses</h2>
+  <section class="sset">
+    <h2>Spoolman</h2>
+    <label class="spoolman-url">URL <input type="text" id="spoolmanUrl" placeholder="http://192.168.1.20:7912 (empty = off)"></label>
+  </section>
+  <section class="sset">
+    <h2>Spools panel</h2>
+    <label class="spoolman-auto" title="When filament goes in or comes out, set the spool's Location in Spoolman to the printer and lane without pressing Sync. Runs while this page is open in a browser."><input type="checkbox" id="autoSync"> Auto sync spool locations while this page is open</label>
+  </section>
+  <section class="sset">
+    <h2>Console panel</h2>
+    <label class="spoolman-auto" title="Leave moonraker-timelapse's per-layer commands (TIMELAPSE_TAKE_FRAME and the SET_GCODE_VARIABLE that resets it) out of the Console row, as Mainsail does by default."><input type="checkbox" id="hideTimelapse"> Hide timelapse lines</label>
+    <label class="spoolman-auto" title="Leave AFC's SET_WEIGHT LANE=... commands (the spool weight updates sent while printing) out of the Console row."><input type="checkbox" id="hideWeight"> Hide AFC SET_WEIGHT lines</label>
+    <label class="cfilters"><span>Custom filters: hide console lines that contain any of these, one per line (any case; write <code>/regex/</code> for a regular expression)</span>
+      <textarea id="consoleFilters" rows="4" spellcheck="false" placeholder="M117&#10;/^echo: Lane \d+ loaded/"></textarea></label>
+    <span id="cfMsg" class="pwmsg bad"></span>
+  </section>
+  <section id="pwSet" class="sset" hidden>
+    <h2>AI Monitor panel: detection, alerts and timelapses</h2>
     <p>Each printer's row above has its server settings under it: tick <b>AI Monitoring</b> to have the PrintWarden server handle it. Timelapse: <b>Render frames</b> renders moonraker-timelapse frames on the server; <b>Copy videos</b> copies finished videos from printers that render on-device (Snapmaker U1). <b>Spaghetti</b> (Obico's model) and <b>Moved parts</b> each have their own setting: <b>Alert</b> notifies; <b>Alert + pause</b> also pauses the print. These live on the server, so they apply to everyone, and Save applies them at once. <span id="pwModel"></span></p>
     <div class="actions">
       <input id="pwSubnet" style="width:150px" placeholder="192.168.1.0/24">
@@ -762,8 +799,9 @@ const ROW_ICONS = {
   console: "M20,19V7H4V19H20M20,3A2,2 0 0,1 22,5V19A2,2 0 0,1 20,21H4A2,2 0 0,1 2,19V5C2,3.89 2.9,3 4,3H20M13,17V15H18V17H13M9.58,13L5.57,9H8.4L11.7,12.3C12.09,12.69 12.09,13.33 11.7,13.72L8.42,17H5.59L9.58,13Z",
 };
 const rowIcon = (r) => `<svg class="ricon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ROW_ICONS[r]}"/></svg>`;
-// Folded row: ▸, the row's icon and its name (plus a status for some rows)
-const rowStrip = (r) => `<div class="rcol" title="Open this row">▸ ${rowIcon(r)}<span class="rtxt">${ROW_NAMES[r]}</span></div>`;
+// Row header, shown open or folded: ▾/▸, the row's icon and name, a status
+// for some rows while folded, and the row's own buttons on the right
+const rowStrip = (r, tools = "") => `<div class="rcol" title="Fold or open this row (all printers)"><span class="rarr"></span>${rowIcon(r)}<span class="rtxt">${ROW_NAMES[r]}</span><span class="rstat"></span><span class="rtools">${tools}</span></div>`;
 if (!Array.isArray(view.order)) {
   let shown = view.rows;
   if (!Array.isArray(shown)) {
@@ -784,6 +822,11 @@ view.order = view.order.filter((r, i, a) => ROW_NAMES[r] && a.indexOf(r) === i).
 view.off = (view.off || []).filter((r) => ROW_NAMES[r]);
 view.collapsed = (view.collapsed || []).filter((r) => ROW_NAMES[r]);
 if (!view.fitMode) view.fitMode = view.fitWin ? "height" : "off";
+// Screen touch was one toolbar setting for every printer; now each Screen row has its own pill
+if (!Array.isArray(view.touchHosts)) view.touchHosts = view.touch ? printers.map((p) => p.host) : [];
+delete view.touch;
+// Camera picked with a Camera row's pill, per printer host (this page only)
+if (!view.camPick || typeof view.camPick !== "object") view.camPick = {};
 delete view.fitWin;
 const fitting = () => view.fitMode === "width" || view.fitMode === "height";
 // What the rest of the page asks: is this row shown (on, and offered)?
@@ -796,6 +839,25 @@ let autoSync = store.get("autoSync", true);
 let hideTimelapse = store.get("hideTimelapse", true);
 // ... and AFC's spool weight updates (SET_WEIGHT LANE=lane1 WEIGHT=976)
 let hideWeight = store.get("hideWeight", true);
+// Own console filters, one per line: text (any case) or /regex/flags
+let consoleFilters = store.get("consoleFilters", []);
+function filterTests(list) {
+  const tests = [], bad = [];
+  for (const raw of list) {
+    const f = raw.trim();
+    if (!f) continue;
+    const m = f.match(/^\/(.+)\/([a-z]*)$/);
+    if (m) {
+      try { const re = new RegExp(m[1], m[2].includes("i") ? m[2] : m[2] + "i"); tests.push((x) => re.test(x)); }
+      catch { bad.push(f); }
+    } else {
+      const low = f.toLowerCase();
+      tests.push((x) => x.toLowerCase().includes(low));
+    }
+  }
+  return { tests, bad };
+}
+let consoleTests = filterTests(consoleFilters).tests;
 
 // --- helpers ----------------------------------------------------------
 const $ = (id) => document.getElementById(id);
@@ -803,9 +865,9 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 
 // camera-streamer's WebRTC player page (the Snapmaker U1's /webcam/webrtc)
 const isWebrtc = (stream) => /\/webrtc\/?$/i.test(stream || "");
-function streamUrl(p) {
-  if (/^https?:\/\//i.test(p.stream)) return p.stream;
-  const path = p.stream.startsWith("/") ? p.stream : "/" + p.stream;
+function streamUrl(p, stream = p.stream) {
+  if (/^https?:\/\//i.test(stream)) return stream;
+  const path = stream.startsWith("/") ? stream : "/" + stream;
   return `http://${p.host}${path}`;
 }
 function webUrl(p) { return `http://${p.host}/`; }
@@ -837,7 +899,16 @@ async function loadMainsailMeta(t) {
   getCams(t.p.host).then((cams) => {
     const videos = (cams || []).filter((c) => c.service !== "iframe");
     t.cam = videos.find((c) => samePath(c.stream_url, t.p.stream, t.p.host) || samePath(camStream(c), t.p.stream, t.p.host)) || videos[0];
-    applyOrientation(t);
+    // Cameras the pill cycles through: the one from Settings first, then the
+    // printer's other video cameras. Never its screen (it has its own row).
+    const others = videos.filter((c) => c !== t.cam && camStream(c)
+      && !samePath(camStream(c), t.p.stream, t.p.host)
+      && !(t.p.screen && (samePath(c.stream_url, t.p.screen, t.p.host) || samePath(camStream(c), t.p.screen, t.p.host))));
+    t.cams = [{ stream: t.p.stream, cam: t.cam, name: t.cam?.name || "Camera" }]
+      .concat(others.map((c) => ({ stream: camStream(c), cam: c, name: c.name || "Camera" })));
+    const pick = t.cams.findIndex((c) => c.stream === view.camPick[t.p.host]);
+    if (pick > 0) setCam(t, pick); else { t.camIdx = 0; applyOrientation(t); }
+    renderCamPill(t);
   });
   try {
     const general = await getJson(moonrakerUrl(t.p, "/server/database/item?namespace=mainsail&key=general"));
@@ -931,10 +1002,9 @@ function applyView() {
   root.setProperty("--ar", view.ar);
   root.setProperty("--fit", view.fit);
   document.body.classList.toggle("compact", view.compact);
-  document.body.classList.toggle("touch", view.touch);
   document.body.classList.toggle("no-logos", !view.logos);
   $("logos").checked = view.logos;
-  $("touch").value = view.touch ? "inline" : "zoom";
+  applyTouch();
   applyRows();
   tiles.forEach((t) => renderWatch(t));
   $("size").max = Math.max(1200, view.size);
@@ -972,7 +1042,7 @@ function applyRows() {
   rowsWas = { cam: showRow("cam"), screen: showRow("screen"), spools: showRow("spools"), console: showRow("console") };
   renderRowsMenu();
   equalizeRows();
-  document.querySelectorAll(".rtxt[data-texts]").forEach(fitStrip);
+  document.querySelectorAll(".rstat[data-texts]").forEach(fitStrip);
 }
 // Rows menu: switch rows on or off. Order and collapse are on each row's bar.
 function renderRowsMenu() {
@@ -1015,7 +1085,7 @@ function fitStrip(el) {
     if (!el.clientWidth || el.scrollWidth <= el.clientWidth) break;
   }
 }
-window.addEventListener("resize", () => document.querySelectorAll(".rtxt[data-texts]").forEach(fitStrip));
+window.addEventListener("resize", () => document.querySelectorAll(".rstat[data-texts]").forEach(fitStrip));
 function toggleCollapse(r) {
   view.collapsed = view.collapsed.includes(r) ? view.collapsed.filter((x) => x !== r) : view.collapsed.concat([r]);
   applyView();
@@ -1182,7 +1252,21 @@ $("ar").addEventListener("change", (e) => { view.ar = e.target.value; applyView(
 $("fit").addEventListener("change", (e) => { view.fit = e.target.value; applyView(); });
 $("compact").addEventListener("change", (e) => { view.compact = e.target.checked; applyView(); });
 $("logos").addEventListener("change", (e) => { view.logos = e.target.checked; applyView(); });
-$("touch").addEventListener("change", (e) => { view.touch = e.target.value === "inline"; applyView(); });
+// Screen row's Zoom/Touch pill, per printer. Zoom: a click opens the screen
+// large (touches go to the printer there). Touch: clicks on the small screen
+// go straight to the printer.
+function applyTouch() {
+  tiles.forEach((t) => {
+    const on = view.touchHosts.includes(t.p.host);
+    t.el.classList.toggle("touch", on);
+    if (t.touchpill) { t.touchpill.textContent = on ? "Touch" : "Zoom"; t.touchpill.classList.toggle("on", on); }
+  });
+}
+function toggleTouch(t) {
+  const h = t.p.host;
+  view.touchHosts = view.touchHosts.includes(h) ? view.touchHosts.filter((x) => x !== h) : view.touchHosts.concat([h]);
+  applyView();
+}
 
 // --- tiles ------------------------------------------------------------
 const tiles = []; // { p, el, img, msg, retry }
@@ -1205,17 +1289,17 @@ function buildGrid() {
         <span class="state">…</span>
         <span class="temps"></span>
       </div>
-      <div class="rw" data-row="cam"><div class="rbar"><button type="button" class="rgrip" title="Drag to move this row (all printers)">⠿</button><button type="button" class="rfold" title="Fold or open this row (all printers)">▾</button></div>${rowStrip("cam")}<div class="rbody">
+      <div class="rw" data-row="cam"><div class="rbar"><button type="button" class="rgrip" title="Drag to move this row (all printers)">⠿</button></div>${rowStrip("cam", `<button type="button" class="wchip cam" hidden title="Show the printer's next camera (this page only; AI Monitoring keeps the camera set in Settings)"></button>`)}<div class="rbody">
       <div class="video"><img class="cam" alt=""><img class="logo" alt="" hidden><svg class="ov" aria-hidden="true"></svg><div class="vfoot"><button type="button" class="wsnap" hidden title="Capture this frame for training data: box the problem and say what it is"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div><div class="msg">Connecting…</div></div>
       <div class="progress"><div></div></div>
       <div class="file"></div>
       </div></div>
-      <div class="rw" data-row="screen"><div class="rbar"><button type="button" class="rgrip" title="Drag to move this row (all printers)">⠿</button><button type="button" class="rfold" title="Fold or open this row (all printers)">▾</button></div>${rowStrip("screen")}<div class="rbody">
+      <div class="rw" data-row="screen"><div class="rbar"><button type="button" class="rgrip" title="Drag to move this row (all printers)">⠿</button></div>${rowStrip("screen", p.screen ? `<button type="button" class="wchip touchpill" title="Zoom: click the screen to open it large. Touch: clicks go straight to the printer's screen."></button>` : "")}<div class="rbody">
       ${p.screen
         ? `<div class="screen"><iframe loading="lazy"></iframe><div class="shield" title="Open screen"></div></div>`
         : `<div class="screen empty">No remote screen</div>`}
       </div></div>
-      <div class="rw" data-row="card"><div class="rbar"><button type="button" class="rgrip" title="Drag to move this row (all printers)">⠿</button><button type="button" class="rfold" title="Fold or open this row (all printers)">▾</button></div>${rowStrip("card")}<div class="rbody">
+      <div class="rw" data-row="card"><div class="rbar"><button type="button" class="rgrip" title="Drag to move this row (all printers)">⠿</button></div>${rowStrip("card")}<div class="rbody">
       <div class="card">
         <a class="cimg" href="${esc(webUrl(p))}" target="_blank" rel="noopener">
           <div class="cbar">
@@ -1227,21 +1311,20 @@ function buildGrid() {
         <div class="cprev"></div>
       </div>
       </div></div>
-      <div class="rw" data-row="spools"><div class="rbar"><button type="button" class="rgrip" title="Drag to move this row (all printers)">⠿</button><button type="button" class="rfold" title="Fold or open this row (all printers)">▾</button></div>${rowStrip("spools")}<div class="rbody">
+      <div class="rw" data-row="spools"><div class="rbar"><button type="button" class="rgrip" title="Drag to move this row (all printers)">⠿</button></div>${rowStrip("spools", `<button type="button" class="wchip ssync" disabled title="Set each loaded spool's Location in Spoolman to this printer and lane, and clear it on spools no longer loaded here">Sync</button>`)}<div class="scompact"></div><div class="rbody">
       <div class="spools">
         <div class="lanes"><div class="smsg">Loading spools…</div></div>
-        <div class="sfoot"><span class="sstate"></span><button type="button" class="ssync" disabled title="Set each loaded spool's Location in Spoolman to this printer and lane, and clear it on spools no longer loaded here">Sync</button></div>
+        <div class="sfoot"><span class="sstate"></span></div>
       </div>
       </div></div>
-      <div class="rw" data-row="ai"><div class="rbar"><button type="button" class="rgrip" title="Drag to move this row (all printers)">⠿</button><button type="button" class="rfold" title="Fold or open this row (all printers)">▾</button></div>${rowStrip("ai")}<div class="rbody">
+      <div class="rw" data-row="ai"><div class="rbar"><button type="button" class="rgrip" title="Drag to move this row (all printers)">⠿</button></div>${rowStrip("ai", `<span class="wchips"></span>`)}<div class="rbody">
       <div class="aimon">
-        <div class="aihead"><span class="aititle">AI Monitor</span><span class="wchips"></span></div>
         <a class="aistate" href="label/" target="_blank" rel="noopener"></a>
         <div class="aibody" hidden></div>
         <div class="aiact" hidden></div>
       </div>
       </div></div>
-      <div class="rw" data-row="console"><div class="rbar"><button type="button" class="rgrip" title="Drag to move this row (all printers)">⠿</button><button type="button" class="rfold" title="Fold or open this row (all printers)">▾</button></div>${rowStrip("console")}<div class="rbody">
+      <div class="rw" data-row="console"><div class="rbar"><button type="button" class="rgrip" title="Drag to move this row (all printers)">⠿</button></div>${rowStrip("console")}<div class="rbody">
       <div class="console">
         <div class="clog"><span class="cmsg">Loading console…</span></div>
         <form><input type="text" placeholder="Send G-code…" spellcheck="false" autocomplete="off"><button type="submit">Send</button></form>
@@ -1257,7 +1340,7 @@ function buildGrid() {
       cstatus: el.querySelector(".cstatus"),
       cfile: el.querySelector(".cfile"),
       cprev: el.querySelector(".cprev"),
-      cardStrip: el.querySelector('.rw[data-row="card"] .rtxt'),
+      cardStrip: el.querySelector('.rw[data-row="card"] .rstat'),
       cardBg: "",
       thumb: null,       // { file, url } for the current print file
       heaters: null,     // extruder / chamber objects this printer has
@@ -1275,7 +1358,12 @@ function buildGrid() {
       retry: null,
       lanesEl: el.querySelector(".spools .lanes"),
       sstate: el.querySelector(".spools .sstate"),
-      ssync: el.querySelector(".spools .ssync"),
+      ssync: el.querySelector(".ssync"),
+      scompact: el.querySelector(".scompact"),
+      campill: el.querySelector(".wchip.cam"),
+      touchpill: el.querySelector(".touchpill"),
+      cams: [],          // cameras this printer offers (never its screen)
+      stream: "",        // camera shown now ("" = the one in Settings)
       lanes: null,       // lane_data entries, null until loaded
       laneState: "",     // "ok" | "none" (no lane_data) | "offline"
       lanesOk: false,    // every read behind the lanes worked (safe to sync)
@@ -1285,7 +1373,7 @@ function buildGrid() {
       syncMsg: "",
       clog: el.querySelector(".console .clog"),
       cinput: el.querySelector(".console input"),
-      consoleStrip: el.querySelector('.rw[data-row="console"] .rtxt'),
+      consoleStrip: el.querySelector('.rw[data-row="console"] .rstat'),
       consoleKey: null,  // newest line shown, to skip redraws
       cHistory: [], cHistIdx: 0,
     };
@@ -1295,6 +1383,8 @@ function buildGrid() {
       screenNative(t).then((n) => { t.screenSize = n; fitFrame(t.frame.parentElement, t.frame, n); });
     }
     t.ssync.addEventListener("click", () => syncSpools(t));
+    t.touchpill?.addEventListener("click", () => toggleTouch(t));
+    t.campill.addEventListener("click", () => nextCam(t));
     el.querySelector(".console form").addEventListener("submit", (e) => { e.preventDefault(); sendGcode(t); });
     t.cinput.addEventListener("keydown", (e) => consoleHistory(t, e));
     t.logo.addEventListener("load", () => { applyLogoBacking(t); t.logo.hidden = false; });
@@ -1315,26 +1405,13 @@ function buildGrid() {
     loadMainsailMeta(t);
     t.img.style.transform = imgTransform(p);
     t.lov.style.transform = imgTransform(p);
-    if (isWebrtc(p.stream)) {
-      // WebRTC (hardware H.264): the printer's own player page in a frame.
-      // Far lighter on the printer than MJPEG; the Snapmaker U1 shuts a
-      // print down under a live MJPEG viewer.
-      const f = document.createElement("iframe");
-      f.className = "cam";
-      f.allow = "autoplay";
-      f.title = displayName(t) + " camera";
-      f.style.transform = imgTransform(p);
-      t.img.replaceWith(f);
-      t.webrtc = f;
-      t.msg.style.display = "none";
-    }
+    if (isWebrtc(p.stream)) makeWebrtc(t);
     // Watch what is inside each row, not the row itself: the row is held at the
     // tallest copy's height, so content shrinking (Activity closed) would go unseen
     el.querySelectorAll(".rbody > *").forEach((c) => rowObserver.observe(c));
     el.querySelectorAll(".rw").forEach((w) => {
       w.classList.toggle("collapsed", view.collapsed.includes(w.dataset.row));
-      w.querySelector(".rfold").addEventListener("click", () => toggleCollapse(w.dataset.row));
-      w.querySelector(".rcol").addEventListener("click", () => toggleCollapse(w.dataset.row));
+      w.querySelector(".rcol").addEventListener("click", (e) => { if (!e.target.closest(".rtools")) toggleCollapse(w.dataset.row); });
     });
     t.img.addEventListener("load", () => { t.msg.style.display = "none"; });
     t.img.addEventListener("error", () => {
@@ -1358,19 +1435,58 @@ function buildGrid() {
 
     tiles.push(t);
   });
+  applyTouch();
   startAll();
   if (fitting()) scheduleFit();
 }
 
+function renderCamPill(t) {
+  const c = t.cams[t.camIdx || 0];
+  t.campill.hidden = t.cams.length < 2;
+  if (c) t.campill.textContent = `${c.name} ${(t.camIdx || 0) + 1}/${t.cams.length}`;
+}
+function nextCam(t) {
+  if (t.cams.length < 2) return;
+  setCam(t, ((t.camIdx || 0) + 1) % t.cams.length);
+  if (t.camIdx) view.camPick[t.p.host] = t.cams[t.camIdx].stream; else delete view.camPick[t.p.host];
+  store.set("view", view);
+  renderCamPill(t);
+}
+// Show camera i of t.cams: MJPEG in the <img>, WebRTC in the printer's player frame
+function setCam(t, i) {
+  const c = t.cams[i];
+  if (!c) return;
+  stopStream(t);
+  t.camIdx = i;
+  t.stream = i ? c.stream : "";
+  t.cam = c.cam;
+  if (isWebrtc(c.stream) && !t.webrtc) makeWebrtc(t);
+  else if (!isWebrtc(c.stream) && t.webrtc) { t.webrtc.replaceWith(t.img); t.webrtc = null; }
+  applyOrientation(t);
+  startStream(t);
+}
+// WebRTC (hardware H.264): the printer's own player page in a frame.
+// Far lighter on the printer than MJPEG; the Snapmaker U1 shuts a
+// print down under a live MJPEG viewer.
+function makeWebrtc(t) {
+  const f = document.createElement("iframe");
+  f.className = "cam";
+  f.allow = "autoplay";
+  f.title = displayName(t) + " camera";
+  f.style.transform = imgTransform(t.p, t.cam);
+  t.img.replaceWith(f);
+  t.webrtc = f;
+  t.msg.style.display = "none";
+}
 function startStream(t) {
   if (t.p.show === false || document.hidden || !showRow("cam")) return;
   if (t.webrtc) {
-    const u = streamUrl(t.p);
+    const u = streamUrl(t.p, t.stream || t.p.stream);
     if (t.webrtc.getAttribute("src") !== u) t.webrtc.src = u;
     return;
   }
   // Cache-buster so a reconnect opens a fresh stream instead of a stale one
-  const url = streamUrl(t.p);
+  const url = streamUrl(t.p, t.stream || t.p.stream);
   t.img.src = url + (url.includes("?") ? "&" : "?") + "_t=" + Date.now();
 }
 function stopStream(t) {
@@ -1555,7 +1671,7 @@ function updateCard(t, s, heaters) {
     (n, v) => `${n} ${v}`,
     (n, v) => `${n} ${v.replace("° / ", "/")}`,
     (n, v) => `${short(n)} ${v.replace("° / ", "/")}`,
-  ].map((fmt) => ["Card", status, ...items.map(([n, v]) => fmt(n, v))].join(" · ")));
+  ].map((fmt) => ["", status, ...items.map(([n, v]) => fmt(n, v))].join(" · ")));
   fitStrip(t.cardStrip);
   t.cardStrip.title = [status, file, ...items.map(([n, v]) => `${n} ${v}`)].filter(Boolean).join(" · ") + " (click to open the card)";
 }
@@ -1615,18 +1731,19 @@ async function pollConsole(t) {
   if (t.p.show === false || !showRow("console")) return;
   let items;
   try {
-    items = (await getJson(moonrakerUrl(t.p, "/server/gcode_store?count=" + (hideTimelapse || hideWeight ? 3 : 1) * CONSOLE_LINES), 4000)).gcode_store || [];
+    items = (await getJson(moonrakerUrl(t.p, "/server/gcode_store?count=" + (hideTimelapse || hideWeight || consoleTests.length ? 3 : 1) * CONSOLE_LINES), 4000)).gcode_store || [];
   } catch {
     if (t.consoleKey !== "off") {
       t.consoleKey = "off";
       t.clog.innerHTML = '<span class="cmsg">Console unavailable</span>';
-      t.consoleStrip.textContent = "Console · Disconnected";
+      t.consoleStrip.textContent = "· Disconnected";
     }
     return;
   }
   items = items.filter((x) => !CONSOLE_SKIP.test(x.message)
     && !(hideTimelapse && x.type === "command" && CONSOLE_TIMELAPSE.test(x.message))
-    && !(hideWeight && x.type === "command" && CONSOLE_WEIGHT.test(x.message)))
+    && !(hideWeight && x.type === "command" && CONSOLE_WEIGHT.test(x.message))
+    && !consoleTests.some((f) => f(x.message)))
     .slice(-CONSOLE_LINES);  // a timelapse print leaves few other lines, so fetch 3x
   const last = items[items.length - 1];
   const key = last ? last.time + "|" + last.message : "empty";
@@ -1643,8 +1760,8 @@ async function pollConsole(t) {
     : '<span class="cmsg">No console output yet</span>';
   t.clog.scrollTop = atEnd ? t.clog.scrollHeight : keep;
   const strip = last ? last.message.split("\n")[0] : "";
-  t.consoleStrip.textContent = "Console" + (strip ? " · " + strip : "");
-  t.consoleStrip.title = strip ? strip + " (click to open the console)" : "Open this row";
+  t.consoleStrip.textContent = strip ? "· " + strip : "";
+  t.consoleStrip.title = strip ? strip + " (click to open the console)" : "";
 }
 async function sendGcode(t) {
   const script = t.cinput.value.trim();
@@ -2043,8 +2160,14 @@ function renderSpools(t) {
   // No lane_data but an active spool (single-head printer): show that one
   if (!lanes.length && isId(t.activeSpool)) lanes = [{ key: "Active", spool_id: t.activeSpool }];
 
+  // Folded row: one line per lane, "● E1 → T0 #29 · 539 g"
+  const compact = [];
+  const dot = (colors, mode) => colors.length > 1
+    ? `linear-gradient(${mode === "longitudinal" ? "90deg" : "180deg"}, ${colors.join(", ")})`
+    : colors[0] || "transparent";
   if (!lanes.length) {
     t.lanesEl.innerHTML = `<div class="smsg">${t.laneState === "offline" ? "Disconnected" : "No lanes or active spool"}</div>`;
+    compact.push(`<span class="sl empty"><span>${t.laneState === "offline" ? "Disconnected" : "No lanes or active spool"}</span></span>`);
   } else {
     t.lanesEl.innerHTML = lanes.map((l) => {
       // AFC's current tool map for this lane ("lane2 → T0"); remapped each print
@@ -2053,6 +2176,7 @@ function renderSpools(t) {
       const toolTip = l.tools ? (toolTxt ? ` · mapped to ${toolTxt}` : " · not mapped") : "";
       // No filament in the lane: show it empty
       if (l.absent) {
+        compact.push(`<span class="sl empty" title="${esc(l.key + toolTip + " · no filament")}"><span class="cdot"></span><span><b>${esc(l.key)}</b>${toolTxt ? " → " + esc(toolTxt) : ""} empty</span></span>`);
         return `<div class="lane empty" title="${esc(l.key + toolTip + " · no filament")}">${spoolSvg([], "", false)}
           <span class="lkey">${esc(l.key)}${toolTag}</span><span class="lname">Empty</span><span class="lmeta"></span></div>`;
       }
@@ -2081,6 +2205,11 @@ function renderSpools(t) {
         active ? "Active" : "",
       ].filter(Boolean).join("\n");
       const cls = "lane" + (active ? " active" : "") + (empty ? " empty" : "") + (dup.length ? " dup" : "");
+      const line = `<span class="cdot" style="background:${esc(dot(colors, mode))}"></span><span><b>${esc(l.key)}</b>${toolTxt ? " → " + esc(toolTxt) : ""}${id ? ` #${id}${dup.length ? " ⚠" : ""}` : empty ? " empty" : " no spool"}${weight ? " · " + esc(weight) : ""}</span>`;
+      const lcls = "sl" + (active ? " active" : "") + (empty ? " empty" : "");
+      compact.push(id && base
+        ? `<a class="${lcls}" href="${esc(base)}/spool/show/${id}" target="_blank" rel="noopener" title="${esc(tip)}">${line}</a>`
+        : `<span class="${lcls}" title="${esc(tip)}">${line}</span>`);
       const inner = `
         ${spoolSvg(colors, mode, active)}
         <span class="lkey">${esc(l.key)}${toolTag}${id ? ` <span class="sid">#${id}${dup.length ? " ⚠" : ""}${spoolmanOk && !s ? "?" : ""}</span>` : ""}</span>
@@ -2092,7 +2221,9 @@ function renderSpools(t) {
     }).join("");
   }
 
-  // Footer: whether Spoolman's locations match, and the Sync button
+  t.scompact.innerHTML = compact.join("");
+
+  // Footer: whether Spoolman's locations match (Sync is in the row's header)
   let text = "", warn = false;
   const plan = canSync(t) ? syncPlan(t) : { changes: [], conflicts: [] };
   if (!spoolmanBase) text = "Spoolman off (Settings)";
@@ -2214,7 +2345,7 @@ const typeColor = (k) => TYPE_COLORS[k] || TYPE_COLORS.other;
 const FAULT_NAMES = { spaghetti: "Spaghetti", detached: "Part loose", layer_shift: "Layer shift", warping: "Warping",
   stringing: "Stringing", under_extrusion: "Under-extrusion", over_extrusion: "Over-extrusion", blob: "Blob",
   cracks: "Cracks", other: "Problem" };
-const TL_CHIP = { frames: "timelapse", sync: "timelapse copy" };
+const TL_TIP = { frames: "frames are rendered on the server", sync: "finished videos are copied off the printer" };
 // Two detectors, each off / alert / alert + pause: spaghetti (Obico) and moved parts
 const DETECT_KINDS = {
   detect: { word: "spaghetti", what: "Spaghetti detection (Obico)" },
@@ -2227,8 +2358,9 @@ const watchingOn = (w) => !!w && (w.detect !== "off" || (w.motion_mode || "off")
 function renderChips(t) {
   const w = t.watch;
   if (!w) { t.wchips.innerHTML = ""; return; }
-  const tl = TL_CHIP[w.mode];
-  t.wchips.innerHTML = (tl ? `<span class="wchip tl" title="Timelapse: ${w.mode === "sync" ? "finished videos are copied off the printer" : "frames are rendered on the server"}">${tl}</span>` : "")
+  // Timelapse: blue when the server handles this printer's timelapses (how is a Settings choice)
+  const tl = TL_TIP[w.mode];
+  t.wchips.innerHTML = `<span class="wchip tl${tl ? " on" : ""}" title="Timelapse ${tl ? "on: " + tl : "off"} (change it in Settings)">timelapse</span>`
     + Object.entries(DETECT_KINDS).map(([kind, k]) => {
       const m = modeOf(w, kind);
       return `<button type="button" class="wchip ${esc(m)}" data-kind="${kind}" title="${k.what}: ${m === "off" ? "off" : m === "pause" ? "alerts and pauses the print" : "alerts only"}. Click for ${esc(k.word)} ${esc(MODE_TEXT[DETECT_NEXT[m]])}.">${esc(k.word)} ${esc(MODE_TEXT[m] || m)}</button>`;
@@ -2707,7 +2839,7 @@ function openZoom(t) {
     f.title = displayName(t) + " camera";
     f.allow = "autoplay; fullscreen";
     f.style.transform = imgTransform(t.p, t.cam);
-    f.src = streamUrl(t.p);
+    f.src = streamUrl(t.p, t.stream || t.p.stream);
     box.appendChild(f);
     $("zoom").appendChild(box);
     $("zoom").classList.add("open");
@@ -2908,6 +3040,8 @@ $("settingsBtn").addEventListener("click", () => {
   $("autoSync").checked = autoSync;
   $("hideTimelapse").checked = hideTimelapse;
   $("hideWeight").checked = hideWeight;
+  $("consoleFilters").value = consoleFilters.join("\n");
+  $("cfMsg").textContent = "";
   $("pwSet").hidden = true;
   $("settings").showModal();
   pwLoad();
@@ -2947,7 +3081,15 @@ $("importFile").addEventListener("change", async (e) => {
 });
 $("cancelSettings").addEventListener("click", () => $("settings").close());
 $("saveSettings").addEventListener("click", async () => {
+  const cf = $("consoleFilters").value.split("\n").map((x) => x.trim()).filter(Boolean);
+  const { bad } = filterTests(cf);
+  $("cfMsg").textContent = bad.length ? "Not a valid regular expression: " + bad.join(", ") : "";
+  if (bad.length) return;
   if (!(await pwSave())) return;
+  consoleFilters = cf;
+  store.set("consoleFilters", consoleFilters);
+  consoleTests = filterTests(consoleFilters).tests;
+  tiles.forEach((t) => { t.consoleKey = null; });
   printers = readRows();
   store.set("printers", printers);
   spoolmanBase = $("spoolmanUrl").value.trim();
