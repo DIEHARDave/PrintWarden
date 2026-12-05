@@ -149,6 +149,15 @@
     min-height: 24px;
     white-space: nowrap;
   }
+  /* Grip in the header: drag a printer's column left or right to reorder printers */
+  .head .tgrip {
+    width: 12px; height: 16px; padding: 0; margin: 0 -2px 0 -3px; border: 0; background: none; flex: none;
+    color: var(--muted); font-size: 11px; line-height: 16px; cursor: grab; touch-action: none; user-select: none;
+  }
+  .head .tgrip:hover { color: var(--accent); }
+  .tile.tdragging { opacity: .45; }
+  .tile.tdrop-before { box-shadow: -3px 0 0 var(--accent); }
+  .tile.tdrop-after { box-shadow: 3px 0 0 var(--accent); }
   .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--idle); }
   .dot.printing { background: var(--ok); }
   .dot.paused { background: var(--warn); }
@@ -1048,6 +1057,48 @@ function toggleCollapse(r) {
   $("grid").addEventListener("pointerup", finish);
   $("grid").addEventListener("pointercancel", () => { drag = null; clear(); });
 }
+// Drag a printer's header grip onto another tile to move that printer there.
+// Moves the tile itself (streams keep running) and saves the new order, the
+// same list the Printers… dialog's ▲/▼ buttons edit.
+{
+  let drag = null;   // { tile, over, after }
+  const clear = () => document.querySelectorAll(".tile.tdrop-before, .tile.tdrop-after, .tile.tdragging")
+    .forEach((x) => x.classList.remove("tdrop-before", "tdrop-after", "tdragging"));
+  $("grid").addEventListener("pointerdown", (e) => {
+    const grip = e.target.closest(".tgrip");
+    if (!grip) return;
+    e.preventDefault();
+    try { grip.setPointerCapture(e.pointerId); } catch {}
+    drag = { tile: grip.closest(".tile"), over: null, after: false };
+    drag.tile.classList.add("tdragging");
+  });
+  $("grid").addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY)?.closest(".tile");
+    document.querySelectorAll(".tile.tdrop-before, .tile.tdrop-after").forEach((x) => x.classList.remove("tdrop-before", "tdrop-after"));
+    if (!el || el === drag.tile) { drag.over = null; return; }
+    const r = el.getBoundingClientRect();
+    drag.over = el;
+    // Left or right half of the tile under the pointer decides the side
+    drag.after = e.clientX > r.left + r.width / 2;
+    el.classList.add(drag.after ? "tdrop-after" : "tdrop-before");
+  });
+  const finish = () => {
+    if (!drag) return;
+    const { tile, over, after } = drag;
+    drag = null;
+    clear();
+    if (!over) return;
+    if (after) over.after(tile); else over.before(tile);
+    const byEl = new Map(tiles.map((t) => [t.el, t]));
+    const order = [...$("grid").children].map((el) => byEl.get(el)).filter(Boolean);
+    tiles.splice(0, tiles.length, ...order);
+    printers = order.map((t) => t.p);
+    store.set("printers", printers);
+  };
+  $("grid").addEventListener("pointerup", finish);
+  $("grid").addEventListener("pointercancel", () => { drag = null; clear(); });
+}
 // Moving the slider by hand ends fit-to-window
 $("size").addEventListener("input", (e) => { view.size = +e.target.value; view.fitMode = "off"; applyView(); });
 $("fitMode").addEventListener("change", (e) => { view.fitMode = e.target.value; applyView(); });
@@ -1148,6 +1199,7 @@ function buildGrid() {
     el.className = "tile" + (p.show === false ? " hidden" : "");
     el.innerHTML = `
       <div class="head">
+        <button type="button" class="tgrip" title="Drag to move this printer">⠿</button>
         <span class="dot"></span>
         <span class="name"><a href="${esc(webUrl(p))}" target="_blank" rel="noopener">${esc(p.name || p.host)}</a></span>
         <span class="state">…</span>
