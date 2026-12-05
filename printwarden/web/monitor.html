@@ -546,7 +546,9 @@
     font: 12px ui-monospace, Consolas, monospace; color: var(--text); background: var(--bg);
     border: 1px solid var(--border); border-radius: 5px; padding: 4px 6px; resize: vertical;
   }
-  #pwSet[hidden] { display: none; }
+  #pwSet[hidden], #pwFind[hidden] { display: none; }
+  #pwFind { display: inline-flex; gap: 8px; align-items: center; }
+  #pwSet .pwnote { color: var(--text); border-left: 3px solid var(--accent); padding: 4px 8px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
   #pwSet h3 { margin: 14px 0 4px; font-size: 13px; }
   /* Camera and screen pickers: the printer's own Moonraker webcam list,
      or Custom… with a typed path or URL */
@@ -642,7 +644,17 @@
   <h2>Printers</h2>
   <p>Leave Name empty to use the name set in the printer's Mainsail. With AI Monitoring on, the name is also the printer's folder name on the server. Host is the printer's address. Camera and Screen list the cameras and screen pages set up in the printer's Mainsail (its Moonraker webcam list); pick Custom… to type a path on that host or a full URL instead. The camera picked here is also the one the server checks for failures. Changes are saved in this browser.</p>
   <div class="rows" id="rows"></div>
-  <div class="actions"><button type="button" id="addRow">Add printer</button></div>
+  <!-- Add printer: a blank row to fill in by hand. Find printers: the PrintWarden
+       server scans a subnet for Moonraker and offers what it finds (only offered
+       when this page is served by PrintWarden). Both add the same kind of row. -->
+  <div class="actions">
+    <button type="button" id="addRow" title="Add a blank row and type the printer's address">Add printer</button>
+    <span id="pwFind" hidden>
+      <button type="button" id="pwScan" title="The PrintWarden server looks for Moonraker on port 7125 across this subnet">Find printers</button>
+      <input id="pwSubnet" style="width:150px" placeholder="192.168.1.0/24">
+    </span>
+  </div>
+  <div class="pwfound" id="pwFound"></div>
   <section class="sset">
     <h2>Spoolman</h2>
     <label class="spoolman-url">URL <input type="text" id="spoolmanUrl" placeholder="http://192.168.1.20:7912 (empty = off)"></label>
@@ -661,12 +673,8 @@
   </section>
   <section id="pwSet" class="sset" hidden>
     <h2>AI Monitor panel: detection, alerts and timelapses</h2>
-    <p>Each printer's row above has its server settings under it: tick <b>AI Monitoring</b> to have the PrintWarden server handle it. Timelapse: <b>Render frames</b> renders moonraker-timelapse frames on the server; <b>Copy videos</b> copies finished videos from printers that render on-device (Snapmaker U1). <b>Spaghetti</b> (Obico's model) and <b>Moved parts</b> each have their own setting: <b>Alert</b> notifies; <b>Alert + pause</b> also pauses the print. These live on the server, so they apply to everyone, and Save applies them at once. <span id="pwModel"></span></p>
-    <div class="actions">
-      <input id="pwSubnet" style="width:150px" placeholder="192.168.1.0/24">
-      <button type="button" id="pwScan" title="Look for Moonraker on port 7125 across the subnet">Find printers</button>
-    </div>
-    <div class="pwfound" id="pwFound"></div>
+    <p class="pwnote">AI Monitoring is turned on <b>per printer</b>, in the <b>Printers</b> section at the top: tick <b>AI Monitoring</b> under a printer's row, and set its timelapse and detection there. The settings below apply to every printer that has it on.</p>
+    <p>Timelapse: <b>Render frames</b> renders moonraker-timelapse frames on the server; <b>Copy videos</b> copies finished videos from printers that render on-device (Snapmaker U1). <b>Spaghetti</b> (Obico's model) and <b>Moved parts</b> each have their own setting: <b>Alert</b> notifies; <b>Alert + pause</b> also pauses the print. These live on the server, so they apply to everyone, and Save applies them at once. <span id="pwModel"></span></p>
     <h3>Alerts and checks (all printers)</h3>
     <div class="pwglob">
       <label>Seconds between snapshots while printing <input id="pwInterval" type="number" min="3" step="1"></label>
@@ -2689,12 +2697,12 @@ async function pwLoad() {
   $("pwSaveMsg").textContent = "";
   $("pwFound").innerHTML = "";
   pwHookClear = false;
-  if (!watchOn && !(await fetchWatch())) { $("pwSet").hidden = true; pwSettings = null; return; }
+  if (!watchOn && !(await fetchWatch())) { $("pwSet").hidden = true; $("pwFind").hidden = true; pwSettings = null; return; }
   try {
     const res = await fetch("api/settings", { cache: "no-store" });
     if (!res.ok) throw new Error(res.status);
     pwSettings = await res.json();
-  } catch { $("pwSet").hidden = true; pwSettings = null; return; }
+  } catch { $("pwSet").hidden = true; $("pwFind").hidden = true; pwSettings = null; return; }
   pwOriginal = pwKey(pwSettings.printers);
   $("pwModel").textContent = !watchMeta ? "" : watchMeta.model_error ? "Detection model: " + watchMeta.model_error
     : watchMeta.model_ready ? `Checking every ${watchMeta.interval}s while printing.` : "The detection model loads on the first print.";
@@ -2707,6 +2715,7 @@ async function pwLoad() {
     $("pwSubnet").value = h ? h.host.replace(/\.\d+$/, ".0/24") : "192.168.1.0/24";
   }
   $("pwSet").hidden = false;
+  $("pwFind").hidden = false;
   attachWsubs();
 }
 // The server's printer list, read back from the rows
@@ -2772,8 +2781,6 @@ $("pwFound").addEventListener("click", (e) => {
   $("rows").insertAdjacentHTML("beforeend", rowHtml({ name: "", host: b.dataset.addhost, stream: "/webcam/?action=stream", screen: "", rotate: 0, flip: false, show: true }));
   attachWsubs();
   loadPicks();
-  const sub = $("rows").lastElementChild.querySelector(".wsub");
-  if (sub) { sub.querySelector('[data-w="on"]').checked = true; sub.classList.remove("off"); }
   b.replaceWith(Object.assign(document.createElement("span"), { textContent: "added below" }));
 });
 $("pwHookClear").addEventListener("click", () => { pwHookClear = true; pwHookShow(); });
@@ -3043,6 +3050,7 @@ $("settingsBtn").addEventListener("click", () => {
   $("consoleFilters").value = consoleFilters.join("\n");
   $("cfMsg").textContent = "";
   $("pwSet").hidden = true;
+  $("pwFind").hidden = true;
   $("settings").showModal();
   pwLoad();
 });
