@@ -252,7 +252,7 @@ async def set_detect(request: web.Request) -> web.Response:
         return web.json_response({"error": str(e)}, status=400)
     sup.apply()
     log.info("%s: %s set to %s from the web page", name,
-             "moved parts" if field == "motion" else "spaghetti detection", detect)
+             "detached parts" if field == "motion" else "spaghetti detection", detect)
     return web.json_response({"ok": True, field: detect})
 
 

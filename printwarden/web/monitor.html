@@ -674,7 +674,7 @@
   <section id="pwSet" class="sset" hidden>
     <h2>AI Monitor panel: detection, alerts and timelapses</h2>
     <p class="pwnote">AI Monitoring is turned on <b>per printer</b>, in the <b>Printers</b> section at the top: tick <b>AI Monitoring</b> under a printer's row, and set its timelapse and detection there. The settings below apply to every printer that has it on.</p>
-    <p>Timelapse: <b>Render frames</b> renders moonraker-timelapse frames on the server; <b>Copy videos</b> copies finished videos from printers that render on-device (Snapmaker U1). <b>Spaghetti</b> (Obico's model) and <b>Moved parts</b> each have their own setting: <b>Alert</b> notifies; <b>Alert + pause</b> also pauses the print. These live on the server, so they apply to everyone, and Save applies them at once. <span id="pwModel"></span></p>
+    <p>Timelapse: <b>Render frames</b> renders moonraker-timelapse frames on the server; <b>Copy videos</b> copies finished videos from printers that render on-device (Snapmaker U1). <b>Spaghetti</b> (Obico's model) and <b>Detached parts</b> each have their own setting: <b>Alert</b> notifies; <b>Alert + pause</b> also pauses the print. These live on the server, so they apply to everyone, and Save applies them at once. <span id="pwModel"></span></p>
     <h3>Alerts and checks (all printers)</h3>
     <div class="pwglob">
       <label>Seconds between snapshots while printing <input id="pwInterval" type="number" min="3" step="1"></label>
@@ -688,7 +688,7 @@
       <span class="spacer"></span>
       <button type="button" id="pwTest">Send test alert</button><span id="pwTestMsg" class="pwmsg"></span>
     </div>
-    <p style="margin-top:10px">The webhook URL is never shown again once saved, here or anywhere else; paste a new one to replace it. Scoring follows Obico's failure detection: the first 30 checks of a print (5 min at 10 s) only learn what the print normally looks like; its thresholds are tuned for 10 s. Moved parts compares the last 2 minutes of snapshots with the 2 minutes before.</p>
+    <p style="margin-top:10px">The webhook URL is never shown again once saved, here or anywhere else; paste a new one to replace it. Scoring follows Obico's failure detection: the first 30 checks of a print (5 min at 10 s) only learn what the print normally looks like; its thresholds are tuned for 10 s. Detached parts compares the last 2 minutes of snapshots with the 2 minutes before.</p>
   </section>
   <div class="actions">
     <button type="button" id="resetRows">Reset to defaults</button>
@@ -2345,7 +2345,7 @@ function renderWatch(t) {
   t.aistate.className = "aistate " + level;
   t.aistate.href = w ? "label/?frames=" + encodeURIComponent(w.name) : "label/";
   t.aistate.title = (snap ? `Last check ${watchAgo(snap.t)} ago. ` : "")
-    + "Boxes on the camera: colored by problem type as on the AI Training page: red spaghetti (Obico, unnamed), orange dashed part moved, named boxes from the problem-type detector (trial). Opens this print's flagged frames.";
+    + "Boxes on the camera: colored by problem type as on the AI Training page: red spaghetti (Obico, unnamed), orange dashed part detached, named boxes from the problem-type detector (trial). Opens this print's flagged frames.";
 }
 
 // Problem types from the server's own detector (same keys as its training labels)
@@ -2357,10 +2357,10 @@ const FAULT_NAMES = { spaghetti: "Spaghetti", detached: "Part loose", layer_shif
   stringing: "Stringing", under_extrusion: "Under-extrusion", over_extrusion: "Over-extrusion", blob: "Blob",
   cracks: "Cracks", other: "Problem" };
 const TL_TIP = { frames: "frames are rendered on the server", sync: "finished videos are copied off the printer" };
-// Two detectors, each off / alert / alert + pause: spaghetti (Obico) and moved parts
+// Two detectors, each off / alert / alert + pause: spaghetti (Obico) and detached parts (shown as "detached", kept as motion/moved inside)
 const DETECT_KINDS = {
   detect: { word: "spaghetti", what: "Spaghetti detection (Obico)" },
-  motion: { word: "moved", what: "Moved-part detection" },
+  motion: { word: "detached", what: "Detached-part detection (a part that moved, tipped over or came off the bed)" },
 };
 const MODE_TEXT = { off: "off", alert: "+ alert", pause: "+ pause" };
 const DETECT_NEXT = { off: "alert", alert: "pause", pause: "off" };
@@ -2424,8 +2424,8 @@ function watchSpark(hist) {
     <line x1="0" x2="${w}" y1="${h / 3}" y2="${h / 3}" stroke="var(--err)" stroke-dasharray="3 3" stroke-width="1" vector-effect="non-scaling-stroke"/>
     <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
 }
-const MOTION_TEXT = { waiting: ["Waiting for the first layer", "text"], learning: ["Learning the scene", "text"], ok: ["Not moved", "text"], reset: ["Picture changed, starting over", "text"],
-  candidate: ["Changed, checking it stays", "warn"], moved: ["Moved or came loose", "err"] };
+const MOTION_TEXT = { waiting: ["Waiting for the first layer", "text"], learning: ["Learning the scene", "text"], ok: ["Nothing detached", "text"], reset: ["Picture changed, starting over", "text"],
+  candidate: ["Changed, checking it stays", "warn"], moved: ["Part detached", "err"] };
 function renderRow(t) {
   const w = t.watch;
   if (!w) { t.aibody.hidden = true; t.aibody.innerHTML = ""; t.aiact.hidden = true; t.aiact.innerHTML = ""; t.aiact.dataset.html = ""; return; }
@@ -2591,8 +2591,8 @@ function wsubHtml(host) {
     <label class="wsync">Delete after copying<select data-w="delete_after_sync">${pwOpts([["false", "No"], ["true", "Yes"]], String(p.delete_after_sync))}</select></label>
     <label title="Obico's spaghetti model">Spaghetti<select data-w="detect">${pwOpts(PW_DT, p.detect)}</select></label>
     <label title="Raise to catch failures sooner, lower if this printer gives false alarms">Sensitivity<input type="number" data-w="sensitivity" step="0.1" min="0.1" max="5" value="${esc(p.sensitivity)}"></label>
-    <label title="A part that moved, tipped over or came off the bed">Moved parts<select data-w="motion">${pwOpts(PW_DT, typeof p.motion === "boolean" ? (p.motion ? "alert" : "off") : p.motion)}</select></label>
-    <label>Moved sensitivity<input type="number" data-w="motion_sensitivity" step="0.1" min="0.1" max="5" value="${esc(p.motion_sensitivity)}"></label>
+    <label title="A part that moved, tipped over or came off the bed">Detached parts<select data-w="motion">${pwOpts(PW_DT, typeof p.motion === "boolean" ? (p.motion ? "alert" : "off") : p.motion)}</select></label>
+    <label>Detached sensitivity<input type="number" data-w="motion_sensitivity" step="0.1" min="0.1" max="5" value="${esc(p.motion_sensitivity)}"></label>
     <button type="button" data-wmore title="Moonraker port and API key">⋯</button>
     <div class="wmore">
       <label>Moonraker port<input type="number" data-w="port" value="${esc(p.port)}"></label>
