@@ -100,7 +100,7 @@ class Notifier:
                            "image": {"url": "attachment://before.jpg"}})
             form.add_field("files[1]", before, filename="before.jpg",
                            content_type="image/jpeg")
-        form.add_field("payload_json", json.dumps({"username": "Failure detection",
+        form.add_field("payload_json", json.dumps({"username": "PrintWarden",
                                                    "embeds": embeds}),
                        content_type="application/json")
         try:
