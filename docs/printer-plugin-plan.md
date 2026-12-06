@@ -149,8 +149,13 @@ Checked 2026-12-06:
 |---|---|
 | AD5X-2 (Kiln) | `/home/klipper/printer_data/config/variables.cfg` |
 | C5 (Zmod) | `/usr/data/config/mod_data/variables.cfg` (AD5X-1 on Zmod: likely the same, check) |
-| T1 | `~/savedVariables1.cfg` |
+| T1 | `~/savedVariables1.cfg` = `/home/pi/savedVariables1.cfg` (Klipper runs as `pi`) |
 | U1 (PAXX) | none: uses the plugin's JSON file or `[printwarden]` |
+
+Values are words (`'continue'`, `'pause'`), not numbers (decided
+2026-12-06). The file then explains itself, and a new mode is a new word
+with no number to look up. Users set it with `PRINTWARDEN_SET`, which
+writes the quotes, so nobody has to type `VALUE='"pause"'`.
 
 The plugin never adds a `[save_variables]` section. Klipper allows only
 one, and a firmware that adds one later would then fail to start.
