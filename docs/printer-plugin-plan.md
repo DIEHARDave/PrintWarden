@@ -159,7 +159,18 @@ writes the quotes, so nobody has to type `VALUE='"pause"'`.
 
 The plugin never adds a `[save_variables]` section. Klipper allows only
 one, and a firmware that adds one later would then fail to start.
-### The pause and resume have to be the plugin's own
+### Built 2026-12-06: hold before the start, not a pause after it
+
+Zmod's `SDCARD_PRINT_FILE` macro homes (`_G28`) and lifts Z to 50 before the
+file starts. The AD5X homes Z on the bed, so "start, then pause" would still
+drive into an object on the bed. So the plugin **holds** the
+`SDCARD_PRINT_FILE` line instead: nothing runs at all until someone starts it
+(`PRINTWARDEN_BED_OK`, `RESUME`, the dialog, or the PrintWarden page) or
+drops it (`PRINTWARDEN_CANCEL`). The section below was the first idea and is
+kept for the record. The user's intent is the same: check the bed through
+the camera or at the printer, then go on or cancel.
+
+### The pause and resume have to be the plugin's own (first idea, superseded)
 
 The usual `PAUSE` and `RESUME` macros (Mainsail/Fluidd client macros, Zmod,
 Kiln) park the head, retract, unretract and restore the position. At a cold,

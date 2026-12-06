@@ -163,6 +163,8 @@ When a printer's own camera detection pauses a print (the Snapmaker U1's defect 
 
 [printwarden-klipper](https://github.com/DIEHARDave/printwarden-klipper) is a small Klipper plugin for the printer. It adds what can only be done there, starting with a bed check at print start. PrintWarden pairs each printer's plugin with itself while the printer is idle. It needs the address printers reach it at: it takes the one the page was first opened at (not localhost). Change it under Settings > AI Monitor panel > PrintWarden address for printers, or set `PRINTWARDEN_URL` (for example `http://192.168.1.10:8095`), which wins. A plugin paired with another PrintWarden that answers is left alone. The AI Monitor card shows the plugin's version and whether it reaches PrintWarden.
 
+Before each print starts, the plugin asks PrintWarden about the bed (`POST /api/plugin/gate`). PrintWarden keeps a camera frame of each check in `/data/bedcheck/<printer>/` (the last 60). The empty-bed comparison itself is not built yet, so it answers "start". For testing, `POST /api/plugin/gate-test` with `{"printer": "<name>", "result": "not_clear"}` sets the answer for a printer (`clear`, `not_clear`, `unsure`, `off`), until PrintWarden restarts. A print held this way is not started at all, so nothing homes or moves. PrintWarden sends a notification with the frame, and the AI Monitor card shows **Bed is clear, start** and **Cancel print**.
+
 ## Render on demand
 
 Render whatever frames are on a printer right now, even if they were rendered before:

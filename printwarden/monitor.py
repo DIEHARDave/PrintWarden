@@ -77,8 +77,9 @@ class Notifier:
         self.log = logging.getLogger("notify")
 
     async def send(self, mr: Moonraker, title: str, text: str, color: int,
-                   snap: Snapshot | None, before: bytes | None = None) -> None:
-        if self.cfg.notify.console:
+                   snap: Snapshot | None, before: bytes | None = None,
+                   console: bool = True) -> None:
+        if self.cfg.notify.console and console:
             msg = f"{title}: {text}".replace('"', "'").replace("\n", " ")
             try:
                 await mr.post("/printer/gcode/script", script=f'RESPOND TYPE=error MSG="{msg}"')
@@ -162,6 +163,7 @@ class Detector:
         self.plugin_status: dict | None = None
         self.plugin_hello: dict | None = None
         self.plugin_seen = False
+        self.gate_last: dict | None = None      # the last bed check at a print start
         self.pair_tried = 0.0
         self.wake = asyncio.Event()
 
@@ -191,7 +193,7 @@ class Detector:
                                   print_stats="state,filename,total_duration,print_duration,info,exception",
                                   virtual_sdcard="progress", toolhead="position",
                                   printwarden="version,platform,paired,server,printer_name,server_ok,"
-                                              "last_error,gate,settings")
+                                              "last_error,gate,gate_message,gate_result,settings")
         st = stats["status"]
         pos = st.get("toolhead", {}).get("position") or []
         self.pos = (float(pos[0]), float(pos[1])) if len(pos) >= 2 else None
@@ -571,9 +573,11 @@ class Detector:
                        other_server=bool(st.get("paired") and url
                                          and (st.get("server") or "").rstrip("/") != url),
                        server_ok=st.get("server_ok"), last_error=st.get("last_error", ""),
-                       gate=st.get("gate", ""))
+                       gate=st.get("gate", ""), gate_message=st.get("gate_message", ""))
         if hi is not None:
             out["hello"] = hi["t"]
+        if self.gate_last is not None:
+            out["gate_last"] = self.gate_last
         return out
 
     def flagged(self, this_print: bool = False) -> list[Path]:

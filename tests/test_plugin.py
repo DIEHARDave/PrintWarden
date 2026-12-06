@@ -143,3 +143,75 @@ def test_learn_url_from_page(tmp_path):
     assert cfg.web.url == "http://10.0.1.206:8095"
     asyncio.run(visit("192.168.9.9:8095"))       # learned once, then kept
     assert cfg.web.url == "http://10.0.1.206:8095"
+
+
+# --- bed check gate ---
+
+def gate_sup(tmp_path, snapshot_ok=True):
+    from printwarden.detect import Snapshot
+    sup, dets = make_sup([("AD5X-1", "10.0.1.198")])
+    d = dets["AD5X-1"]
+    d.gate_last = None
+
+    async def fetch():
+        if not snapshot_ok:
+            raise OSError("no camera")
+        return Snapshot(jpeg=b"\xff\xd8jpeg", taken=0)
+    d.fetch_snapshot = fetch
+    d.mr = FakeMr()
+    sent = []
+
+    async def send(mr, title, text, color, snap, before=None, console=True):
+        sent.append((title, console))
+    sup.notifier = types.SimpleNamespace(send=send)
+    sup.cfg.detection = types.SimpleNamespace(flagged_dir=tmp_path / "flagged")
+    return sup, d, sent
+
+
+async def gate_call(sup, path, body, wait=0.0):
+    app = web.Application()
+    app["sup"] = sup
+    app.add_routes(plugin.routes())
+    async with TestClient(TestServer(app)) as client:
+        resp = await client.post(path, json=body)
+        data = await resp.json()
+        await asyncio.sleep(wait)
+        return resp.status, data
+
+
+def test_gate_default_continues(tmp_path):
+    plugin.TEST_ANSWERS.clear()
+    sup, d, sent = gate_sup(tmp_path)
+    status, data = asyncio.run(gate_call(sup, "/api/plugin/gate", {"printer_name": "AD5X-1", "file": "cube.gcode"}))
+    assert status == 200 and data["action"] == "continue" and data["result"] == "off"
+    assert (tmp_path / "bedcheck" / "AD5X-1" / data["frame"]).read_bytes() == b"\xff\xd8jpeg"
+    assert d.gate_last["file"] == "cube.gcode" and sent == []
+
+
+def test_gate_test_answer_holds_and_notifies(tmp_path):
+    plugin.TEST_ANSWERS.clear()
+    sup, d, sent = gate_sup(tmp_path, snapshot_ok=False)
+    status, _ = asyncio.run(gate_call(sup, "/api/plugin/gate-test", {"printer": "AD5X-1", "result": "not_clear"}))
+    assert status == 200
+    status, data = asyncio.run(gate_call(sup, "/api/plugin/gate", {"printer_name": "AD5X-1"}, wait=0.8))
+    assert data["action"] == "pause" and data["result"] == "not_clear" and "test answer" in data["message"]
+    assert data["frame"] == ""                       # no camera: still answered
+    assert sent == [("AD5X-1: print held, check the bed", False)]   # no console line
+    assert d.events[-1][0] == "bedcheck"
+    asyncio.run(gate_call(sup, "/api/plugin/gate-test", {"printer": "AD5X-1", "result": "off"}))
+    assert plugin.TEST_ANSWERS == {}
+    assert asyncio.run(gate_call(sup, "/api/plugin/gate-test", {"printer": "AD5X-1", "result": "maybe"}))[0] == 400
+
+
+def test_bed_buttons(tmp_path):
+    sup, d, _ = gate_sup(tmp_path)
+
+    async def call(what):
+        app = web.Application()
+        app["sup"] = sup
+        app.add_routes(plugin.routes())
+        async with TestClient(TestServer(app)) as client:
+            return (await client.post(f"/api/printers/AD5X-1/bed/{what}")).status
+    assert asyncio.run(call("start")) == 200 and asyncio.run(call("cancel")) == 200
+    assert asyncio.run(call("nope")) == 404
+    assert [p[1]["script"] for p in d.mr.posts] == ["PRINTWARDEN_BED_OK", "PRINTWARDEN_CANCEL"]
