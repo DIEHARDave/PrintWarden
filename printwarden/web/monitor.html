@@ -715,7 +715,7 @@
 
 <dialog id="beddlg">
   <h2 id="bedTitle">Bed check</h2>
-  <p>At each print start PrintWarden compares the camera with pictures of the empty bed, and holds the print (or alerts, as the <b>bed</b> chip is set) when something is on it. To set it up: clear the bed and press <b>Bed is empty now</b>, then drag on the picture to draw the <b>bed area</b>: only the bed, without the toolhead, the gantry or the room. Each start is compared with the closest empty-bed picture, so save a few over time (chamber light on and off, toolhead where it parks). Starting a held print with <b>Bed is clear, start</b> on this page also saves one.</p>
+  <p>At each print start PrintWarden compares the camera with pictures of the empty bed, and holds the print (or alerts, as the <b>bed</b> chip is set) when something is on it. To set it up: clear the bed and press <b>Bed is empty now</b>, then drag on the picture to draw the <b>bed area</b>: only the bed, without the toolhead, the gantry or the room. Each start is compared with the closest empty-bed picture, so save a few over time (chamber light on and off, toolhead where it parks). Starting a held print with <b>Bed is clear, start</b> on this page also saves one. From the printer: <code>PRINTWARDEN_BED_EMPTY PLATE=&lt;name&gt; Z=&lt;height&gt;</code> moves the bed to that height (homing first if needed) and saves the picture, labeled; <code>PRINTWARDEN_CHECK Z=&lt;height&gt;</code> in the slicer's start G-code checks again at that height during the start, against the pictures taken there, and stops the print if something is on the bed.</p>
   <div class="bedbar"><label>Show <select id="bedSrc"></select></label><span class="bedstat" id="bedStat"></span></div>
   <div class="bedview"><img id="bedImg" alt=""><svg id="bedSvg" viewBox="0 0 1 1" preserveAspectRatio="none"></svg></div>
   <div class="bedbar">
@@ -2532,7 +2532,11 @@ async function loadBed(pick) {
   bedInfo = await r.json();
   const sel = $("bedSrc"), opts = [["now", "Camera now"]], last = bedInfo.last;
   if (last?.frame) opts.push([`gate:${last.frame}`, `Last print start, ${bedWhen(last.frame)}: ${BED_RESULT[last.result] || last.result}`]);
-  bedInfo.refs.slice().reverse().forEach((n, i) => opts.push([`empty:${n}`, `Empty bed ${i + 1}, ${bedWhen(n)}`]));
+  bedInfo.refs.slice().reverse().forEach((n, i) => {
+    const m = bedInfo.meta?.[n] || {};
+    const tags = [m.plate, m.z != null ? `Z ${m.z}` : "", m.source === "macro" ? "from the printer" : ""].filter(Boolean);
+    opts.push([`empty:${n}`, `Empty bed ${i + 1}, ${bedWhen(n)}${tags.length ? " · " + tags.join(" · ") : ""}`]);
+  });
   sel.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
   const want = pick === "last" && last?.frame ? `gate:${last.frame}` : pick;
   sel.value = opts.some(([v]) => v === want) ? want : "now";

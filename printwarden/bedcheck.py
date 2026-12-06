@@ -39,7 +39,8 @@ SHIFT = 2             # px of shift tolerated between the picture and an empty b
 CELL_THRESH = 0.7     # local-contrast difference for a cell to count as changed
 MIN_CLUSTER = 3       # changed cells in one group = something on the bed
 CAMERA_MOVED = 0.45   # more of the area changed than this = not the same view
-REF_KEEP = 8          # empty-bed pictures kept per printer
+REF_KEEP = 24         # empty-bed pictures kept per printer (plates x heights)
+Z_MATCH = 3.0         # mm: an empty-bed picture taken at this Z or this close counts
 EMPTY_DIR = "empty"
 AREA_FILE = "area.json"
 
@@ -161,22 +162,52 @@ class BedStore:
             return []
         return sorted(p.name for p in self.empty_dir.glob("*.jpg"))
 
-    def load_refs(self) -> list[tuple[str, bytes]]:
-        return [(n, (self.empty_dir / n).read_bytes()) for n in self.refs()]
+    def meta(self, name: str) -> dict:
+        """What was saved with a picture: plate (name of the build plate), z (bed
+        height it was taken at, mm; None = wherever the bed was), source."""
+        try:
+            d = json.loads((self.empty_dir / name).with_suffix(".json").read_text())
+            return d if isinstance(d, dict) else {}
+        except (OSError, ValueError):
+            return {}
 
-    def add_ref(self, jpeg: bytes) -> str:
+    def refs_meta(self) -> dict:
+        return {n: self.meta(n) for n in self.refs()}
+
+    def pick(self, z=None, explicit: bool = False) -> list[str]:
+        """The empty-bed pictures a check compares with. explicit: the bed was moved
+        to z for this check, so only pictures taken at that height fit. Otherwise
+        those taken without a height, plus those taken near z when it is known."""
+        out = []
+        for n in self.refs():
+            rz = self.meta(n).get("z")
+            near = rz is not None and z is not None and abs(float(rz) - float(z)) <= Z_MATCH
+            if near or (not explicit and rz is None):
+                out.append(n)
+        return out
+
+    def load_refs(self, names=None) -> list[tuple[str, bytes]]:
+        return [(n, (self.empty_dir / n).read_bytes()) for n in (self.refs() if names is None else names)]
+
+    def _drop(self, name: str) -> None:
+        (self.empty_dir / name).unlink(missing_ok=True)
+        (self.empty_dir / name).with_suffix(".json").unlink(missing_ok=True)
+
+    def add_ref(self, jpeg: bytes, meta: dict | None = None) -> str:
         self.empty_dir.mkdir(parents=True, exist_ok=True)
         now = time.time()
         name = time.strftime("%Y%m%d_%H%M%S", time.localtime(now)) + f"{int(now * 1000) % 1000:03d}_empty.jpg"
         (self.empty_dir / name).write_bytes(jpeg)
+        if meta:
+            (self.empty_dir / name).with_suffix(".json").write_text(json.dumps(meta))
         for old in self.refs()[:-REF_KEEP]:
-            (self.empty_dir / old).unlink(missing_ok=True)
+            self._drop(old)
         return name
 
     def forget(self) -> int:
         names = self.refs()
         for n in names:
-            (self.empty_dir / n).unlink(missing_ok=True)
+            self._drop(n)
         return len(names)
 
     def area(self):
@@ -196,8 +227,17 @@ class BedStore:
         tmp.write_text(json.dumps({"area": [round(float(v), 4) for v in area]}))
         tmp.replace(path)
 
-    def check(self, jpeg: bytes) -> Check:
-        return compare(jpeg, self.load_refs(), self.area())
+    def check(self, jpeg: bytes, z=None, explicit: bool = False) -> Check:
+        names = self.pick(z, explicit)
+        out = compare(jpeg, self.load_refs(names), self.area())
+        if out.result == "no_reference" and explicit and z is not None:
+            out.message = (f"No empty-bed picture taken at Z={float(z):g} yet: run"
+                           f" PRINTWARDEN_BED_EMPTY Z={float(z):g} with the bed clear.")
+        elif out.result == "no_reference" and self.refs():
+            out.message = ("No empty-bed picture fits this bed height: save one with the bed"
+                           " where it is at a print start (PRINTWARDEN_BED_EMPTY, or Bed is"
+                           " empty now on PrintWarden's page).")
+        return out
 
 
 def valid_area(area) -> bool:

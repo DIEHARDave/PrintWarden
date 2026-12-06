@@ -13,6 +13,7 @@ import asyncio
 import io
 import ipaddress
 import logging
+import re
 import socket
 import time
 
@@ -159,10 +160,14 @@ async def gate(request: web.Request) -> web.Response:
         return web.json_response({"ok": False, "error": "this printer is not on PrintWarden"},
                                  status=404)
     filename = str(body.get("file") or "")[:200]
+    # stage: "start" = before the print starts (a "pause" answer holds it there);
+    # anything else = PRINTWARDEN_CHECK during the start (a "stop" answer ends it).
+    stage = str(body.get("stage") or "start")[:40]
+    z, explicit = _float_or_none(body.get("z")), bool(body.get("explicit_z"))
     name = det.printer.name
     mode = det.printer.bed
     if mode == "off":
-        det.gate_last = {"t": time.time(), "file": filename, "result": "off",
+        det.gate_last = {"t": time.time(), "file": filename, "result": "off", "stage": stage,
                          "action": "continue", "frame": ""}
         return web.json_response({"ok": True, "action": "continue", "result": "off",
                                   "message": "", "frame": ""})
@@ -183,7 +188,7 @@ async def gate(request: web.Request) -> web.Response:
     else:
         try:
             area = store.area()
-            chk = await asyncio.to_thread(store.check, snap.jpeg)
+            chk = await asyncio.to_thread(store.check, snap.jpeg, z, explicit)
             result, message, boxes, changed, refs = (chk.result, chk.message, chk.boxes,
                                                      chk.changed, chk.refs)
         except Exception as e:
@@ -191,14 +196,19 @@ async def gate(request: web.Request) -> web.Response:
             result, message = "unsure", f"The bed check failed ({e})."
     action = RESULTS[result][0]
     message = message or RESULTS[result][1]
-    alert_only = action == "pause" and mode == "alert"
+    # During the start the print is already running: it can't wait (the rest of
+    # the start macro would run), so it stops, whatever the bed setting
+    alert_only = action == "pause" and mode == "alert" and stage == "start"
     if alert_only:
         action = "continue"
+    elif action == "pause" and stage != "start":
+        action = "stop"
     det.gate_last = {"t": time.time(), "file": filename, "result": result, "action": action,
                      "frame": frame, "message": message, "boxes": boxes, "changed": changed,
-                     "refs": refs}
-    log.info("%s: bed check for %s: %s -> %s (%d boxes, %.0f%% changed, %d empty-bed pictures)",
-             name, filename or "?", result, action, len(boxes), changed * 100, refs)
+                     "refs": refs, "stage": stage, "z": z}
+    log.info("%s: bed check (%s%s) for %s: %s -> %s (%d boxes, %.0f%% changed, %d empty-bed"
+             " pictures)", name, stage, f", Z={z:g}" if z is not None else "", filename or "?",
+             result, action, len(boxes), changed * 100, refs)
     if snap is not None and boxes:
         try:
             snap = await asyncio.to_thread(_marked, snap, boxes, area)
@@ -220,8 +230,56 @@ async def gate(request: web.Request) -> web.Response:
                               "The bed check is set to alert, so the print was not held.",
                               0x4096FF, snap, console=False)))
         message = message + " The print starts (bed check set to alert)."
+    elif action == "stop":
+        det.event("bedcheck", f"Print stopped by the bed check ({stage}): {message}")
+        asyncio.get_running_loop().call_later(0.5, lambda: asyncio.ensure_future(
+            sup.notifier.send(det.mr, f"{name}: print stopped, check the bed",
+                              f"{filename or 'The print'} was stopped during its start"
+                              f"{f' (Z={z:g})' if z is not None else ''}. {message} "
+                              "Clear the bed and start it again.",
+                              0xE8A33D, snap, console=False)))
     return web.json_response({"ok": True, "action": action, "result": result,
                               "message": message, "frame": frame})
+
+
+def _float_or_none(v):
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return f if -1000 < f < 10000 else None
+
+
+async def bed_empty(request: web.Request) -> web.Response:
+    """PRINTWARDEN_BED_EMPTY on the printer: the bed is clear (and at Z, when given):
+    save the camera picture as an empty bed, with the plate's name."""
+    sup = request.app["sup"]
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if not isinstance(body, dict):
+        return web.json_response({"ok": False, "error": "body is not a JSON object"}, status=400)
+    det = await asyncio.to_thread(find_printer, sup, str(body.get("printer_name") or ""),
+                                  request.remote or "")
+    if det is None:
+        return web.json_response({"ok": False, "error": "this printer is not on PrintWarden"},
+                                 status=404)
+    if det.state in ("printing", "paused"):
+        return web.json_response({"ok": False, "error": "not during a print"}, status=409)
+    plate = re.sub(r"[^\w .+-]", "", str(body.get("plate") or ""))[:40].strip()
+    meta = {"source": "macro", "plate": plate or None, "z": _float_or_none(body.get("z"))}
+    try:
+        snap = await asyncio.wait_for(det.fetch_snapshot(), GATE_SNAPSHOT_TIMEOUT)
+    except Exception as e:
+        return web.json_response({"ok": False, "error": f"no camera picture: {e}"}, status=502)
+    store = bed_store(sup, det.printer.name)
+    ref = await asyncio.to_thread(store.add_ref, snap.jpeg, meta)
+    n = len(store.refs())
+    what = ", ".join(x for x in (plate, f"Z={meta['z']:g}" if meta["z"] is not None else "") if x)
+    det.event("bedcheck", f"Empty-bed picture saved from the printer{f' ({what})' if what else ''}")
+    log.info("%s: empty-bed picture from the printer: %s %s", det.printer.name, ref, meta)
+    return web.json_response({"ok": True, "ref": ref, "refs": n, "area": store.area() is not None})
 
 
 def _keep_frame(folder, jpeg: bytes) -> str:
@@ -259,7 +317,8 @@ def _det(request):
 async def _learn_empty(sup, det, why: str) -> str:
     """Save what the camera sees now as an empty bed."""
     snap = await asyncio.wait_for(det.fetch_snapshot(), GATE_SNAPSHOT_TIMEOUT)
-    name = await asyncio.to_thread(bed_store(sup, det.printer.name).add_ref, snap.jpeg)
+    name = await asyncio.to_thread(bed_store(sup, det.printer.name).add_ref, snap.jpeg,
+                                   {"source": why})
     log.info("%s: empty-bed picture saved (%s): %s", det.printer.name, why, name)
     return name
 
@@ -305,7 +364,8 @@ async def bed_action(request: web.Request) -> web.Response:
 
 def bed_info_dict(sup, det) -> dict:
     store = bed_store(sup, det.printer.name)
-    return {"refs": store.refs(), "area": store.area(), "last": det.gate_last}
+    return {"refs": store.refs(), "meta": store.refs_meta(), "area": store.area(),
+            "last": det.gate_last}
 
 
 async def bed_info(request: web.Request) -> web.Response:
@@ -361,6 +421,7 @@ def routes() -> list:
     return [web.post("/api/plugin/hello", hello),
             web.post("/api/plugin/gate", gate),
             web.post("/api/plugin/gate-test", gate_test),
+            web.post("/api/plugin/bed-empty", bed_empty),
             web.get("/api/printers/{name}/bed", bed_info),
             web.put("/api/printers/{name}/bed/area", bed_area),
             web.get("/api/printers/{name}/bed/view", bed_view),

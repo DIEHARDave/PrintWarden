@@ -400,3 +400,56 @@ def test_bed_setup_endpoints(tmp_path):
     assert d.mr.posts[-1][1]["script"] == "PRINTWARDEN_BED_OK"
     res = asyncio.run(run([("POST", base + "/forget", None)]))
     assert _json.loads(res[0][1])["refs"] == []
+
+
+# --- PRINTWARDEN_BED_EMPTY and PRINTWARDEN_CHECK (pictures by bed height) ---
+
+def test_pick_by_height(tmp_path):
+    from printwarden import bedcheck
+    store = bedcheck.BedStore(tmp_path / "p")
+    a = store.add_ref(bed_jpeg(), {"source": "page"})                  # no height
+    b = store.add_ref(bed_jpeg(), {"source": "macro", "plate": "PEI", "z": 120.0})
+    c = store.add_ref(bed_jpeg(), {"source": "macro", "z": 50.0})
+    assert store.meta(b) == {"source": "macro", "plate": "PEI", "z": 120.0}
+    assert store.pick() == [a]                          # start, Z unknown
+    assert store.pick(121.5) == [a, b]                  # start, homed near 120
+    assert store.pick(120, explicit=True) == [b]        # PRINTWARDEN_CHECK Z=120
+    assert store.pick(80, explicit=True) == []
+    chk = store.check(bed_jpeg(), 80, True)
+    assert chk.result == "no_reference" and "Z=80" in chk.message
+    store.forget()
+    assert not list(store.empty_dir.iterdir())          # pictures and labels gone
+
+
+def test_gate_stage_check_stops(tmp_path):
+    from printwarden import bedcheck
+    plugin.TEST_ANSWERS.clear()
+    sup, d, sent = gate_sup(tmp_path)
+    d.printer.bed = "alert"          # mid-start checks stop whatever the setting
+    store = bedcheck.BedStore(tmp_path / "bedcheck" / "AD5X-1")
+    store.add_ref(bed_jpeg(), {"z": 120.0})
+    d.jpeg = bed_jpeg(obj=True)
+    body = {"printer_name": "AD5X-1", "stage": "check", "z": 120, "explicit_z": True}
+    status, data = asyncio.run(gate_call(sup, "/api/plugin/gate", body, wait=0.8))
+    assert data["result"] == "not_clear" and data["action"] == "stop"
+    assert sent == [("AD5X-1: print stopped, check the bed", False)]
+    assert d.gate_last["stage"] == "check" and d.gate_last["z"] == 120
+    d.jpeg = bed_jpeg()
+    status, data = asyncio.run(gate_call(sup, "/api/plugin/gate", body))
+    assert data["result"] == "clear" and data["action"] == "continue"
+    body["z"] = 60
+    status, data = asyncio.run(gate_call(sup, "/api/plugin/gate", body))
+    assert data["result"] == "no_reference" and data["action"] == "continue"
+    assert "PRINTWARDEN_BED_EMPTY Z=60" in data["message"]
+
+
+def test_bed_empty_from_printer(tmp_path):
+    from printwarden import bedcheck
+    sup, d, _ = gate_sup(tmp_path)
+    body = {"printer_name": "AD5X-1", "plate": "Textured PEI<script>", "z": 120}
+    status, data = asyncio.run(gate_call(sup, "/api/plugin/bed-empty", body))
+    assert status == 200 and data["refs"] == 1
+    store = bedcheck.BedStore(tmp_path / "bedcheck" / "AD5X-1")
+    assert store.meta(data["ref"]) == {"source": "macro", "plate": "Textured PEIscript", "z": 120.0}
+    d.state = "printing"
+    assert asyncio.run(gate_call(sup, "/api/plugin/bed-empty", body))[0] == 409
