@@ -82,21 +82,59 @@ and the U1 Snapmaker screen on PAXX.
 
 ### The gate
 
+Decided 2026-12-06: a bed that may not be clear **pauses the print at its
+start**. It doesn't refuse the print. The person checks the bed, through the
+camera or at the printer, then resumes or cancels.
+
 1. The plugin sets `gate: checking` and calls the server's
-   `/api/plugin/gate` with the file name.
+   `/api/plugin/gate` with the file name. It waits a few seconds, inside
+   the wrapper, before the file starts.
 2. The server takes a frame and compares it with the printer's empty-bed
    reference. It answers `clear`, `not_clear` (with a reason and a frame ID)
    or `unsure`.
 3. The plugin acts on the answer:
-   - `clear`: start the print.
-   - `not_clear`: refuse with an error: "PrintWarden: bed not clear (see
-     PrintWarden)". The server sends a notification with the frame.
-   - `unsure`, server unreachable or a timeout (default 20 s): follow the
-     policy `on_unknown: start | refuse`. The default is `start`, so
-     PrintWarden being down never stops the printer.
-4. Override: `PRINTWARDEN_BED_OK` skips the check for the next print. The
-   server page and the notification get a "Bed is clear, start anyway"
-   button, which sends that command and then starts the file again.
+   - `clear`: the print starts as normal.
+   - `not_clear`: the print starts and is paused at once, before its first
+     line runs. Nothing is heated and nothing has moved. `gate: paused`.
+   - `unsure`, server unreachable, or a timeout (default 20 s): follow
+     `on_unknown: start | pause`. The default is `start`, so PrintWarden
+     being down never stops a printer.
+4. The message (where the person will look):
+   - Mainsail, Fluidd and HelixScreen: a Klipper `action:prompt` dialog,
+     "PrintWarden: the bed may not be clear. Check it, then Resume or
+     Cancel", with Resume and Cancel buttons.
+   - U1: also the printer's own exception dialog (`exception_manager`, the
+     same way `defect_detection` reports). The Snapmaker screen shows it.
+   - Console: `RESPOND` plus `M117`. `print_stats.message`, if the
+     firmware shows it.
+   - Remote: a PrintWarden notification with the frame and a link. A card
+     on the page with the frame, the live camera, and **Bed is clear,
+     resume** and **Cancel print** buttons. Moonraker's resume and cancel
+     work here, because the printer is paused and free.
+5. Resume: the printer's screen, Mainsail/Fluidd, HelixScreen or the
+   PrintWarden page.
+
+### The pause and resume have to be the plugin's own
+
+The usual `PAUSE` and `RESUME` macros (Mainsail/Fluidd client macros, Zmod,
+Kiln) park the head, retract, unretract and restore the position. At a cold,
+unhomed start they fail: `Extrude below minimum temp`, `Must home axis
+first`. So:
+
+- **Pause:** the plugin calls Klipper's core pause directly (`pause_resume`
+  pause command and `virtual_sdcard` pause, plus the saved state), without
+  the firmware's `PAUSE` macro. Nothing moves.
+- **Resume:** the plugin wraps whatever `RESUME` is registered. While
+  `gate: paused`, `RESUME` does a light resume: clear the pause and restart
+  the file, with no move and no extrusion. Then it calls the cancel/resume
+  hooks the firmware's screen expects. Any other time it calls the original
+  `RESUME`.
+- **Cancel:** the normal `CANCEL_PRINT` is fine: nothing is hot.
+- `PRINTWARDEN_BED_OK` is the same as Resume while gate-paused. Outside a
+  pause it skips the check for the next print.
+- A resume is also training data. "Bed is clear, resume" after a
+  `not_clear` is a false alarm, so that frame goes to AI Training marked
+  "fine". A cancel marks it "problem".
 
 ### Judging an empty bed (server side)
 
@@ -201,9 +239,11 @@ features.
 1. Plugin skeleton: `[printwarden]`, status object, pairing, generic
    Klipper install. Test on the Zmod emulator, then AD5X-1.
 2. Server `/api/plugin/hello`, plugin version on the tile.
-3. `SDCARD_PRINT_FILE` wrap plus gate with a stub server answer (always
-   `clear`, then always `not_clear`). Check the refuse path and the
-   override on AD5X-1, with nothing on the bed.
+3. `SDCARD_PRINT_FILE` and `RESUME` wraps plus the gate, with a stub server
+   answer (always `clear`, then always `not_clear`). Check the start pause,
+   the message on each screen, resume from the screen, Mainsail and the
+   page, and cancel. Test on the Zmod emulator first, then on AD5X-1 with
+   nothing on the bed.
 4. Server bed check: reference, mask, compare, `unsure`. Tune with the
    cameras on all five printers.
 5. Timelapse checks.
@@ -211,10 +251,19 @@ features.
 
 ## Open questions
 
-- Should a "not clear" bed refuse the start (plugin) or pause after
-  `PRINT_START` (no plugin, server only)? The plan assumes refuse.
+- ~~Refuse or pause?~~ Decided 2026-12-06: pause at the start, resume from
+  the camera or the printer.
 - Default when PrintWarden can't be reached: start the print (plan) or
-  refuse?
+  pause?
+- Pausing in the same command as `SDCARD_PRINT_FILE`, before the first line
+  runs: test that `virtual_sdcard` stops cleanly with no deadlock on stock
+  Klipper, Zmod, Kiln, and the U1's modified `virtual_sdcard`.
+- Does each stock screen resume through the `RESUME` command, so the
+  wrapper catches it? The AD5X/C5 Zmod screen and the U1 Snapmaker screen
+  may use their own path.
+- Does a firmware's `idle_timeout` cancel a paused print, or only turn
+  off the heaters? A long wait before someone checks the bed must not cancel
+  the print.
 - Does each stock screen start prints through `SDCARD_PRINT_FILE`?
 - Should the U1 use the printer's own `clean_bed` check only, or both?
 - Do Zmod or Kiln wrap `SDCARD_PRINT_FILE` already (Zmod preprocess, AFC,
