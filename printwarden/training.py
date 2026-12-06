@@ -121,9 +121,14 @@ async def from_flagged(request: web.Request) -> web.Response:
     if not src.is_file():
         raise web.HTTPNotFound(text="that flagged frame is gone")
     jpeg = src.read_bytes()
-    data = _new(sup, jpeg, {
-        "printer": det.printer.name, "source": f"flagged/{name}", "taken": src.stat().st_mtime,
-        "size": list(_jpeg_size(jpeg))})
+    meta = {"printer": det.printer.name, "source": f"flagged/{name}", "taken": src.stat().st_mtime,
+            "size": list(_jpeg_size(jpeg))}
+    # Reported by the printer's own AI detection (U1): keep that in the record and the export
+    info = _read(src.with_suffix(".json"))
+    if info.get("reported_by"):
+        meta["reported_by"] = info["reported_by"]
+        meta["printer_ai"] = info.get("printer_ai", {})
+    data = _new(sup, jpeg, meta)
     return web.json_response(data)
 
 

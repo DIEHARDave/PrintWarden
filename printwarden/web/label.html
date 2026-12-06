@@ -278,10 +278,14 @@ $("discard").onclick = async () => {
 function openFrame(f) {
   frame = f; boxes = f.boxes || []; sel = -1; dirty = false;
   current = current || KEYS[0];
+  // Paused by the printer's own AI detection: start on the problem type it reported
+  const ai = f.reported_by === "printer_ai" ? (f.printer_ai || {}) : null;
+  if (ai && !boxes.length && LABELS[ai.label]) current = ai.label;
   history.replaceState(null, "", `label/?id=${encodeURIComponent(f.id)}`);
   $("title").textContent = "Label frame";
   $("meta").textContent = [f.printer, when(f.taken), f.filename ? `${f.filename}${f.progress ? ` · ${Math.round(f.progress * 100)}%` : ""}` : "",
-    f.source && f.source !== "camera" ? "from a flagged frame" : ""].filter(Boolean).join(" · ");
+    ai ? `reported by the printer's own AI${ai.name ? ` (${ai.name})` : ""}`
+      : f.source && f.source !== "camera" ? "from a flagged frame" : ""].filter(Boolean).join(" · ");
   $("listLink").hidden = false;
   setVerdict(f.verdict);
   $("note").value = f.note || "";
@@ -355,6 +359,7 @@ async function showList() {
     return `<a class="item${i.verdict ? "" : " todo"}" href="label/?id=${encodeURIComponent(i.id)}"><img loading="lazy" src="api/training/${encodeURIComponent(i.id)}.jpg" alt="">
       <div><b>${esc(i.printer)}</b><span class="chip ${i.verdict || "none"}">${i.verdict ? esc(i.verdict) : "not labelled"}</span>
       ${Object.entries(counts).map(([k, n]) => `<span class="chip">${esc(LABELS[k] || k)}${n > 1 ? " ×" + n : ""}</span>`).join("")}
+      ${i.reported_by === "printer_ai" ? `<span class="chip problem">Printer's AI${i.printer_ai?.name ? ": " + esc(i.printer_ai.name) : ""}</span>` : ""}
       <span class="chip">${esc(when(i.taken))}</span></div></a>`;
   }).join("");
   $("loading").hidden = true; $("list").hidden = false;
@@ -362,7 +367,7 @@ async function showList() {
 
 // ---------- one print's flagged frames ----------
 const KINDS = { warning: "Possible failure", failure: "Likely failure", paused: "Paused", moved: "Part detached",
-  before: "Before the move", fault: "Problem type (trial)" };
+  before: "Before the move", fault: "Problem type (trial)", printerai: "Printer's AI" };
 async function showFrames(printer) {
   const st = await api("api/status");
   const p = st.printers.find((x) => x.name === printer);
@@ -380,7 +385,7 @@ async function showFrames(printer) {
     const kind = m ? (KINDS[m[7]] || m[7]) : "";
     const src = `api/printers/${encodeURIComponent(printer)}/flagged/${encodeURIComponent(f)}`;
     return `<a class="item todo" href="label/?flagged=${encodeURIComponent(printer + "/" + f)}"><img loading="lazy" src="${src}" alt="">
-      <div><span class="chip ${m && /fail|paused|moved/.test(m[7]) ? "problem" : "none"}">${esc(kind)}</span><span class="chip">${esc(t)}</span></div></a>`;
+      <div><span class="chip ${m && /fail|paused|moved|printerai/.test(m[7]) ? "problem" : "none"}">${esc(kind)}</span><span class="chip">${esc(t)}</span></div></a>`;
   }).join("") || '<p class="hint">No flagged frames for this print.</p>';
   $("loading").hidden = true; $("list").hidden = false;
 }

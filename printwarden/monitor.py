@@ -25,6 +25,18 @@ ACTIVE = ("printing", "paused")
 MOTION_LAYER = 2       # ... from this layer on (slicer layer info, SET_PRINT_STATS_INFO)
 MOTION_EXTRUDE_S = 240  # ... or, without layer info, after this long of Klipper print_duration
 
+# The printer's own AI camera detection (Snapmaker U1 defect_detection): it pauses the
+# print and sets print_stats.exception to id 532 with one of these codes. code: (what the
+# printer calls it, the AI Training problem type it most likely is)
+PRINTER_AI_ID = 532
+PRINTER_AI_CODES = {
+    1: ("dirty bed", "other"),
+    2: ("noodle", "spaghetti"),
+    3: ("residue", "other"),
+    4: ("dirty nozzle", "blob"),
+}
+PRINTER_AI_FRAME_AGE = 60   # our last frame is used if it is at most this old, else a fresh one
+
 
 def snapshot_url(printer: Printer, cam: dict) -> str:
     url = cam.get("snapshot_url") or ""
@@ -143,6 +155,7 @@ class Detector:
         self.fault_alerted: set[str] = set()
         self.fault_seconds = 0.0
         self.print_started = 0.0    # when the current (or last) print started; 0 = unknown
+        self.printer_ai_seen: tuple | None = None   # the printer's own AI report already saved
         self.wake = asyncio.Event()
 
     # --- printer access ---
@@ -167,7 +180,8 @@ class Detector:
         return Snapshot(jpeg=data, taken=time.time())
 
     async def poll_state(self) -> None:
-        stats = await self.mr.get("/printer/objects/query", print_stats="state,filename,total_duration,print_duration,info",
+        stats = await self.mr.get("/printer/objects/query",
+                                  print_stats="state,filename,total_duration,print_duration,info,exception",
                                   virtual_sdcard="progress", toolhead="position")
         st = stats["status"]
         pos = st.get("toolhead", {}).get("position") or []
@@ -181,6 +195,7 @@ class Detector:
         self.layer = info.get("current_layer") if isinstance(info.get("current_layer"), int) else None
         self.layers = info.get("total_layer") if isinstance(info.get("total_layer"), int) else None
         old, self.state = self.state, new
+        await self.check_printer_ai(st.get("print_stats", {}).get("exception"))
         if old == new:
             return
         self.log.info("print state %s -> %s", old or "unknown", new)
@@ -348,6 +363,44 @@ class Detector:
         for k, n in self.fault_streak.items():
             if n == 1:
                 self.log.info("problem type %s above %.0f%%", k, faults.ALERT_CONF * 100)
+
+    async def check_printer_ai(self, exc) -> None:
+        """The printer's own AI detection paused the print (U1 defect_detection): keep the
+        frame as a flagged frame, marked as reported by the printer, so it waits on the
+        AI Training page like our own alerts. The printer clears the exception when the
+        print resumes or a new one starts, so each report is saved once."""
+        if not isinstance(exc, dict) or exc.get("id") != PRINTER_AI_ID:
+            self.printer_ai_seen = None
+            return
+        key = (exc.get("code"), exc.get("message"), exc.get("index"))
+        if key == self.printer_ai_seen:
+            return
+        self.printer_ai_seen = key
+        code = exc.get("code")
+        name, label = PRINTER_AI_CODES.get(code, (str(exc.get("message") or "problem"), "other"))
+        snap = self.snap
+        if snap is None or time.time() - snap.taken > PRINTER_AI_FRAME_AGE:
+            try:
+                snap = await self.fetch_snapshot()
+            except (MoonrakerError, aiohttp.ClientError, asyncio.TimeoutError, OSError) as e:
+                self.log.warning("printer AI reported %s, but no snapshot: %s", name, e)
+                self.event("printerai", f"Printer's AI paused the print: {name} (no snapshot)")
+                return
+        if not snap.size[0]:
+            snap.size = training._jpeg_size(snap.jpeg)
+        title = f"Printer's own AI detection paused the print: {name}"
+        self.log.warning("%s (exception %s code %s)", title.lower(), PRINTER_AI_ID, code)
+        folder = self.cfg.detection.flagged_dir / self.printer.name
+        path = detect.save_flagged(folder, "printerai", snap)
+        self._save_info(path, {
+            "kind": "printerai", "reason": f"{title}. {self.filename or 'print'} at {self.progress * 100:.0f}%.",
+            "size": list(snap.size), "boxes": [b for b in snap.boxes if b["conf"] >= detect.VISUALIZATION_THRESH],
+            "cells": [], "faults": [b for b in self.fault_boxes if b["conf"] >= faults.SHOW_CONF],
+            "reported_by": "printer_ai",
+            "printer_ai": {"id": PRINTER_AI_ID, "code": code, "message": exc.get("message", ""),
+                           "name": name, "label": label},
+            "file": self.filename, "progress": round(self.progress, 3)})
+        self.event("printerai", title)
 
     def save(self, kind: str, snap: Snapshot, before: bytes | None, reason: str = "") -> None:
         """Keep the frame, and next to it (same name, .json) what was detected and why:
