@@ -14,7 +14,7 @@ def make_sup(printers):
     dets = {}
     for name, host in printers:
         d = Detector.__new__(Detector)
-        d.printer = types.SimpleNamespace(name=name, host=host)
+        d.printer = types.SimpleNamespace(name=name, host=host, bed="pause")
         d.plugin_hello, d.plugin_seen, d.events = None, False, []
         d.event = lambda kind, text, d=d: d.events.append((kind, text))
         dets[name] = d
@@ -203,6 +203,34 @@ def test_gate_test_answer_holds_and_notifies(tmp_path):
     assert asyncio.run(gate_call(sup, "/api/plugin/gate-test", {"printer": "AD5X-1", "result": "maybe"}))[0] == 400
 
 
+def test_gate_bed_off_skips_check(tmp_path):
+    plugin.TEST_ANSWERS.clear()
+    sup, d, sent = gate_sup(tmp_path)
+    d.printer.bed = "off"
+    plugin.TEST_ANSWERS["AD5X-1"] = "not_clear"
+    try:
+        status, data = asyncio.run(gate_call(sup, "/api/plugin/gate", {"printer_name": "AD5X-1"}, wait=0.8))
+    finally:
+        plugin.TEST_ANSWERS.clear()
+    assert data["action"] == "continue" and data["result"] == "off" and data["frame"] == ""
+    assert sent == [] and not (tmp_path / "bedcheck").exists()
+
+
+def test_gate_bed_alert_notifies_and_continues(tmp_path):
+    plugin.TEST_ANSWERS.clear()
+    sup, d, sent = gate_sup(tmp_path)
+    d.printer.bed = "alert"
+    plugin.TEST_ANSWERS["AD5X-1"] = "not_clear"
+    try:
+        status, data = asyncio.run(gate_call(sup, "/api/plugin/gate", {"printer_name": "AD5X-1"}, wait=0.8))
+    finally:
+        plugin.TEST_ANSWERS.clear()
+    assert data["action"] == "continue" and data["result"] == "not_clear"
+    assert "set to alert" in data["message"]
+    assert sent == [("AD5X-1: print started, check the bed", False)]
+    assert d.events[-1][0] == "bedcheck"
+
+
 def test_bed_buttons(tmp_path):
     sup, d, _ = gate_sup(tmp_path)
 
@@ -215,3 +243,32 @@ def test_bed_buttons(tmp_path):
     assert asyncio.run(call("start")) == 200 and asyncio.run(call("cancel")) == 200
     assert asyncio.run(call("nope")) == 404
     assert [p[1]["script"] for p in d.mr.posts] == ["PRINTWARDEN_BED_OK", "PRINTWARDEN_CANCEL"]
+
+
+# --- AI Monitor chips: POST /api/printers/{name}/detect ---
+
+def test_chip_settings(tmp_path):
+    from printwarden import config
+    from printwarden import web as pwweb
+    cfg = config.Config(printers=[config.parse_printer({"name": "AD5X-1", "host": "10.0.1.198",
+                                                         "mode": "sync"})],
+                        settings_file=tmp_path / "s.json")
+    assert cfg.printers[0].bed == "pause" and cfg.printers[0].timelapse_on == "sync"
+    applied = []
+    sup = types.SimpleNamespace(cfg=cfg, apply=lambda: applied.append(1))
+
+    async def post(body):
+        app = web.Application()
+        app["sup"] = sup
+        app.add_routes([web.post("/api/printers/{name}/detect", pwweb.set_detect)])
+        async with TestClient(TestServer(app)) as client:
+            resp = await client.post("/api/printers/AD5X-1/detect", json=body)
+            return resp.status
+
+    assert asyncio.run(post({"bed": "alert"})) == 200 and cfg.printers[0].bed == "alert"
+    assert asyncio.run(post({"bed": "maybe"})) == 400
+    assert asyncio.run(post({"timelapse": "off"})) == 200 and cfg.printers[0].mode == "off"
+    assert cfg.printers[0].timelapse_on == "sync"           # remembered
+    assert asyncio.run(post({"timelapse": "on"})) == 200 and cfg.printers[0].mode == "sync"
+    assert asyncio.run(post({"motion": "pause"})) == 200 and cfg.printers[0].motion == "pause"
+    assert asyncio.run(post({"detect": "off"})) == 200 and cfg.printers[0].detect == "off"

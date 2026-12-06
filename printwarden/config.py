@@ -61,6 +61,13 @@ class Printer:
     motion: str = "alert"
     # Higher flags smaller changes (0.1..5).
     motion_sensitivity: float = 1.0
+    # --- bed check at print start (needs the printer plugin) ---
+    # "off" (no check), "alert" (notify, the print starts) or "pause" (the print
+    # is held before it starts until someone starts or cancels it).
+    bed: str = "pause"
+    # The timelapse mode the AI Monitor's timelapse chip turns back on; follows
+    # mode whenever mode isn't "off".
+    timelapse_on: str = "frames"
 
     @property
     def base_url(self) -> str:
@@ -185,6 +192,12 @@ def parse_printer(raw: dict) -> Printer:
         raise ValueError(f"{name}: moved parts must be one of {', '.join(DETECT_MODES)}")
     if p.mode not in TIMELAPSE_MODES:
         raise ValueError(f"{name}: mode must be one of {', '.join(TIMELAPSE_MODES)}")
+    if p.mode != "off":
+        p.timelapse_on = p.mode
+    if p.timelapse_on not in TIMELAPSE_MODES or p.timelapse_on == "off":
+        p.timelapse_on = "frames"
+    if p.bed not in DETECT_MODES:
+        raise ValueError(f"{name}: bed must be one of {', '.join(DETECT_MODES)}")
     if p.fetch not in ("files", "zip"):
         raise ValueError(f"{name}: fetch must be 'files' or 'zip'")
     if p.detect not in DETECT_MODES:

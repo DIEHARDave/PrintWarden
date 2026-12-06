@@ -126,6 +126,12 @@ async def gate(request: web.Request) -> web.Response:
                                  status=404)
     filename = str(body.get("file") or "")[:200]
     name = det.printer.name
+    mode = det.printer.bed
+    if mode == "off":
+        det.gate_last = {"t": time.time(), "file": filename, "result": "off",
+                         "action": "continue", "frame": ""}
+        return web.json_response({"ok": True, "action": "continue", "result": "off",
+                                  "message": "", "frame": ""})
     # The frame, kept for the empty-bed check to come (references, training)
     snap, frame = None, ""
     try:
@@ -137,6 +143,9 @@ async def gate(request: web.Request) -> web.Response:
     action, message = RESULTS[result]
     if name in TEST_ANSWERS:
         message = (message + " (PrintWarden test answer)").strip()
+    alert_only = action == "pause" and mode == "alert"
+    if alert_only:
+        action = "continue"
     det.gate_last = {"t": time.time(), "file": filename, "result": result, "action": action,
                      "frame": frame}
     log.info("%s: bed check for %s: %s -> %s", name, filename or "?", result, action)
@@ -148,6 +157,14 @@ async def gate(request: web.Request) -> web.Response:
                               f"{filename or 'The print'} is waiting to start. {message} "
                               "Start it from the printer or PrintWarden once the bed is clear.",
                               0xE8A33D, snap, console=False)))
+    elif alert_only:
+        det.event("bedcheck", f"Print started, bed check alert: {message}")
+        asyncio.get_running_loop().call_later(0.5, lambda: asyncio.ensure_future(
+            sup.notifier.send(det.mr, f"{name}: print started, check the bed",
+                              f"{filename or 'The print'} is starting. {message} "
+                              "The bed check is set to alert, so the print was not held.",
+                              0x4096FF, snap, console=False)))
+        message = message + " The print starts (bed check set to alert)."
     return web.json_response({"ok": True, "action": action, "result": result,
                               "message": message, "frame": frame})
 

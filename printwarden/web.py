@@ -254,23 +254,37 @@ async def put_settings(request: web.Request) -> web.Response:
     return web.json_response(public_settings(sup.cfg))
 
 
+CHIP_FIELDS = {"detect": "spaghetti detection", "motion": "detached parts",
+               "bed": "bed check", "timelapse": "timelapse"}
+
+
 async def set_detect(request: web.Request) -> web.Response:
-    """Change one printer's spaghetti ({"detect": ...}) or moved-part ({"motion": ...})
-    mode: off, alert or pause (the chips on the AI Monitor card)."""
+    """Change one setting of one printer from the chips on the AI Monitor card:
+    spaghetti ({"detect": ...}), detached parts ({"motion": ...}) or the bed check
+    ({"bed": ...}), each off, alert or pause; or the timelapse ({"timelapse": "on"
+    or "off"}; on brings back the mode it had)."""
     sup = request.app["sup"]
     name = request.match_info["name"]
     try:
         body = await request.json()
     except ValueError:
         body = {}
-    field = "motion" if "motion" in body else "detect"
+    if not isinstance(body, dict):
+        body = {}
+    field = next((f for f in CHIP_FIELDS if f in body), "detect")
     detect = str(body.get(field, ""))
-    if detect not in ("off", "alert", "pause"):
+    if field == "timelapse":
+        if detect not in ("on", "off"):
+            return web.json_response({"error": "timelapse must be on or off"}, status=400)
+    elif detect not in config.DETECT_MODES:
         return web.json_response({"error": f"{field} must be off, alert or pause"}, status=400)
     data = config.settings_dict(sup.cfg)
     for p in data["printers"]:
         if p["name"] == name:
-            p[field] = detect
+            if field == "timelapse":
+                p["mode"] = (p.get("timelapse_on") or "frames") if detect == "on" else "off"
+            else:
+                p[field] = detect
             break
     else:
         raise web.HTTPNotFound(text="no such printer")
@@ -279,8 +293,7 @@ async def set_detect(request: web.Request) -> web.Response:
     except (ValueError, TypeError) as e:
         return web.json_response({"error": str(e)}, status=400)
     sup.apply()
-    log.info("%s: %s set to %s from the web page", name,
-             "detached parts" if field == "motion" else "spaghetti detection", detect)
+    log.info("%s: %s set to %s from the web page", name, CHIP_FIELDS[field], detect)
     return web.json_response({"ok": True, field: detect})
 
 

@@ -150,9 +150,11 @@
   }
   button.wchip { cursor: pointer; }
   button.wchip:hover { border-color: var(--accent); }
-  button.wchip.alert, .wchip.on { color: var(--accent); }
-  .wchip.on { border-color: var(--accent); }
-  button.wchip.pause { color: var(--warn); }
+  /* AI Monitor chips: grey = off, blue = on / alert, orange = alert + pause */
+  .wchip.alert, .wchip.on { color: var(--accent); border-color: var(--accent); }
+  .wchip.pause { color: var(--warn); border-color: var(--warn); }
+  button.wchip.pause:hover { border-color: var(--warn); }
+  .wchip.noplug { border-style: dashed; }
   button.wchip:disabled { opacity: .5; cursor: default; }
   .wchip[hidden] { display: none; }
   .wchip.cam { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
@@ -674,7 +676,7 @@
   <section id="pwSet" class="sset" hidden>
     <h2>AI Monitor panel: detection, alerts and timelapses</h2>
     <p class="pwnote">AI Monitoring is turned on <b>per printer</b>, in the <b>Printers</b> section at the top: tick <b>AI Monitoring</b> under a printer's row, and set its timelapse and detection there. The settings below apply to every printer that has it on.</p>
-    <p>Timelapse: <b>Render frames</b> renders moonraker-timelapse frames on the server; <b>Copy videos</b> copies finished videos from printers that render on-device (Snapmaker U1). <b>Spaghetti</b> (Obico's model) and <b>Detached parts</b> each have their own setting: <b>Alert</b> notifies; <b>Alert + pause</b> also pauses the print. These live on the server, so they apply to everyone, and Save applies them at once. <span id="pwModel"></span></p>
+    <p>Timelapse: <b>Render frames</b> renders moonraker-timelapse frames on the server; <b>Copy videos</b> copies finished videos from printers that render on-device (Snapmaker U1). <b>Spaghetti</b> (Obico's model), <b>Detached parts</b> and <b>Bed check</b> each have their own setting: <b>Alert</b> notifies; <b>Alert + pause</b> also pauses the print (the bed check holds it before it starts). The bed check needs the printer plugin (printwarden-klipper). The chips on each printer's AI Monitor row show and change the same settings: grey off, blue on or alert, orange alert + pause. These live on the server, so they apply to everyone, and Save applies them at once. <span id="pwModel"></span></p>
     <h3>Alerts and checks (all printers)</h3>
     <div class="pwglob">
       <label>Seconds between snapshots while printing <input id="pwInterval" type="number" min="3" step="1"></label>
@@ -2372,39 +2374,56 @@ function pluginLine(w) {
   if (unr) tip += ` · if PrintWarden can't be reached: ${unr}`;
   return `<div class="wline" title="${esc(tip)}"><span class="lbl">Printer plugin</span><span class="w${col === "muted" ? "muted" : ""}" style="grid-column: span 2${col === "warn" ? "; color: var(--warn)" : ""}">${esc(txt)}</span></div>`;
 }
+// Chips on the AI Monitor row: each matches its setting in Settings. Grey = off,
+// blue = on / alert, orange = alert + pause. A click moves to the next setting.
 const DETECT_KINDS = {
   detect: { word: "spaghetti", what: "Spaghetti detection (Obico)" },
   motion: { word: "detached", what: "Detached-part detection (a part that moved, tipped over or came off the bed)" },
+  bed: { word: "bed", what: "Bed check at print start (needs the printer plugin)",
+    modes: { alert: "alerts when the bed may not be clear, the print still starts", pause: "holds the print before it starts when the bed may not be clear" } },
 };
-const MODE_TEXT = { off: "off", alert: "+ alert", pause: "+ pause" };
+const MODE_TEXT = { off: "off", alert: "alert", pause: "alert + pause" };
+const MODE_TIP = { alert: "alerts only", pause: "alerts and pauses the print" };
 const DETECT_NEXT = { off: "alert", alert: "pause", pause: "off" };
-const modeOf = (w, kind) => (kind === "motion" ? w.motion_mode : w.detect) || "off";
+const modeOf = (w, kind) => (kind === "motion" ? w.motion_mode : w[kind]) || "off";
 const watchingOn = (w) => !!w && (w.detect !== "off" || (w.motion_mode || "off") !== "off");
 function renderChips(t) {
   const w = t.watch;
   if (!w) { t.wchips.innerHTML = ""; return; }
-  // Timelapse: blue when the server handles this printer's timelapses (how is a Settings choice)
-  const tl = TL_TIP[w.mode];
-  t.wchips.innerHTML = `<span class="wchip tl${tl ? " on" : ""}" title="Timelapse ${tl ? "on: " + tl : "off"} (change it in Settings)">timelapse</span>`
+  // Timelapse: on (blue) or off (grey); on brings back the mode set in Settings
+  const tl = TL_TIP[w.mode], tlOn = TL_TIP[w.timelapse_on] || TL_TIP.frames;
+  t.wchips.innerHTML = `<button type="button" class="wchip${tl ? " on" : ""}" data-kind="timelapse" title="Timelapse ${tl ? "on: " + tl : "off"}. Click to turn it ${tl ? "off" : "on (" + tlOn + ")"}.">timelapse</button>`
     + Object.entries(DETECT_KINDS).map(([kind, k]) => {
       const m = modeOf(w, kind);
-      return `<button type="button" class="wchip ${esc(m)}" data-kind="${kind}" title="${k.what}: ${m === "off" ? "off" : m === "pause" ? "alerts and pauses the print" : "alerts only"}. Click for ${esc(k.word)} ${esc(MODE_TEXT[DETECT_NEXT[m]])}.">${esc(k.word)} ${esc(MODE_TEXT[m] || m)}</button>`;
+      const tip = m === "off" ? "off" : (k.modes || MODE_TIP)[m] || m;
+      const noplug = kind === "bed" && !w.plugin;
+      return `<button type="button" class="wchip ${esc(m)}${noplug ? " noplug" : ""}" data-kind="${kind}" title="${esc(k.what)}: ${esc(tip)}.${noplug ? " The printer plugin is not installed on this printer, so no check runs." : ""} Click for ${esc(MODE_TEXT[DETECT_NEXT[m]])}.">${esc(k.word)}</button>`;
     }).join("");
 }
 async function cycleDetect(t, btn) {
   const w = t.watch;
   if (!w) return;
-  const kind = btn.dataset.kind === "motion" ? "motion" : "detect";
-  const next = DETECT_NEXT[modeOf(w, kind)] || "alert";
+  const kind = ["motion", "bed", "timelapse"].includes(btn.dataset.kind) ? btn.dataset.kind : "detect";
+  const next = kind === "timelapse" ? (TL_TIP[w.mode] ? "off" : "on") : DETECT_NEXT[modeOf(w, kind)] || "alert";
   btn.disabled = true;
   try {
     const res = await fetch(`api/printers/${encodeURIComponent(w.name)}/detect`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ [kind]: next }),
     });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.status);
-    if (kind === "motion") w.motion_mode = next; else w.detect = next;
+    if (kind === "motion") w.motion_mode = next;
+    else if (kind === "timelapse") w.mode = next === "on" ? (w.timelapse_on || "frames") : "off";
+    else w[kind] = next;
+    // Keep Settings in step, so a later Save doesn't put the old value back
+    const sp = pwSettings && pwSettings.printers.find((x) => x.name === w.name);
+    if (sp) {
+      if (kind === "timelapse") sp.mode = w.mode; else sp[kind] = next;
+      pwOriginal = pwKey(pwSettings.printers);     // saved on the server already
+      const sel = document.querySelector(`.wsub[data-wname="${CSS.escape(w.name)}"] [data-w="${kind === "timelapse" ? "mode" : kind}"]`);
+      if (sel) { sel.value = kind === "timelapse" ? w.mode : next; sel.dispatchEvent(new Event("change", { bubbles: true })); }
+    }
   } catch (e) {
-    alert("Could not change detection: " + e.message);
+    alert("Could not change the setting: " + e.message);
   }
   renderWatch(t);
   fetchWatch();
@@ -2608,7 +2627,8 @@ const pwOpts = (list, v) => list.map(([k, l]) => `<option value="${k}"${k === v 
 function pwBlank(host = "", name = "") {
   return { name, host, port: 7125, api_key: "", mode: "frames", fetch: "files", zip_root: "timelapse",
     sync_root: "timelapse", sync_suffixes: [".mp4", "_cover.jpg"], delete_after_sync: false,
-    detect: "alert", webcam: "", sensitivity: 1.0, motion: "alert", motion_sensitivity: 1.0 };
+    detect: "alert", webcam: "", sensitivity: 1.0, motion: "alert", motion_sensitivity: 1.0,
+    bed: "pause", timelapse_on: "frames" };
 }
 function wsubHtml(host) {
   const w = pwSettings.printers.find((p) => p.host === host);
@@ -2625,6 +2645,7 @@ function wsubHtml(host) {
     <label title="Raise to catch failures sooner, lower if this printer gives false alarms">Sensitivity<input type="number" data-w="sensitivity" step="0.1" min="0.1" max="5" value="${esc(p.sensitivity)}"></label>
     <label title="A part that moved, tipped over or came off the bed">Detached parts<select data-w="motion">${pwOpts(PW_DT, typeof p.motion === "boolean" ? (p.motion ? "alert" : "off") : p.motion)}</select></label>
     <label>Detached sensitivity<input type="number" data-w="motion_sensitivity" step="0.1" min="0.1" max="5" value="${esc(p.motion_sensitivity)}"></label>
+    <label title="Checks the bed before each print starts; needs the printer plugin (printwarden-klipper). Alert + pause holds the print until someone starts or cancels it.">Bed check<select data-w="bed">${pwOpts(PW_DT, p.bed || "pause")}</select></label>
     <button type="button" data-wmore title="Moonraker port and API key">⋯</button>
     <div class="wmore">
       <label>Moonraker port<input type="number" data-w="port" value="${esc(p.port)}"></label>

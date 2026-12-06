@@ -505,7 +505,7 @@ class Detector:
             level = "warning"
         return {
             "name": p.name, "host": p.host, "mode": p.mode, "detect": p.detect,
-            "motion_mode": p.motion,
+            "motion_mode": p.motion, "bed": p.bed, "timelapse_on": p.timelapse_on,
             "stream": stream_url(p, pick_webcam(self.cams, p.webcam)),
             "online": self.online, "error": self.error or self.model.error,
             "state": self.state, "filename": self.filename, "progress": self.progress,
