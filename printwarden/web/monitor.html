@@ -2358,6 +2358,18 @@ const FAULT_NAMES = { spaghetti: "Spaghetti", detached: "Part loose", layer_shif
   cracks: "Cracks", other: "Problem" };
 const TL_TIP = { frames: "frames are rendered on the server", sync: "finished videos are copied off the printer" };
 // Two detectors, each off / alert / alert + pause: spaghetti (Obico) and detached parts (shown as "detached", kept as motion/moved inside)
+// Printer plugin (printwarden-klipper): installed, paired, reaching us
+function pluginLine(w) {
+  const p = w.plugin;
+  if (!p) return w.online ? `<div class="wline" title="The printer plugin adds the checks that need the printer (bed check at print start). github.com/DIEHARDave/printwarden-klipper"><span class="lbl">Printer plugin</span><span class="wmuted" style="grid-column: span 2">not installed</span></div>` : "";
+  let txt = `v${p.version}`, col = "muted", tip = `${p.platform || "klipper"}`;
+  if (p.paired === false) { txt += " · not paired"; col = "warn"; }
+  else if (p.server_ok === false) { txt += " · can't reach PrintWarden"; col = "warn"; tip += `: ${p.last_error || ""} (${p.server || ""})`; }
+  else if (p.server_ok || p.hello) txt += " · connected";
+  const unr = p.settings && p.settings.unreachable;
+  if (unr) tip += ` · if PrintWarden can't be reached: ${unr}`;
+  return `<div class="wline" title="${esc(tip)}"><span class="lbl">Printer plugin</span><span class="w${col === "muted" ? "muted" : ""}" style="grid-column: span 2${col === "warn" ? "; color: var(--warn)" : ""}">${esc(txt)}</span></div>`;
+}
 const DETECT_KINDS = {
   detect: { word: "spaghetti", what: "Spaghetti detection (Obico)" },
   motion: { word: "detached", what: "Detached-part detection (a part that moved, tipped over or came off the bed)" },
@@ -2456,6 +2468,8 @@ function renderRow(t) {
     else parts.push(`<div class="wact"><button type="button" class="wignore" title="Stop alerts for the rest of this print">Not a failure</button>${resume}</div>`);
   }
   if (w.error) parts.push(`<div class="werr">${esc(w.error)}</div>`);
+  const pl = pluginLine(w);
+  if (pl) parts.push(pl);
   t.aibody.hidden = !parts.length;
   t.aibody.innerHTML = parts.join("");
 

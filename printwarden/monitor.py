@@ -156,6 +156,11 @@ class Detector:
         self.fault_seconds = 0.0
         self.print_started = 0.0    # when the current (or last) print started; 0 = unknown
         self.printer_ai_seen: tuple | None = None   # the printer's own AI report already saved
+        # Printer plugin (printwarden-klipper): its state from Moonraker (None = not
+        # installed), and its last hello to /api/plugin/hello
+        self.plugin_status: dict | None = None
+        self.plugin_hello: dict | None = None
+        self.plugin_seen = False
         self.wake = asyncio.Event()
 
     # --- printer access ---
@@ -182,7 +187,9 @@ class Detector:
     async def poll_state(self) -> None:
         stats = await self.mr.get("/printer/objects/query",
                                   print_stats="state,filename,total_duration,print_duration,info,exception",
-                                  virtual_sdcard="progress", toolhead="position")
+                                  virtual_sdcard="progress", toolhead="position",
+                                  printwarden="version,platform,paired,server,printer_name,server_ok,"
+                                              "last_error,gate,settings")
         st = stats["status"]
         pos = st.get("toolhead", {}).get("position") or []
         self.pos = (float(pos[0]), float(pos[1])) if len(pos) >= 2 else None
@@ -194,6 +201,9 @@ class Detector:
         info = st.get("print_stats", {}).get("info") or {}
         self.layer = info.get("current_layer") if isinstance(info.get("current_layer"), int) else None
         self.layers = info.get("total_layer") if isinstance(info.get("total_layer"), int) else None
+        pw = st.get("printwarden") or {}
+        # Klipper answers an unknown object with nulls: no version = no plugin
+        self.plugin_status = pw if pw.get("version") else None
         old, self.state = self.state, new
         await self.check_printer_ai(st.get("print_stats", {}).get("exception"))
         if old == new:
@@ -496,6 +506,7 @@ class Detector:
             "state": self.state, "filename": self.filename, "progress": self.progress,
             "score": round(score, 3), "level": level, "score_level": score_level,
             "print_started": self.print_started,
+            "plugin": self.plugin_info(),
             "ignored": self.ignored,
             "extruding": self.extruding(),
             "frames": self.pred.current_frame_num,
@@ -516,6 +527,23 @@ class Detector:
                 "alert_conf": faults.ALERT_CONF, "alert_streak": faults.ALERT_STREAK,
                 "ms": round(self.fault_seconds * 1000), "error": self.faults.error},
         }
+
+    def plugin_info(self) -> dict | None:
+        """The printer plugin for the page: None = not installed (or printer offline
+        and it never said hello)."""
+        st, hi = self.plugin_status, self.plugin_hello
+        if st is None and hi is None:
+            return None
+        out = {"version": (st or hi or {}).get("version", ""),
+               "platform": (st or hi or {}).get("platform", ""),
+               "settings": (st or hi or {}).get("settings") or {}}
+        if st is not None:
+            out.update(paired=bool(st.get("paired")), server=st.get("server", ""),
+                       server_ok=st.get("server_ok"), last_error=st.get("last_error", ""),
+                       gate=st.get("gate", ""))
+        if hi is not None:
+            out["hello"] = hi["t"]
+        return out
 
     def flagged(self, this_print: bool = False) -> list[Path]:
         """Flagged frames, newest first; with this_print, only those since the current

@@ -11,7 +11,7 @@ from importlib import resources
 import aiohttp
 from aiohttp import web
 
-from . import config, faults, training
+from . import config, faults, plugin, training
 from .detect import VISUALIZATION_THRESH
 from .detect import Snapshot
 from .moonraker import MoonrakerError
@@ -332,6 +332,7 @@ async def start(sup) -> web.AppRunner:
         web.get("/label", to_label),
         web.get("/label/", label_page),
         *training.routes(),
+        *plugin.routes(),
     ])
     runner = web.AppRunner(app, access_log=None)
     await runner.setup()
