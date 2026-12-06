@@ -96,9 +96,13 @@ camera or at the printer, then resumes or cancels.
    - `clear`: the print starts as normal.
    - `not_clear`: the print starts and is paused at once, before its first
      line runs. Nothing is heated and nothing has moved. `gate: paused`.
-   - `unsure`, server unreachable, or a timeout (default 20 s): follow
-     `on_unknown: start | pause`. The default is `start`, so PrintWarden
-     being down never stops a printer.
+   - `unsure`: treated like `not_clear` only when the bed check is set
+     to `block`. Otherwise the print starts.
+   - Server unreachable, or no answer within 20 s: follow the
+     `printwarden_unreachable` setting (below). The default is `continue`:
+     the console says `PrintWarden could not be reached (<reason>): bed not
+     checked, the print continues.` and the print starts.
+
 4. The message (where the person will look):
    - Mainsail, Fluidd and HelixScreen: a Klipper `action:prompt` dialog,
      "PrintWarden: the bed may not be clear. Check it, then Resume or
@@ -114,6 +118,42 @@ camera or at the printer, then resumes or cancels.
 5. Resume: the printer's screen, Mainsail/Fluidd, HelixScreen or the
    PrintWarden page.
 
+### Setting: what to do when PrintWarden can't be reached
+
+Decided 2026-12-06: continue by default, with a console warning. A user who
+wants a print never to run unchecked can change it.
+
+- `continue` (default): console warning, the print runs.
+- `pause`: the same start pause as a bed that may not be clear. The message
+  is "PrintWarden could not be reached: check the bed, then Resume or
+  Cancel".
+
+Where the setting lives, read in this order:
+
+1. `variables.cfg` (Klipper `[save_variables]`): variable
+   `printwarden_unreachable`. Set it with
+   `SAVE_VARIABLE VARIABLE=printwarden_unreachable VALUE='"pause"'`, or
+   with the plugin's command `PRINTWARDEN_SET UNREACHABLE=pause`.
+2. `[printwarden]` option `unreachable: pause` in the user's own config.
+   This is for printers without `[save_variables]`.
+3. Default `continue`.
+
+`PRINTWARDEN_SET` writes to `variables.cfg` when the printer has
+`[save_variables]`. Otherwise it writes to the plugin's own JSON file
+(pairing file), which counts as step 1. `PRINTWARDEN_STATUS` prints the
+value in use and where it came from.
+
+Checked 2026-12-06:
+
+| Printer | `[save_variables]` file |
+|---|---|
+| AD5X-2 (Kiln) | `/home/klipper/printer_data/config/variables.cfg` |
+| C5 (Zmod) | `/usr/data/config/mod_data/variables.cfg` (AD5X-1 on Zmod: likely the same, check) |
+| T1 | `~/savedVariables1.cfg` |
+| U1 (PAXX) | none: uses the plugin's JSON file or `[printwarden]` |
+
+The plugin never adds a `[save_variables]` section. Klipper allows only
+one, and a firmware that adds one later would then fail to start.
 ### The pause and resume have to be the plugin's own
 
 The usual `PAUSE` and `RESUME` macros (Mainsail/Fluidd client macros, Zmod,
@@ -253,8 +293,9 @@ features.
 
 - ~~Refuse or pause?~~ Decided 2026-12-06: pause at the start, resume from
   the camera or the printer.
-- Default when PrintWarden can't be reached: start the print (plan) or
-  pause?
+- ~~Default when PrintWarden can't be reached?~~ Decided 2026-12-06:
+  continue with a console warning; `printwarden_unreachable: pause` in
+  `variables.cfg` to stop instead.
 - Pausing in the same command as `SDCARD_PRINT_FILE`, before the first line
   runs: test that `virtual_sdcard` stops cleanly with no deadlock on stock
   Klipper, Zmod, Kiln, and the U1's modified `virtual_sdcard`.
