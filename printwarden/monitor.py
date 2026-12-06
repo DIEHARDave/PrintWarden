@@ -20,7 +20,7 @@ WEBCAM_REFRESH = 600
 HISTORY = 360          # score points kept for the page (1 h at 10 s)
 IDLE_POLL = 15         # print-state poll while not printing
 ACTIVE = ("printing", "paused")
-PAIR_RETRY = 300       # seconds between pairing attempts for one printer plugin
+PAIR_RETRY = 60        # seconds between pairing attempts (a first one can land during startup macros)
 # Moved-part checks start once something is on the plate, not at job start
 # (heating, probing and purging can take many minutes, e.g. on the U1):
 MOTION_LAYER = 2       # ... from this layer on (slicer layer info, SET_PRINT_STATS_INFO)
