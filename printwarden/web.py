@@ -38,7 +38,35 @@ def _page(name: str) -> web.Response:
 async def monitor(request: web.Request) -> web.Response:
     """The PrintWarden page: live cameras, screens, cards and spools, with the
     detectors' boxes drawn over the video."""
+    learn_url(request)
     return _page("monitor.html")
+
+
+def learn_url(request: web.Request) -> None:
+    """No address for the printer plugin yet: take the one this page was opened at.
+    The server runs in a container and can't see its own LAN address, but a
+    browser on the LAN reached it, so printers can too. Not from localhost."""
+    sup = request.app["sup"]
+    if config.server_url(sup.cfg):
+        return
+    host = request.host or ""
+    name = host.rsplit(":", 1)[0].strip("[]") if not host.endswith("]") else host.strip("[]")
+    if not name or name == "localhost":
+        return
+    try:
+        if ipaddress.ip_address(name).is_loopback:
+            return
+    except ValueError:
+        pass
+    url = f"{request.scheme}://{host}"
+    if not config.URL_RE.match(url):
+        return
+    sup.cfg.web.url = url
+    try:
+        config.save_settings(sup.cfg, config.settings_dict(sup.cfg))
+        log.info("address for the printer plugin: %s (from a page visit)", url)
+    except (OSError, ValueError) as e:
+        log.warning("could not save the address %s: %s", url, e)
 
 
 async def to_main(request: web.Request) -> web.Response:

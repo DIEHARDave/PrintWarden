@@ -112,6 +112,10 @@ class NotifyOptions:
 class WebOptions:
     enabled: bool = True
     port: int = 8095
+    # How printers reach this server, for the printer plugin (printwarden-klipper),
+    # e.g. http://192.168.1.10:8095. Learned from the first page visit that isn't
+    # from localhost; set on the page or with PRINTWARDEN_URL.
+    url: str = ""
 
 
 @dataclass
@@ -224,7 +228,14 @@ def load(path: Path) -> Config:
 
 # --- web-editable settings (printers + detection/notify) ---
 
-EDITABLE = {"detection": ("interval", "threads"), "notify": ("discord_webhook", "console")}
+EDITABLE = {"detection": ("interval", "threads"), "notify": ("discord_webhook", "console"),
+            "web": ("url",)}
+URL_RE = re.compile(r"^https?://[^\s/?#]+(:\d+)?(/[^\s?#]*)?$")
+
+
+def server_url(cfg: Config) -> str:
+    """The URL printers reach this server at: PRINTWARDEN_URL, else the saved one."""
+    return (os.environ.get("PRINTWARDEN_URL") or cfg.web.url or "").strip().rstrip("/")
 
 
 def read_settings(path: Path) -> dict | None:
@@ -257,6 +268,11 @@ def apply_settings(cfg: Config, data: dict | None) -> None:
     if hook and not re.match(r"^https://(discord\.com|discordapp\.com|ptb\.discord\.com|"
                              r"canary\.discord\.com)/api/webhooks/", hook):
         raise ValueError("Discord webhook must be a https://discord.com/api/webhooks/... URL")
+    url = updates.get(("web", "url"), "").strip().rstrip("/")
+    if url and not URL_RE.match(url):
+        raise ValueError("PrintWarden address must look like http://192.168.1.10:8095")
+    if ("web", "url") in updates:
+        updates[("web", "url")] = url
     cfg.printers = printers
     for (section, k), val in updates.items():
         setattr(getattr(cfg, section), k, val)

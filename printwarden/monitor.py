@@ -11,7 +11,7 @@ from pathlib import Path
 import aiohttp
 
 from . import detect, faults, motion, training
-from .config import Config, Printer
+from .config import Config, Printer, server_url
 from .detect import ESCALATING_FACTOR, Model, Prediction, PredictionStore, Snapshot
 from .moonraker import Moonraker, MoonrakerError
 
@@ -20,6 +20,7 @@ WEBCAM_REFRESH = 600
 HISTORY = 360          # score points kept for the page (1 h at 10 s)
 IDLE_POLL = 15         # print-state poll while not printing
 ACTIVE = ("printing", "paused")
+PAIR_RETRY = 300       # seconds between pairing attempts for one printer plugin
 # Moved-part checks start once something is on the plate, not at job start
 # (heating, probing and purging can take many minutes, e.g. on the U1):
 MOTION_LAYER = 2       # ... from this layer on (slicer layer info, SET_PRINT_STATS_INFO)
@@ -161,6 +162,7 @@ class Detector:
         self.plugin_status: dict | None = None
         self.plugin_hello: dict | None = None
         self.plugin_seen = False
+        self.pair_tried = 0.0
         self.wake = asyncio.Event()
 
     # --- printer access ---
@@ -204,6 +206,7 @@ class Detector:
         pw = st.get("printwarden") or {}
         # Klipper answers an unknown object with nulls: no version = no plugin
         self.plugin_status = pw if pw.get("version") else None
+        await self.maybe_pair(new)
         old, self.state = self.state, new
         await self.check_printer_ai(st.get("print_stats", {}).get("exception"))
         if old == new:
@@ -528,6 +531,31 @@ class Detector:
                 "ms": round(self.fault_seconds * 1000), "error": self.faults.error},
         }
 
+    async def maybe_pair(self, state: str) -> None:
+        """Pair the printer plugin with this server while the printer is idle: when it
+        isn't paired, has another name for the printer, or is paired with a server
+        that doesn't answer (this one moved). A plugin paired with another
+        PrintWarden that answers is left alone."""
+        st, url = self.plugin_status, server_url(self.cfg)
+        if not st or not url or state in ACTIVE:
+            return
+        server = (st.get("server") or "").rstrip("/")
+        if server == url and st.get("printer_name") == self.printer.name:
+            return
+        if st.get("paired") and server != url and st.get("server_ok") is not False:
+            return
+        if time.monotonic() - self.pair_tried < PAIR_RETRY:
+            return
+        self.pair_tried = time.monotonic()
+        script = f'PRINTWARDEN_PAIR SERVER={url} NAME="{self.printer.name}"'
+        try:
+            await self.mr.post("/printer/gcode/script", script=script)
+        except (MoonrakerError, aiohttp.ClientError, asyncio.TimeoutError) as e:
+            self.log.warning("pairing the printer plugin failed: %s", e)
+            return
+        self.log.info("paired the printer plugin with %s", url)
+        self.event("plugin", "Paired the printer plugin with this PrintWarden")
+
     def plugin_info(self) -> dict | None:
         """The printer plugin for the page: None = not installed (or printer offline
         and it never said hello)."""
@@ -538,7 +566,10 @@ class Detector:
                "platform": (st or hi or {}).get("platform", ""),
                "settings": (st or hi or {}).get("settings") or {}}
         if st is not None:
+            url = server_url(self.cfg)
             out.update(paired=bool(st.get("paired")), server=st.get("server", ""),
+                       other_server=bool(st.get("paired") and url
+                                         and (st.get("server") or "").rstrip("/") != url),
                        server_ok=st.get("server_ok"), last_error=st.get("last_error", ""),
                        gate=st.get("gate", ""))
         if hi is not None:

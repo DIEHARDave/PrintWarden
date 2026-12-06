@@ -681,6 +681,7 @@
       <label>CPU threads per check <input id="pwThreads" type="number" min="1" max="8" step="1"></label>
       <label>Discord webhook URL <input id="pwWebhook" type="password" autocomplete="off" spellcheck="false"></label>
       <label>Printer console message <select id="pwConsole"><option value="1">On</option><option value="0">Off</option></select></label>
+      <label title="The printer plugin (printwarden-klipper) calls PrintWarden at this address; PrintWarden pairs the printers with it. Taken from the first visit to this page.">PrintWarden address for printers <input id="pwUrl" type="url" placeholder="http://192.168.1.10:8095" spellcheck="false"></label>
     </div>
     <div class="actions">
       <span id="pwHookState" class="pwmsg"></span>
@@ -2363,7 +2364,8 @@ function pluginLine(w) {
   const p = w.plugin;
   if (!p) return w.online ? `<div class="wline" title="The printer plugin adds the checks that need the printer (bed check at print start). github.com/DIEHARDave/printwarden-klipper"><span class="lbl">Printer plugin</span><span class="wmuted" style="grid-column: span 2">not installed</span></div>` : "";
   let txt = `v${p.version}`, col = "muted", tip = `${p.platform || "klipper"}`;
-  if (p.paired === false) { txt += " · not paired"; col = "warn"; }
+  if (p.paired === false) { txt += " · not paired yet"; col = "warn"; }
+  else if (p.other_server) { txt += " · paired with another PrintWarden"; col = "warn"; tip += `: ${p.server}`; }
   else if (p.server_ok === false) { txt += " · can't reach PrintWarden"; col = "warn"; tip += `: ${p.last_error || ""} (${p.server || ""})`; }
   else if (p.server_ok || p.hello) txt += " · connected";
   const unr = p.settings && p.settings.unreachable;
@@ -2726,6 +2728,7 @@ async function pwLoad() {
   $("pwInterval").value = pwSettings.detection.interval;
   $("pwThreads").value = pwSettings.detection.threads;
   $("pwConsole").value = pwSettings.notify.console ? "1" : "0";
+  $("pwUrl").value = pwSettings.web?.url || "";
   pwHookShow();
   if (!$("pwSubnet").value) {
     const h = pwSettings.printers.concat(printers).find((p) => /^\d+\.\d+\.\d+\.\d+$/.test(p.host));
@@ -2816,13 +2819,15 @@ async function pwSave() {
     printers: pwReadPrinters(renames),
     detection: { interval: Number($("pwInterval").value), threads: Number($("pwThreads").value) },
     notify: { console: $("pwConsole").value === "1" },
+    web: { url: $("pwUrl").value.trim().replace(/\/+$/, "") },
   };
   // The webhook is only sent when replaced or removed; left out, the server keeps it
   if (hook) next.notify.discord_webhook = hook;
   else if (pwHookClear) next.notify.discord_webhook = "";
   const same = pwKey(next.printers) === pwOriginal
     && next.detection.interval === pwSettings.detection.interval && next.detection.threads === pwSettings.detection.threads
-    && next.notify.console === pwSettings.notify.console && !("discord_webhook" in next.notify);
+    && next.notify.console === pwSettings.notify.console && !("discord_webhook" in next.notify)
+    && next.web.url === (pwSettings.web?.url || "");
   if (same) return true;
   // A renamed printer: offer to move its server folders (timelapses, flagged
   // frames) to the new name; otherwise they stay under the old one

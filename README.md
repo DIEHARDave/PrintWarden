@@ -155,6 +155,14 @@ To build our own failure examples, the camera button at the bottom right of each
 
 Frames are kept in `/data/training/` (`<id>.jpg` + `<id>.json` with printer, time, print file and progress, verdict, boxes in pixels and the note). `/label/` lists them, and `/label/?frames=<printer>` shows every flagged frame of a printer's current (or last) print, whose start comes from Klipper's `total_duration`; **Export** (`/api/training/export.zip`) downloads the labelled ones as a YOLO dataset (`images/`, `labels/`, `classes.txt`; a "fine" frame has an empty label file) plus the JSON records.
 
+### Printer's own AI detection
+
+When a printer's own camera detection pauses a print (the Snapmaker U1's defect detection: noodle, residue, dirty bed or dirty nozzle), PrintWarden keeps the frame as a flagged frame marked **Printer's AI**, with the printer's code and message. It then waits on the AI Training page like the alerts PrintWarden raises itself. The U1 gives no boxes, only a probability, so draw them when you label it.
+
+## Printer plugin
+
+[printwarden-klipper](https://github.com/DIEHARDave/printwarden-klipper) is a small Klipper plugin for the printer. It adds what can only be done there, starting with a bed check at print start. PrintWarden pairs each printer's plugin with itself while the printer is idle. It needs the address printers reach it at: it takes the one the page was first opened at (not localhost). Change it under Settings > AI Monitor panel > PrintWarden address for printers, or set `PRINTWARDEN_URL` (for example `http://192.168.1.10:8095`), which wins. A plugin paired with another PrintWarden that answers is left alone. The AI Monitor card shows the plugin's version and whether it reaches PrintWarden.
+
 ## Render on demand
 
 Render whatever frames are on a printer right now, even if they were rendered before:
