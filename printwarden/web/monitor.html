@@ -135,11 +135,6 @@
   .rcol .ricon { flex: none; width: 13px; height: 13px; fill: currentColor; }
   .rcol .rtxt { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--text); }
   .rcol .rarr { flex: none; }
-  /* AI Monitor row: printer plugin connection (green connected, red not) */
-  .rcol .pldot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-left: 6px; cursor: help; }
-  .rcol .pldot.ok { background: #3fb950; }
-  .rcol .pldot.bad { background: #f85149; }
-  .rcol .pldot[hidden] { display: none; }
   .rcol .rstat { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; visibility: hidden; }
   .rw.collapsed .rcol .rstat { visibility: visible; }
   .rcol .rtools { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; flex: none; cursor: default; }
@@ -817,7 +812,7 @@ const ROW_ICONS = {
 const rowIcon = (r) => `<svg class="ricon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ROW_ICONS[r]}"/></svg>`;
 // Row header, shown open or folded: ▾/▸, the row's icon and name, a status
 // for some rows while folded, and the row's own buttons on the right
-const rowStrip = (r, tools = "") => `<div class="rcol" title="Fold or open this row (all printers)"><span class="rarr"></span>${rowIcon(r)}<span class="rtxt">${ROW_NAMES[r]}</span>${r === "ai" ? '<span class="pldot" hidden></span>' : ""}<span class="rstat"></span><span class="rtools">${tools}</span></div>`;
+const rowStrip = (r, tools = "") => `<div class="rcol" title="Fold or open this row (all printers)"><span class="rarr"></span>${rowIcon(r)}<span class="rtxt">${ROW_NAMES[r]}</span><span class="rstat"></span><span class="rtools">${tools}</span></div>`;
 if (!Array.isArray(view.order)) {
   let shown = view.rows;
   if (!Array.isArray(shown)) {
@@ -1368,7 +1363,6 @@ function buildGrid() {
       aibody: el.querySelector(".aibody"),
       aiact: el.querySelector(".aiact"),
       wchips: el.querySelector(".wchips"),
-      pldot: el.querySelector(".pldot"),
       wsnap: el.querySelector(".wsnap"),
       wOpen: false,      // AI Monitor's Activity list left open
       watch: null,       // this printer's detection status from the server
@@ -2316,7 +2310,6 @@ function renderWatch(t) {
   t.el.classList.toggle("watch-warning", level === "warning");
   t.el.classList.toggle("watch-failing", level === "failing");
   renderChips(t);
-  renderPluginDot(t);
   renderRow(t);
   t.wsnap.hidden = !w;
 
@@ -2368,16 +2361,12 @@ const FAULT_NAMES = { spaghetti: "Spaghetti", detached: "Part loose", layer_shif
   cracks: "Cracks", other: "Problem" };
 const TL_TIP = { frames: "frames are rendered on the server", sync: "finished videos are copied off the printer" };
 // Two detectors, each off / alert / alert + pause: spaghetti (Obico) and detached parts (shown as "detached", kept as motion/moved inside)
-// Printer plugin (printwarden-klipper): installed, paired, reaching us. A dot
-// next to the AI Monitor row's name: green connected, red anything else; the
-// state in words is its tooltip. No dot while the printer is offline.
-function renderPluginDot(t) {
-  const dot = t.pldot, w = t.watch;
-  if (!dot) return;
-  const p = w && w.plugin;
-  if (!w || (!p && !w.online)) { dot.hidden = true; return; }
+// Printer plugin (printwarden-klipper): installed, paired, reaching us. The
+// bed chip is dashed unless it is connected, and its tooltip says why.
+function pluginState(w) {
+  const p = w.plugin;
   let ok = false, txt;
-  if (!p) txt = "Printer plugin not installed. It adds the checks that need the printer (bed check at print start): github.com/DIEHARDave/printwarden-klipper";
+  if (!p) txt = w.online ? "The printer plugin is not installed on this printer, so no check runs (github.com/DIEHARDave/printwarden-klipper)." : "The printer is offline.";
   else {
     txt = `Printer plugin v${p.version} (${p.platform || "klipper"})`;
     if (p.paired === false) txt += ": not paired yet";
@@ -2387,10 +2376,9 @@ function renderPluginDot(t) {
     else txt += ": not heard from yet";
     const unr = p.settings && p.settings.unreachable;
     if (unr) txt += `. If PrintWarden can't be reached at a print start: ${unr}`;
+    txt += ".";
   }
-  dot.hidden = false;
-  dot.className = "pldot " + (ok ? "ok" : "bad");
-  dot.title = txt;
+  return { ok, txt };
 }
 // Chips on the AI Monitor row: each matches its setting in Settings. Grey = off,
 // blue = on / alert, orange = alert + pause. A click moves to the next setting.
@@ -2414,8 +2402,8 @@ function renderChips(t) {
     + Object.entries(DETECT_KINDS).map(([kind, k]) => {
       const m = modeOf(w, kind);
       const tip = m === "off" ? "off" : (k.modes || MODE_TIP)[m] || m;
-      const noplug = kind === "bed" && !w.plugin;
-      return `<button type="button" class="wchip ${esc(m)}${noplug ? " noplug" : ""}" data-kind="${kind}" title="${esc(k.what)}: ${esc(tip)}.${noplug ? " The printer plugin is not installed on this printer, so no check runs." : ""} Click for ${esc(MODE_TEXT[DETECT_NEXT[m]])}.">${esc(k.word)}</button>`;
+      const pl = kind === "bed" ? pluginState(w) : null, noplug = pl && !pl.ok;
+      return `<button type="button" class="wchip ${esc(m)}${noplug ? " noplug" : ""}" data-kind="${kind}" title="${esc(k.what)}: ${esc(tip)}.${pl ? " " + esc(pl.txt) : ""} Click for ${esc(MODE_TEXT[DETECT_NEXT[m]])}.">${esc(k.word)}</button>`;
     }).join("");
 }
 async function cycleDetect(t, btn) {
