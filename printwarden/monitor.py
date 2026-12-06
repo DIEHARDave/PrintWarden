@@ -11,6 +11,7 @@ from pathlib import Path
 import aiohttp
 
 from . import detect, faults, motion, training
+from .bedcheck import BedStore
 from .config import Config, Printer, server_url
 from .detect import ESCALATING_FACTOR, Model, Prediction, PredictionStore, Snapshot
 from .moonraker import Moonraker, MoonrakerError
@@ -578,6 +579,9 @@ class Detector:
             out["hello"] = hi["t"]
         if self.gate_last is not None:
             out["gate_last"] = self.gate_last
+        store = BedStore(self.cfg.detection.flagged_dir.parent / "bedcheck" / self.printer.name)
+        out["bed_refs"] = len(store.refs())
+        out["bed_area"] = store.area()
         return out
 
     def flagged(self, this_print: bool = False) -> list[Path]:

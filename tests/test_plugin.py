@@ -147,16 +147,36 @@ def test_learn_url_from_page(tmp_path):
 
 # --- bed check gate ---
 
+def bed_jpeg(obj=False, light=1.0, seed=1):
+    """A camera picture of a textured bed; obj puts a box on it, light scales brightness."""
+    import io as _io
+    import numpy as np
+    from PIL import Image
+    rng = np.random.default_rng(seed)
+    a = np.full((360, 480), 90.0)
+    a[180:, :] = 120 + rng.normal(0, 12, (180, 480))      # the bed: speckled
+    a[40:80, 300:420] = 200                                # gantry, top right
+    if obj:
+        a[230:290, 150:210] = 230                          # a part left on the bed
+        a[230:290, 150:152] = 20
+    a = np.clip(a * light, 0, 255).astype(np.uint8)
+    out = _io.BytesIO()
+    Image.fromarray(a).convert("RGB").save(out, "JPEG", quality=90)
+    return out.getvalue()
+
+
 def gate_sup(tmp_path, snapshot_ok=True):
     from printwarden.detect import Snapshot
     sup, dets = make_sup([("AD5X-1", "10.0.1.198")])
     d = dets["AD5X-1"]
     d.gate_last = None
+    d.state, d.plugin_status = "standby", None
+    d.jpeg = bed_jpeg()
 
     async def fetch():
         if not snapshot_ok:
             raise OSError("no camera")
-        return Snapshot(jpeg=b"\xff\xd8jpeg", taken=0)
+        return Snapshot(jpeg=d.jpeg, taken=0)
     d.fetch_snapshot = fetch
     d.mr = FakeMr()
     sent = []
@@ -183,8 +203,10 @@ def test_gate_default_continues(tmp_path):
     plugin.TEST_ANSWERS.clear()
     sup, d, sent = gate_sup(tmp_path)
     status, data = asyncio.run(gate_call(sup, "/api/plugin/gate", {"printer_name": "AD5X-1", "file": "cube.gcode"}))
-    assert status == 200 and data["action"] == "continue" and data["result"] == "off"
-    assert (tmp_path / "bedcheck" / "AD5X-1" / data["frame"]).read_bytes() == b"\xff\xd8jpeg"
+    # No empty-bed picture yet: the print starts, with a note
+    assert status == 200 and data["action"] == "continue" and data["result"] == "no_reference"
+    assert "isn't set up" in data["message"]
+    assert (tmp_path / "bedcheck" / "AD5X-1" / data["frame"]).read_bytes() == d.jpeg
     assert d.gate_last["file"] == "cube.gcode" and sent == []
 
 
@@ -272,3 +294,109 @@ def test_chip_settings(tmp_path):
     assert asyncio.run(post({"timelapse": "on"})) == 200 and cfg.printers[0].mode == "sync"
     assert asyncio.run(post({"motion": "pause"})) == 200 and cfg.printers[0].motion == "pause"
     assert asyncio.run(post({"detect": "off"})) == 200 and cfg.printers[0].detect == "off"
+
+
+# --- the empty-bed check ---
+
+def test_compare_synthetic(tmp_path):
+    from printwarden import bedcheck
+    empty = [("e", bed_jpeg())]
+    assert bedcheck.compare(bed_jpeg(), empty).result == "clear"
+    assert bedcheck.compare(bed_jpeg(light=0.6), empty).result == "clear"     # room darker
+    chk = bedcheck.compare(bed_jpeg(obj=True), empty)
+    assert chk.result == "not_clear" and chk.boxes
+    x0, y0, x1, y1 = chk.boxes[0]
+    assert 0.25 <= x0 and x1 <= 0.5 and 0.55 <= y0 and y1 <= 0.85            # around the part
+    # An area that leaves the part out
+    assert bedcheck.compare(bed_jpeg(obj=True), empty, [0.5, 0.5, 1, 1]).result == "clear"
+    assert bedcheck.compare(bed_jpeg(), []).result == "no_reference"
+    # Another camera size: not comparable
+    from PIL import Image
+    import io as _io
+    small = _io.BytesIO()
+    Image.open(_io.BytesIO(bed_jpeg())).resize((240, 240)).save(small, "JPEG")
+    assert bedcheck.compare(small.getvalue(), empty).result == "unsure"
+
+
+def test_store(tmp_path):
+    from printwarden import bedcheck
+    store = bedcheck.BedStore(tmp_path / "AD5X-1")
+    assert store.refs() == [] and store.area() is None
+    import time as _t
+    names = []
+    for i in range(bedcheck.REF_KEEP + 2):
+        names.append(store.add_ref(bed_jpeg(seed=i)))
+        (store.empty_dir / names[-1]).rename(store.empty_dir / f"2026010{i:02d}_empty.jpg")
+    assert len(store.refs()) <= bedcheck.REF_KEEP + 1
+    store.add_ref(bed_jpeg())
+    assert len(store.refs()) == bedcheck.REF_KEEP
+    store.set_area([0.1, 0.5, 0.9, 1])
+    assert store.area() == [0.1, 0.5, 0.9, 1]
+    store.set_area(None)
+    assert store.area() is None
+    assert store.forget() == bedcheck.REF_KEEP and store.refs() == []
+    for bad in ([0, 0, 1], [0.5, 0, 0.4, 1], [0, 0, 0.05, 0.05], "x", [0, 0, 2, 1]):
+        assert not bedcheck.valid_area(bad)
+
+
+def test_gate_with_empty_bed(tmp_path):
+    from printwarden import bedcheck
+    plugin.TEST_ANSWERS.clear()
+    sup, d, sent = gate_sup(tmp_path)
+    store = bedcheck.BedStore(tmp_path / "bedcheck" / "AD5X-1")
+    store.add_ref(bed_jpeg())
+    status, data = asyncio.run(gate_call(sup, "/api/plugin/gate", {"printer_name": "AD5X-1"}))
+    assert data["result"] == "clear" and data["action"] == "continue" and sent == []
+    d.jpeg = bed_jpeg(obj=True)
+    status, data = asyncio.run(gate_call(sup, "/api/plugin/gate", {"printer_name": "AD5X-1"}, wait=0.8))
+    assert data["result"] == "not_clear" and data["action"] == "pause"
+    assert d.gate_last["boxes"] and d.gate_last["refs"] == 1
+    assert sent == [("AD5X-1: print held, check the bed", False)]
+    # No camera: unsure, held
+    sup2, d2, _ = gate_sup(tmp_path, snapshot_ok=False)
+    status, data = asyncio.run(gate_call(sup2, "/api/plugin/gate", {"printer_name": "AD5X-1"}, wait=0.8))
+    assert data["result"] == "unsure" and data["action"] == "pause"
+
+
+def test_bed_setup_endpoints(tmp_path):
+    sup, d, _ = gate_sup(tmp_path)
+
+    async def run(calls):
+        app = web.Application()
+        app["sup"] = sup
+        app.add_routes(plugin.routes())
+        out = []
+        async with TestClient(TestServer(app)) as client:
+            for method, path, body in calls:
+                resp = await client.request(method, path, json=body)
+                out.append((resp.status, await resp.read()))
+        return out
+
+    import json as _json
+    base = "/api/printers/AD5X-1/bed"
+    res = asyncio.run(run([("POST", base + "/empty", None), ("GET", base, None),
+                           ("PUT", base + "/area", {"area": [0.1, 0.5, 0.9, 1.0]}),
+                           ("PUT", base + "/area", {"area": [1, 1, 0, 0]}),
+                           ("GET", base + "/view", None)]))
+    assert res[0][0] == 200
+    info = _json.loads(res[1][1])
+    assert len(info["refs"]) == 1 and info["area"] is None
+    assert _json.loads(res[2][1])["area"] == [0.1, 0.5, 0.9, 1.0]
+    assert res[3][0] == 400
+    assert res[4][0] == 200 and res[4][1] == d.jpeg
+    ref = info["refs"][0]
+    res = asyncio.run(run([("GET", f"{base}/img/empty/{ref}", None),
+                           ("GET", f"{base}/img/empty/..%2Fx.jpg", None),
+                           ("GET", f"{base}/img/other/{ref}", None)]))
+    assert res[0] == (200, d.jpeg) and res[1][0] == 404 and res[2][0] == 404
+    # Not during a print
+    d.state = "printing"
+    assert asyncio.run(run([("POST", base + "/empty", None)]))[0][0] == 409
+    # Starting a held print saves the view as an empty bed
+    d.state, d.plugin_status = "standby", {"gate": "held"}
+    asyncio.run(run([("POST", base + "/start", None)]))
+    res = asyncio.run(run([("GET", base, None)]))
+    assert len(_json.loads(res[0][1])["refs"]) == 2
+    assert d.mr.posts[-1][1]["script"] == "PRINTWARDEN_BED_OK"
+    res = asyncio.run(run([("POST", base + "/forget", None)]))
+    assert _json.loads(res[0][1])["refs"] == []

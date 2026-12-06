@@ -510,6 +510,14 @@
   dialog button:hover, #settingsBtn:hover { filter: brightness(1.15); border-color: var(--accent); }
   dialog button:disabled { opacity: .55; cursor: default; filter: none; }
   dialog h2 { margin: 0 0 4px; font-size: 15px; }
+  /* Bed check setup: the picture, with the bed area (dashed) and what a start found (red) */
+  #beddlg { width: min(960px, calc(100vw - 32px)); }
+  #beddlg .bedview { position: relative; display: inline-block; max-width: 100%; user-select: none; touch-action: none; line-height: 0; }
+  #beddlg .bedview img { display: block; max-width: 100%; max-height: 62vh; min-width: 240px; min-height: 120px; background: #000; }
+  #beddlg .bedview svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+  #beddlg .bedbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+  #beddlg .bedstat { color: var(--muted); }
+  #beddlg button.danger { background: transparent; color: var(--err); border-color: var(--err); }
   dialog p { margin: 0 0 12px; color: var(--muted); }
   .rows { display: grid; gap: 6px; }
   .row {
@@ -702,6 +710,20 @@
     <span id="pwSaveMsg" class="pwmsg"></span>
     <button type="button" id="cancelSettings">Cancel</button>
     <button type="button" id="saveSettings">Save</button>
+  </div>
+</dialog>
+
+<dialog id="beddlg">
+  <h2 id="bedTitle">Bed check</h2>
+  <p>At each print start PrintWarden compares the camera with pictures of the empty bed, and holds the print (or alerts, as the <b>bed</b> chip is set) when something is on it. To set it up: clear the bed and press <b>Bed is empty now</b>, then drag on the picture to draw the <b>bed area</b>: only the bed, without the toolhead, the gantry or the room. Each start is compared with the closest empty-bed picture, so save a few over time (chamber light on and off, toolhead where it parks). Starting a held print with <b>Bed is clear, start</b> on this page also saves one.</p>
+  <div class="bedbar"><label>Show <select id="bedSrc"></select></label><span class="bedstat" id="bedStat"></span></div>
+  <div class="bedview"><img id="bedImg" alt=""><svg id="bedSvg" viewBox="0 0 1 1" preserveAspectRatio="none"></svg></div>
+  <div class="bedbar">
+    <button type="button" id="bedEmpty" title="Save what the camera sees now as a picture of the empty bed">Bed is empty now</button>
+    <button type="button" id="bedWhole" title="Check the whole picture instead of a bed area">Use the whole picture</button>
+    <span class="bedstat">Drag on the picture to draw the bed area.</span>
+    <button type="button" id="bedForget" class="danger" title="Delete this printer's empty-bed pictures">Forget empty-bed pictures</button>
+    <button type="button" id="bedClose" style="margin-left:auto">Close</button>
   </div>
 </dialog>
 
@@ -1443,7 +1465,7 @@ function buildGrid() {
     t.wchips.addEventListener("click", (e) => {
       if (e.target.closest("button.wchip")) cycleDetect(t, e.target.closest("button.wchip"));
     });
-    t.aibody.addEventListener("click", (e) => { if (e.target.closest(".wignore")) notFailure(t); else if (e.target.closest(".wunignore")) notFailure(t, true); else if (e.target.closest(".wresume")) resumePrint(t, e.target.closest(".wresume")); else if (e.target.closest(".wbedok")) bedAction(t, "start", e.target.closest(".wbedok")); else if (e.target.closest(".wbedcancel")) bedAction(t, "cancel", e.target.closest(".wbedcancel")); });
+    t.aibody.addEventListener("click", (e) => { if (e.target.closest(".wignore")) notFailure(t); else if (e.target.closest(".wunignore")) notFailure(t, true); else if (e.target.closest(".wresume")) resumePrint(t, e.target.closest(".wresume")); else if (e.target.closest(".wbedok")) bedAction(t, "start", e.target.closest(".wbedok")); else if (e.target.closest(".wbedcancel")) bedAction(t, "cancel", e.target.closest(".wbedcancel")); else if (e.target.closest(".wbedsetup")) openBed(t, e.target.closest(".wbedsetup").dataset.pick); });
 
     tiles.push(t);
   });
@@ -2477,6 +2499,110 @@ function watchSpark(hist) {
     <line x1="0" x2="${w}" y1="${h / 3}" y2="${h / 3}" stroke="var(--err)" stroke-dasharray="3 3" stroke-width="1" vector-effect="non-scaling-stroke"/>
     <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
 }
+// Bed check at print start: its state in the AI Monitor panel, and the setup dialog
+const BED_RESULT = { clear: "clear", not_clear: "something on the bed", unsure: "couldn't tell",
+  no_reference: "not set up", off: "off" };
+function bedLine(w) {
+  const n = w.plugin.bed_refs || 0, g = w.plugin.gate_last;
+  let txt, style = "";
+  if (!n) { txt = "Not set up: save a picture of the empty bed"; style = "color: var(--warn)"; }
+  else {
+    txt = `${n} empty-bed picture${n > 1 ? "s" : ""} · ${w.plugin.bed_area ? "bed area set" : "whole picture"}`;
+    if (g && g.result in BED_RESULT && g.result !== "off") {
+      txt += ` · last start ${watchAgo(g.t)} ago: ${BED_RESULT[g.result]}`;
+      if (g.result === "not_clear" || g.result === "unsure") style = "color: var(--warn)";
+    }
+  }
+  return `<div class="wline"><span class="lbl">Bed check</span><span class="${style ? "" : "wmuted"}" style="${style}">${esc(txt)}</span><button type="button" class="wbedsetup" title="Empty-bed pictures, the bed area, and the last start's picture">${n ? "Bed check…" : "Set up…"}</button></div>`;
+}
+let bedT = null, bedInfo = null, bedDraft = null;
+const bedApi = (p = "") => `api/printers/${encodeURIComponent(bedT.watch.name)}/bed${p}`;
+const bedWhen = (n) => { const m = /^(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)/.exec(n); return m ? `${m[2]}/${m[3]} ${m[4]}:${m[5]}` : n; };
+async function openBed(t, pick) {
+  if (!t.watch) return;
+  bedT = t; bedDraft = null;
+  $("bedTitle").textContent = `Bed check · ${displayName(t)}`;
+  $("bedImg").removeAttribute("src");
+  $("beddlg").showModal();
+  await loadBed(pick === "last" ? "last" : "now");
+}
+async function loadBed(pick) {
+  const r = await fetch(bedApi()).catch(() => null);
+  if (!r || !r.ok) { $("bedStat").textContent = "Could not load the bed check."; return; }
+  bedInfo = await r.json();
+  const sel = $("bedSrc"), opts = [["now", "Camera now"]], last = bedInfo.last;
+  if (last?.frame) opts.push([`gate:${last.frame}`, `Last print start, ${bedWhen(last.frame)}: ${BED_RESULT[last.result] || last.result}`]);
+  bedInfo.refs.slice().reverse().forEach((n, i) => opts.push([`empty:${n}`, `Empty bed ${i + 1}, ${bedWhen(n)}`]));
+  sel.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
+  const want = pick === "last" && last?.frame ? `gate:${last.frame}` : pick;
+  sel.value = opts.some(([v]) => v === want) ? want : "now";
+  const n = bedInfo.refs.length;
+  $("bedStat").textContent = `${n ? `${n} empty-bed picture${n > 1 ? "s" : ""}` : "No empty-bed picture yet: the check doesn't run"} · bed area: ${bedInfo.area ? "set" : "whole picture"}`;
+  $("bedForget").disabled = !n;
+  $("bedWhole").disabled = !bedInfo.area;
+  showBedSrc();
+}
+function showBedSrc() {
+  const v = $("bedSrc").value, i = v.indexOf(":");
+  $("bedImg").src = v === "now" ? `${bedApi("/view")}?t=${Date.now()}`
+    : bedApi(`/img/${v.slice(0, i)}/${encodeURIComponent(v.slice(i + 1))}`);
+  drawBedSvg();
+}
+function drawBedSvg() {
+  const a = bedDraft || bedInfo?.area, v = $("bedSrc").value;
+  const boxes = v.startsWith("gate:") ? bedInfo?.last?.boxes || [] : [];
+  let s = "";
+  if (a) {
+    const [x0, y0, x1, y1] = a;
+    // Outside the area dimmed, the area dashed
+    s += `<path d="M0 0H1V1H0Z M${x0} ${y0}V${y1}H${x1}V${y0}Z" fill="rgba(0,0,0,.45)" fill-rule="evenodd"/>`
+      + `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>`;
+  }
+  s += boxes.map(([x0, y0, x1, y1]) => `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="rgba(255,77,79,.15)" stroke="#ff4d4f" stroke-width="2.5" vector-effect="non-scaling-stroke"><title>Not on the empty bed</title></rect>`).join("");
+  $("bedSvg").innerHTML = s;
+}
+function bedPoint(e) {
+  const r = $("bedSvg").getBoundingClientRect();
+  return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))];
+}
+let bedStart = null;
+$("bedSvg").addEventListener("pointerdown", (e) => { if (!bedInfo) return; bedStart = bedPoint(e); $("bedSvg").setPointerCapture(e.pointerId); });
+$("bedSvg").addEventListener("pointermove", (e) => {
+  if (!bedStart) return;
+  const [x, y] = bedPoint(e), [sx, sy] = bedStart;
+  bedDraft = [Math.min(sx, x), Math.min(sy, y), Math.max(sx, x), Math.max(sy, y)].map((n) => Math.round(n * 1e4) / 1e4);
+  drawBedSvg();
+});
+$("bedSvg").addEventListener("pointerup", async () => {
+  if (!bedStart) return;
+  bedStart = null;
+  const a = bedDraft;
+  if (!a || (a[2] - a[0]) * (a[3] - a[1]) < 0.01) { bedDraft = null; drawBedSvg(); return; }
+  await bedSave("PUT", "/area", { area: a }, "Could not save the bed area");
+});
+async function bedSave(method, path, body, fail) {
+  const pick = $("bedSrc").value;
+  const r = await fetch(bedApi(path), { method, headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body) }).catch(() => null);
+  const d = r ? await r.json().catch(() => ({})) : {};
+  bedDraft = null;
+  if (!r || !r.ok) alert(`${fail}: ${d.error || (r ? `HTTP ${r.status}` : "no answer")}`);
+  await loadBed(d.ref ? `empty:${d.ref}` : pick);
+  fetchWatch();
+}
+$("bedSrc").addEventListener("change", () => { bedDraft = null; showBedSrc(); });
+$("bedEmpty").addEventListener("click", async (e) => {
+  e.target.disabled = true;
+  await bedSave("POST", "/empty", undefined, "Could not save the empty bed");
+  e.target.disabled = false;
+});
+$("bedWhole").addEventListener("click", () => bedSave("PUT", "/area", { area: null }, "Could not clear the bed area"));
+$("bedForget").addEventListener("click", () => {
+  if (confirm(`Delete ${displayName(bedT)}'s empty-bed pictures? The bed check stops until you save new ones.`))
+    bedSave("POST", "/forget", undefined, "Could not delete the pictures");
+});
+$("bedClose").addEventListener("click", () => $("beddlg").close());
+
 const MOTION_TEXT = { waiting: ["Waiting for the first layer", "text"], learning: ["Learning the scene", "text"], ok: ["Nothing detached", "text"], reset: ["Picture changed, starting over", "text"],
   candidate: ["Changed, checking it stays", "warn"], moved: ["Part detached", "err"] };
 function renderRow(t) {
@@ -2510,7 +2636,8 @@ function renderRow(t) {
   }
   if (w.error) parts.push(`<div class="werr">${esc(w.error)}</div>`);
   // A print the plugin holds before its start: the bed may not be clear
-  if (w.plugin?.gate === "held") parts.push(`<div class="wact"><span class="werr" style="flex:1">Print held: ${esc(w.plugin.gate_message || "check the bed")}</span><button type="button" class="wbedok" title="The bed is clear: start the print (PRINTWARDEN_BED_OK)">Bed is clear, start</button><button type="button" class="wbedcancel" title="Drop the print before it starts (PRINTWARDEN_CANCEL)">Cancel print</button></div>`);
+  if (w.plugin?.gate === "held") parts.push(`<div class="wact"><span class="werr" style="flex:1">Print held: ${esc(w.plugin.gate_message || "check the bed")}</span><button type="button" class="wbedsetup" data-pick="last" title="The camera picture from the start, with what was found boxed in">Picture</button><button type="button" class="wbedok" title="The bed is clear: start the print (PRINTWARDEN_BED_OK). The camera view is saved as an empty bed.">Bed is clear, start</button><button type="button" class="wbedcancel" title="Drop the print before it starts (PRINTWARDEN_CANCEL)">Cancel print</button></div>`);
+  else if (w.plugin && (w.bed || "pause") !== "off" && !watching) parts.push(bedLine(w));
   t.aibody.hidden = !parts.length;
   t.aibody.innerHTML = parts.join("");
 
