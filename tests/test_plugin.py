@@ -453,3 +453,44 @@ def test_bed_empty_from_printer(tmp_path):
     assert store.meta(data["ref"]) == {"source": "macro", "plate": "Textured PEIscript", "z": 120.0}
     d.state = "printing"
     assert asyncio.run(gate_call(sup, "/api/plugin/bed-empty", body))[0] == 409
+
+
+class FakeMr:
+    def __init__(self, fail=False):
+        self.posts, self.fail = [], fail
+
+    async def post(self, path, **params):
+        if self.fail:
+            from printwarden.moonraker import MoonrakerError
+            raise MoonrakerError("POST " + path + ": 404")
+        self.posts.append((path, params))
+        return {}
+
+
+def screen_detector(status, fail=False):
+    d = Detector.__new__(Detector)
+    d.plugin_status, d.mr = status, FakeMr(fail)
+    d.log = types.SimpleNamespace(warning=lambda *a: None)
+    return d
+
+
+def test_alert_goes_to_the_screen_when_it_holds_the_lease():
+    d = screen_detector({"version": "0.1.0", "screen": "helixscreen"})
+    shown = asyncio.run(d.to_screen("paused", "Print paused: likely failure", "cube at 40%",
+                                    0xD83C3E, paused=True))
+    assert shown is True
+    path, params = d.mr.posts[0]
+    assert path == "/printer/printwarden/alert"
+    assert params["severity"] == "error" and params["paused"] == "1"
+    assert params["title"] == "Print paused: likely failure"
+
+
+def test_alert_stays_on_the_console_without_a_screen():
+    for status in (None, {"version": "0.1.0", "screen": ""}):
+        d = screen_detector(status)
+        assert asyncio.run(d.to_screen("warning", "Possible print failure", "x",
+                                       0xE8A33D, paused=False)) is False
+        assert d.mr.posts == []
+    d = screen_detector({"version": "0.1.0", "screen": "helixscreen"}, fail=True)
+    assert asyncio.run(d.to_screen("warning", "Possible print failure", "x",
+                                   0xE8A33D, paused=False)) is False

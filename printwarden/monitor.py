@@ -194,7 +194,8 @@ class Detector:
                                   print_stats="state,filename,total_duration,print_duration,info,exception",
                                   virtual_sdcard="progress", toolhead="position",
                                   printwarden="version,platform,paired,server,printer_name,server_ok,"
-                                              "last_error,gate,gate_message,gate_result,settings")
+                                              "last_error,gate,gate_message,gate_result,settings,"
+                                              "screen")
         st = stats["status"]
         pos = st.get("toolhead", {}).get("position") or []
         self.pos = (float(pos[0]), float(pos[1])) if len(pos) >= 2 else None
@@ -448,23 +449,46 @@ class Detector:
             self.printer.sensitivity))
         self.save(kind, snap, before, f"{title}. {text or self.describe(kind)}")
         self.event(kind, title)
+        body = text or self.describe(kind)
+        shown = await self.to_screen(kind, title, body, color, paused=False)
         await self.notifier.send(self.mr, f"{self.printer.name}: {title}",
-                                 text or self.describe(kind), color, snap, before)
+                                 body, color, snap, before, console=not shown)
 
     async def pause(self, snap: Snapshot, kind: str = "paused",
                     title: str = "Print paused: likely failure",
                     before: bytes | None = None) -> None:
         self.save(kind, snap, before, f"{title}. {self.describe(kind)}")
+        paused = False
         try:
             await self.mr.post("/printer/print/pause")
+            paused = True
             self.log.warning("paused the print (%s)", title.lower())
             self.event("paused", title)
         except (MoonrakerError, aiohttp.ClientError, asyncio.TimeoutError) as e:
             title = f"{title.split(': ', 1)[-1]}; pause FAILED ({e})"
             self.log.error("pause failed: %s", e)
             self.event("failure", f"Pause failed: {e}")
+        shown = await self.to_screen(kind, title, self.describe(kind), 0xD83C3E, paused=paused)
         await self.notifier.send(self.mr, f"{self.printer.name}: {title}",
-                                 self.describe(kind), 0xD83C3E, snap, before)
+                                 self.describe(kind), 0xD83C3E, snap, before, console=not shown)
+
+    async def to_screen(self, kind: str, title: str, text: str, color: int,
+                        paused: bool) -> bool:
+        """Hand the alert to the printer screen (the PrintWarden HelixScreen plugin
+        holds printwarden-klipper's screen lease) instead of a console error line:
+        the screen shows one PrintWarden dialog that each new alert replaces, where
+        console errors would each pop up on their own. False = no screen, or it
+        could not be reached: the console line goes out as before."""
+        if not (self.plugin_status or {}).get("screen"):
+            return False
+        try:
+            await self.mr.post("/printer/printwarden/alert", title=title, text=text, kind=kind,
+                               severity="error" if color == 0xD83C3E else "warning",
+                               paused="1" if paused else "0")
+            return True
+        except (MoonrakerError, aiohttp.ClientError, asyncio.TimeoutError) as e:
+            self.log.warning("alert to the printer screen failed: %s", e)
+            return False
 
     def describe(self, kind: str = "") -> str:
         where = f"{self.filename or 'print'} at {self.progress * 100:.0f}%"
