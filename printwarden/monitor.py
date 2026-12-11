@@ -505,6 +505,17 @@ class Detector:
         self.event("ignored", "Marked as not a failure; no more alerts this print")
         self.motion.reset(keep_frames=True)
 
+    async def clear_screen(self) -> None:
+        """Take the alert off the printer screen once it is dealt with here. A paused
+        print keeps it: the screen still offers Resume, and the alert ends by itself
+        when the print runs again."""
+        if self.state == "paused" or not (self.plugin_status or {}).get("screen"):
+            return
+        try:
+            await self.mr.post("/printer/printwarden/alert", clear="all")
+        except (MoonrakerError, aiohttp.ClientError, asyncio.TimeoutError) as e:
+            self.log.warning("clearing the alert on the printer screen failed: %s", e)
+
     def unignore(self) -> None:
         if not self.ignored:
             return

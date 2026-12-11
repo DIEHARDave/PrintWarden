@@ -141,7 +141,9 @@ async def snapshot(request: web.Request) -> web.Response:
 
 
 async def ignore(request: web.Request) -> web.Response:
-    _detector(request).ignore()
+    det = _detector(request)
+    det.ignore()
+    await det.clear_screen()
     return web.json_response({"ok": True})
 
 
