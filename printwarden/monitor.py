@@ -83,7 +83,10 @@ class Notifier:
         if self.cfg.notify.console and console:
             msg = f"{title}: {text}".replace('"', "'").replace("\n", " ")
             try:
-                await mr.post("/printer/gcode/script", script=f'RESPOND TYPE=error MSG="{msg}"')
+                # echo, not error: an error line ("!! ...") during a pause makes HelixScreen open a
+                # sticky "Printer Error" pop-up that stays after the print is resumed elsewhere.
+                # The printer plugin (printwarden-klipper) shows the real alert on the screen.
+                await mr.post("/printer/gcode/script", script=f'RESPOND TYPE=echo MSG="{msg}"')
             except (MoonrakerError, aiohttp.ClientError, asyncio.TimeoutError) as e:
                 self.log.debug("%s: console message failed: %s", mr.printer.name, e)
         hook = self.cfg.notify.discord_webhook
