@@ -36,8 +36,15 @@ main { padding: 16px; }
 .work { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
 .stage { position: relative; display: inline-block; max-width: 100%; line-height: 0; background: #000;
   border-radius: 6px; overflow: hidden; touch-action: none; user-select: none; cursor: crosshair; }
-.stage img { display: block; max-width: 100%; max-height: calc(100vh - 110px); width: auto; height: auto; }
+.stage img { display: block; max-width: 100%; max-height: calc(100vh - 150px); width: auto; height: auto; }
 .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Zoom: the picture and its boxes are scaled and moved together inside the stage */
+.stage .zoomer { position: relative; transform-origin: 0 0; }
+.stage.pan, .stage.panning { cursor: grab; }
+.stage.panning { cursor: grabbing; }
+.zoombar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.zoombar button { padding: 3px 10px; }
+.zoombar .zv { min-width: 46px; text-align: center; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .stage rect { fill-opacity: .12; stroke-width: 2; vector-effect: non-scaling-stroke; cursor: pointer; }
 .stage rect.sel { stroke-width: 3.5; fill-opacity: .25; stroke-dasharray: 6 4; }
 .stage text { font: 600 13px system-ui, sans-serif; paint-order: stroke; stroke: #000; stroke-width: 3px; fill: #fff; pointer-events: none; }
@@ -96,7 +103,17 @@ textarea { width: 100%; min-height: 60px; font: inherit; font-size: 13px; color:
 
   <section id="editor" hidden>
     <div class="work">
-      <div><div class="stage" id="stage"><img id="img" alt="Camera frame"><svg id="svg"></svg></div></div>
+      <div>
+        <div class="zoombar">
+          <button type="button" id="zoomOut" title="Zoom out">−</button>
+          <span class="zv" id="zoomVal">100%</span>
+          <button type="button" id="zoomIn" title="Zoom in">+</button>
+          <button type="button" id="zoomFit" title="Show the whole picture">Fit</button>
+          <button type="button" id="zoomDet" title="Zoom in on the detected and boxed areas">Zoom to detections</button>
+          <span class="hint">Mouse wheel zooms at the pointer. Drag with the right or middle button, or hold Space, to move around.</span>
+        </div>
+        <div class="stage" id="stage"><div class="zoomer" id="zoomer"><img id="img" alt="Camera frame"><svg id="svg"></svg></div></div>
+      </div>
       <aside class="side">
         <div id="refBox" hidden>
           <h2>What the detectors saw</h2>
@@ -168,7 +185,7 @@ function drawBoxes() {
   const [w, h] = frame.size;
   $("svg").setAttribute("viewBox", `0 0 ${w} ${h}`);
   $("svg").setAttribute("preserveAspectRatio", "none");
-  const fs = Math.max(12, w / 70);
+  const fs = Math.max(12, w / 70) / zoom.z;   // labels keep their size on screen when zoomed in
   // What the detectors found (a flagged frame), thin and dashed under the user's boxes
   const ref = !detected || !$("refShow").checked ? "" : `<g pointer-events="none" opacity=".9">`
     + (detected.boxes || []).map((b) => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" stroke="${color("spaghetti")}" stroke-width="2" stroke-dasharray="8 5" vector-effect="non-scaling-stroke"/>`).join("")
@@ -197,8 +214,71 @@ function imgPoint(e) {
   return [Math.max(0, Math.min(w, (e.clientX - r.left) * w / r.width)),
           Math.max(0, Math.min(h, (e.clientY - r.top) * h / r.height))];
 }
+// ---------- zoom ----------
+// z = scale, (x, y) = where the picture's top-left corner sits in the stage, in stage pixels
+const zoom = { z: 1, x: 0, y: 0 };
+const ZMAX = 12;
+function applyZoom() {
+  const s = $("stage"), w = s.clientWidth, h = s.clientHeight;
+  zoom.z = Math.max(1, Math.min(ZMAX, zoom.z));
+  zoom.x = Math.min(0, Math.max(w - w * zoom.z, zoom.x));
+  zoom.y = Math.min(0, Math.max(h - h * zoom.z, zoom.y));
+  $("zoomer").style.transform = zoom.z === 1 ? "" : `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.z})`;
+  $("zoomVal").textContent = Math.round(zoom.z * 100) + "%";
+  if (frame) drawBoxes();
+}
+// Zoom to z2, keeping the stage point (cx, cy) still
+function zoomAt(z2, cx, cy) {
+  z2 = Math.max(1, Math.min(ZMAX, z2));
+  zoom.x = cx - (cx - zoom.x) * z2 / zoom.z;
+  zoom.y = cy - (cy - zoom.y) * z2 / zoom.z;
+  zoom.z = z2;
+  applyZoom();
+}
+const zoomCenter = (f) => { const s = $("stage"); zoomAt(zoom.z * f, s.clientWidth / 2, s.clientHeight / 2); };
+function zoomFit() { zoom.z = 1; zoom.x = 0; zoom.y = 0; applyZoom(); }
+// Zoom so every detected box and every box of the user's fits, with a margin
+function zoomToDetections() {
+  const r = [...boxes.map((b) => [b.x, b.y, b.w, b.h])];
+  if (detected && $("refShow").checked) {
+    (detected.boxes || []).forEach((b) => r.push([b.x, b.y, b.w, b.h]));
+    (detected.cells || []).forEach(([x, y, w, h]) => r.push([x, y, w, h]));
+    (detected.faults || []).forEach((b) => r.push([b.x, b.y, b.w, b.h]));
+  }
+  if (!r.length) { $("msg").className = "msg"; $("msg").textContent = "No detections or boxes to zoom to"; return; }
+  const x0 = Math.min(...r.map((b) => b[0])), y0 = Math.min(...r.map((b) => b[1]));
+  const x1 = Math.max(...r.map((b) => b[0] + b[2])), y1 = Math.max(...r.map((b) => b[1] + b[3]));
+  const s = $("stage"), k = s.clientWidth / frame.size[0];   // picture pixels to stage pixels at 100%
+  const bw = Math.max(1, x1 - x0) * k, bh = Math.max(1, y1 - y0) * k;
+  zoom.z = Math.max(1, Math.min(ZMAX, 0.8 * Math.min(s.clientWidth / bw, s.clientHeight / bh)));
+  zoom.x = s.clientWidth / 2 - ((x0 + x1) / 2) * k * zoom.z;
+  zoom.y = s.clientHeight / 2 - ((y0 + y1) / 2) * k * zoom.z;
+  applyZoom();
+}
+$("zoomIn").onclick = () => zoomCenter(1.5);
+$("zoomOut").onclick = () => zoomCenter(1 / 1.5);
+$("zoomFit").onclick = zoomFit;
+$("zoomDet").onclick = zoomToDetections;
+$("stage").addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const r = $("stage").getBoundingClientRect();
+  zoomAt(zoom.z * Math.pow(1.2, -e.deltaY / 100), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+$("stage").addEventListener("contextmenu", (e) => e.preventDefault());
+window.addEventListener("resize", () => applyZoom());
+let spaceDown = false, pan = null;
+document.addEventListener("keyup", (e) => { if (e.code === "Space") { spaceDown = false; $("stage").classList.remove("pan"); } });
+
 let drag = null;
 $("stage").addEventListener("pointerdown", (e) => {
+  // Pan: right or middle button, or the left one with Space held
+  if (e.button === 1 || e.button === 2 || (e.button === 0 && spaceDown)) {
+    e.preventDefault();
+    $("stage").setPointerCapture(e.pointerId);
+    pan = { x: e.clientX - zoom.x, y: e.clientY - zoom.y };
+    $("stage").classList.add("panning");
+    return;
+  }
   const g = e.target.closest("g[data-i]");
   if (g) { sel = +g.dataset.i; current = boxes[sel].label; drawTypes(); drawBoxes(); return; }
   if (e.button !== 0) return;
@@ -207,6 +287,7 @@ $("stage").addEventListener("pointerdown", (e) => {
   drag = { start: imgPoint(e) };
 });
 $("stage").addEventListener("pointermove", (e) => {
+  if (pan) { zoom.x = e.clientX - pan.x; zoom.y = e.clientY - pan.y; applyZoom(); return; }
   if (!drag) return;
   const [x0, y0] = drag.start, [x1, y1] = imgPoint(e);
   const d = $("draft");
@@ -215,6 +296,7 @@ $("stage").addEventListener("pointermove", (e) => {
   d.setAttribute("width", Math.abs(x1 - x0)); d.setAttribute("height", Math.abs(y1 - y0));
 });
 const endDrag = (e) => {
+  if (pan) { pan = null; $("stage").classList.remove("panning"); return; }
   if (!drag) return;
   const [x0, y0] = drag.start, [x1, y1] = imgPoint(e);
   drag = null;
@@ -224,7 +306,7 @@ const endDrag = (e) => {
   boxes.push(b); sel = boxes.length - 1; mark(); drawBoxes();
 };
 $("stage").addEventListener("pointerup", endDrag);
-$("stage").addEventListener("pointercancel", () => { drag = null; drawBoxes(); });
+$("stage").addEventListener("pointercancel", () => { drag = null; pan = null; $("stage").classList.remove("panning"); drawBoxes(); });
 
 $("types").addEventListener("click", (e) => {
   const b = e.target.closest("[data-type]");
@@ -245,6 +327,9 @@ document.addEventListener("keydown", (e) => {
   if ($("editor").hidden) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(false); return; }
   if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+  if (e.code === "Space") { e.preventDefault(); spaceDown = true; $("stage").classList.add("pan"); return; }
+  if (e.key === "+" || e.key === "=") { zoomCenter(1.5); return; }
+  if (e.key === "-") { zoomCenter(1 / 1.5); return; }
   const n = parseInt(e.key, 10);
   const idx = n === 0 ? 9 : n - 1;   // keys 1-9, then 0 for the tenth type
   if (n >= 0 && idx < KEYS.length) { $("types").children[idx].click(); return; }
@@ -262,8 +347,22 @@ async function save(close) {
     boxes = frame.boxes; dirty = false;
     $("msg").className = "msg ok"; $("msg").textContent = "Saved";
     drawBoxes();
-    if (close) { window.close(); setTimeout(() => { location.href = "label/"; }, 200); }
+    if (close) leave();
   } catch (e) { $("msg").className = "msg bad"; $("msg").textContent = "Not saved: " + e.message; }
+}
+// Opened from the AI Training list (back=list) or a print's flagged frames (back=frames:<printer>):
+// go back there. Opened from PrintWarden in a new tab: close the tab (the list if the browser won't).
+const BACK = new URLSearchParams(location.search).get("back") || "";
+function backUrl() {
+  if (BACK === "list") return "label/";
+  if (BACK.startsWith("frames:")) return "label/?frames=" + encodeURIComponent(BACK.slice("frames:".length));
+  return "";
+}
+function leave() {
+  const to = backUrl();
+  if (to) { location.href = to; return; }
+  window.close();
+  setTimeout(() => { location.href = "label/"; }, 200);
 }
 $("save").onclick = () => save(false);
 $("saveClose").onclick = () => save(true);
@@ -271,8 +370,7 @@ $("discard").onclick = async () => {
   if (!confirm("Delete this frame from the training data?")) return;
   await api(`api/training/${frame.id}`, { method: "DELETE" }).catch(() => {});
   dirty = false;
-  window.close();
-  setTimeout(() => { location.href = "label/"; }, 200);
+  leave();
 };
 
 function openFrame(f) {
@@ -281,15 +379,15 @@ function openFrame(f) {
   // Paused by the printer's own AI detection: start on the problem type it reported
   const ai = f.reported_by === "printer_ai" ? (f.printer_ai || {}) : null;
   if (ai && !boxes.length && LABELS[ai.label]) current = ai.label;
-  history.replaceState(null, "", `label/?id=${encodeURIComponent(f.id)}`);
-  $("title").textContent = "Label frame";
+  history.replaceState(null, "", `label/?id=${encodeURIComponent(f.id)}${BACK ? "&back=" + encodeURIComponent(BACK) : ""}`);
+  $("title").textContent = "Error Tagging";
   $("meta").textContent = [f.printer, when(f.taken), f.filename ? `${f.filename}${f.progress ? ` · ${Math.round(f.progress * 100)}%` : ""}` : "",
     ai ? `reported by the printer's own AI${ai.name ? ` (${ai.name})` : ""}`
       : f.source && f.source !== "camera" ? "from a flagged frame" : ""].filter(Boolean).join(" · ");
   $("listLink").hidden = false;
   setVerdict(f.verdict);
   $("note").value = f.note || "";
-  $("img").onload = () => { $("loading").hidden = true; $("editor").hidden = false; drawTypes(); drawBoxes(); };
+  $("img").onload = () => { $("loading").hidden = true; $("editor").hidden = false; drawTypes(); zoomFit(); };
   $("img").src = `api/training/${encodeURIComponent(f.id)}.jpg`;
   loadDetected(f);
 }
@@ -350,13 +448,13 @@ async function showList() {
     const m = f.file.match(/^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})_([a-z]+)\.jpg$/);
     const t = m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).toLocaleString() : f.file;
     const src = `api/printers/${encodeURIComponent(f.printer)}/flagged/${encodeURIComponent(f.file)}`;
-    return `<a class="item todo" href="label/?flagged=${encodeURIComponent(f.printer + "/" + f.file)}"><img loading="lazy" src="${src}" alt="">
+    return `<a class="item todo" href="label/?flagged=${encodeURIComponent(f.printer + "/" + f.file)}&back=list"><img loading="lazy" src="${src}" alt="">
       <div><b>${esc(f.printer)}</b><span class="chip none">to review</span>${m ? `<span class="chip">${esc(KINDS[m[7]] || m[7])}</span>` : ""}<span class="chip">${esc(t)}</span></div></a>`;
   }).join("");
   $("gallery").innerHTML = (todo.length ? `<h2 class="gsec">To review (${todo.length})<span class="hint">Flagged frames from finished prints. Mark each as a problem, fine or not sure.</span></h2>${todoHtml}<h2 class="gsec">Training frames</h2>` : "") + d.items.map((i) => {
     const counts = {};
     (i.boxes || []).forEach((b) => { counts[b.label] = (counts[b.label] || 0) + 1; });
-    return `<a class="item${i.verdict ? "" : " todo"}" href="label/?id=${encodeURIComponent(i.id)}"><img loading="lazy" src="api/training/${encodeURIComponent(i.id)}.jpg" alt="">
+    return `<a class="item${i.verdict ? "" : " todo"}" href="label/?id=${encodeURIComponent(i.id)}&back=list"><img loading="lazy" src="api/training/${encodeURIComponent(i.id)}.jpg" alt="">
       <div><b>${esc(i.printer)}</b><span class="chip ${i.verdict || "none"}">${i.verdict ? esc(i.verdict) : "not labelled"}</span>
       ${Object.entries(counts).map(([k, n]) => `<span class="chip">${esc(LABELS[k] || k)}${n > 1 ? " ×" + n : ""}</span>`).join("")}
       ${i.reported_by === "printer_ai" ? `<span class="chip problem">Printer's AI${i.printer_ai?.name ? ": " + esc(i.printer_ai.name) : ""}</span>` : ""}
@@ -384,7 +482,7 @@ async function showFrames(printer) {
     const t = m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).toLocaleString() : f;
     const kind = m ? (KINDS[m[7]] || m[7]) : "";
     const src = `api/printers/${encodeURIComponent(printer)}/flagged/${encodeURIComponent(f)}`;
-    return `<a class="item todo" href="label/?flagged=${encodeURIComponent(printer + "/" + f)}"><img loading="lazy" src="${src}" alt="">
+    return `<a class="item todo" href="label/?flagged=${encodeURIComponent(printer + "/" + f)}&back=${encodeURIComponent("frames:" + printer)}"><img loading="lazy" src="${src}" alt="">
       <div><span class="chip ${m && /fail|paused|moved|printerai/.test(m[7]) ? "problem" : "none"}">${esc(kind)}</span><span class="chip">${esc(t)}</span></div></a>`;
   }).join("") || '<p class="hint">No flagged frames for this print.</p>';
   $("loading").hidden = true; $("list").hidden = false;
