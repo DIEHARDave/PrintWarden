@@ -611,6 +611,8 @@
     .row { grid-template-columns: 64px 24px 1fr 1fr 28px; }
     .row .wide, .row.headings .wide { display: none; }
   }
+.ws-strip { flex: none; padding: 3px 16px; font-size: 11px; color: #9aa1ad; background: #101216; border-top: 1px solid #2a2f39; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-strip a { color: #9aa1ad; } .ws-strip a:hover { color: #4ea1ff; }
 </style>
 </head>
 <body>
@@ -650,6 +652,7 @@
 </div>
 
 <div class="grid" id="grid"></div>
+<div class="ws-strip">Part of <a href="https://projects.die-hard.net/" target="_blank" rel="noopener">DIEHARDave's Workshop</a> · <a href="https://projects.die-hard.net/tools" target="_blank" rel="noopener">More tools</a> · <a href="https://github.com/DIEHARDave/PrintWarden" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://projects.die-hard.net/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://ko-fi.com/DIEHARDave" target="_blank" rel="noopener">Support on Ko-fi ♥</a> · © 2026 DIEHARDave's Workshop</div>
 
 <div class="zoom" id="zoom"><span class="cap" id="zoomCap"></span><img id="zoomImg" alt=""><span class="hint" id="zoomHint"></span></div>
 
@@ -1239,7 +1242,10 @@ function fitWidth() {
   const grid = $("grid");
   const cs = getComputedStyle(grid);
   const availW = grid.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const availH = window.innerHeight - $("bar").offsetHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  // Room left under the toolbar, the HTTPS note (when shown) and the Workshop strip
+  const strip = document.querySelector(".ws-strip");
+  const availH = window.innerHeight - $("bar").offsetHeight - ($("httpsNote").hidden ? 0 : $("httpsNote").offsetHeight)
+    - (strip ? strip.offsetHeight : 0) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
 
   const [a, b] = view.ar.split("/").map(Number);
   const n = vis.length, gap = view.gap;
