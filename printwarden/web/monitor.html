@@ -615,8 +615,9 @@
 </head>
 <body>
 
+<div id="httpsNote" hidden style="padding:6px 12px;font-size:13px;background:#2a2410;border-bottom:1px solid #5a4a1a"></div>
 <div class="bar" id="bar">
-  <h1>PrintWarden</h1>
+  <h1 id="brand">PrintWarden</h1>
   <label>Size <input id="size" type="range" min="160" max="1200" step="10"><span class="val" id="sizeVal"></span></label>
   <label title="Width: the tiles fill the window's width in one line, and the page scrolls down. Height: everything fits in the window without scrolling.">Fit to window
     <select id="fitMode">
@@ -730,6 +731,17 @@
 </dialog>
 
 <script>
+// On an https page, Chrome (142+) reaches printers on the local network only after a
+// "local network access" prompt. targetAddressSpace keeps http://printer requests from
+// being blocked as mixed content; browsers that don't know the option ignore it.
+if (location.protocol === "https:") {
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = (input, init = {}) => {
+    const u = typeof input === "string" ? input : input.url;
+    if (/^http:\/\//i.test(u) && !init.targetAddressSpace) init = { ...init, targetAddressSpace: "local" };
+    return nativeFetch(input, init);
+  };
+}
 // ---------------------------------------------------------------------
 // Default printers. Edit here, or use "Settings" in the page.
 // name: "" = use the printer name set in its Mainsail; anything else overrides it
@@ -2734,6 +2746,13 @@ async function fetchWatch() {
     watchOn = false;
   }
   $("watchLink").hidden = !watchOn;
+  // Without a PrintWarden server behind it this page is PrintWarden Lite: the
+  // monitor only (printers, cameras, spools, console), no detection or timelapses.
+  const brand = watchOn ? "PrintWarden" : "PrintWarden Lite";
+  if ($("brand").textContent !== brand) {
+    $("brand").textContent = brand; document.title = brand;
+    $("brand").title = watchOn ? "" : "The monitor without a PrintWarden server: no failure detection or timelapses. github.com/DIEHARDave/PrintWarden has the full version.";
+  }
   const due = watchOn ? watchMeta?.to_review || 0 : 0;
   $("watchLink").classList.toggle("pending", due > 0);
   $("watchCount").textContent = due ? String(due) : "";
@@ -3312,6 +3331,10 @@ $("saveSettings").addEventListener("click", async () => {
 });
 
 // --- go ---------------------------------------------------------------
+if (location.protocol === "https:") {
+  $("httpsNote").hidden = false;
+  $("httpsNote").innerHTML = `This page runs over HTTPS, so it reaches printers only in <b>Chrome or Edge 142 or newer</b>: allow <b>local network access</b> when the browser asks. Each printer's <code>moonraker.conf</code> also needs <code>${location.origin}</code> under <code>[authorization] cors_domains</code>. Camera pictures and the remote screen may not show over HTTPS. Other browsers, or for cameras: <a href="index.html" download="printwarden-lite.html" style="color:inherit">download this page</a> and open it from a web server on your own network.`;
+}
 // First visit in this browser: take the printers the server watches
 const firstVisit = store.get("printers", null) === null;
 if (firstVisit) {
