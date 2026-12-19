@@ -783,8 +783,71 @@ const store = {
   },
   set(key, value) {
     try { localStorage.setItem(STORE_PREFIX + key, JSON.stringify(value)); } catch {}
+    if (key === "printers") wsFromMonitor(value);  // the shared list follows every change here
   },
 };
+// --- Workshop printers -----------------------------------------------
+// One printer list for the online tools on this site (HelixScreen Layout
+// Editor, Printer Plugins Manager, PrintWarden Lite), kept in this browser:
+// localStorage "workshop.printers" = [{name, url}], url = the printer's
+// Moonraker. A printer added, renamed or removed in one tool is the same in
+// the others; each tool keeps its own extra settings per printer, matched by
+// url. The first time, the tools' own older lists are merged into it.
+const WS_KEY = "workshop.printers";
+function wsNorm(u) {
+  try { const x = new URL(u); return `${x.protocol}//${x.hostname}:${x.port || (x.protocol === "https:" ? "443" : "80")}`; }
+  catch (e) { return String(u || "").trim().replace(/\/+$/, ""); }
+}
+function wsRead() {
+  try { const v = JSON.parse(localStorage.getItem(WS_KEY)); return Array.isArray(v) ? v.filter((p) => p && typeof p.url === "string" && p.url) : null; }
+  catch (e) { return null; }
+}
+// Writes the list; an entry without a name keeps the name already saved for its url.
+function wsWrite(list) {
+  const old = new Map((wsRead() || []).map((p) => [p.url, p.name]));
+  const seen = new Set(), out = [];
+  for (const p of list || []) {
+    const url = wsNorm(p.url);
+    if (!/^https?:\/\/[^/:]+:\d+$/.test(url) || seen.has(url)) continue;  // half-typed addresses stay out
+    seen.add(url);
+    out.push({ name: (p.name || "").trim() || old.get(url) || "", url });
+  }
+  const text = JSON.stringify(out);
+  try { if (localStorage.getItem(WS_KEY) !== text) localStorage.setItem(WS_KEY, text); } catch (e) {}
+  return out;
+}
+// The shared list; the first time, made from the tools' own older lists.
+function wsShared() {
+  const cur = wsRead();
+  if (cur) return cur;
+  const get = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const all = [...get("hle.printers"), ...get("hpm.printers"),
+    ...get("printermonitor.printers").filter((p) => p && p.host).map((p) => ({ name: p.name, url: `http://${p.host}:7125` }))]
+    .filter((p) => p && typeof p.url === "string" && /^https?:\/\/[^/]+/.test(p.url));
+  return all.length ? wsWrite(all) : [];
+}
+// Another tab changed the list.
+function wsOnChange(cb) { window.addEventListener("storage", (e) => { if (e.key === WS_KEY) cb(wsRead() || []); }); }
+
+// This page reaches Moonraker on MOONRAKER_PORT only: shared printers on
+// another port are left out here, and kept in the shared list.
+const wsHostOf = (url) => { try { const x = new URL(url); return x.port === String(MOONRAKER_PORT) ? x.hostname : ""; } catch { return ""; } };
+function wsFromMonitor(list) {
+  const mine = (list || []).filter((p) => p && p.host).map((p) => ({ name: p.name || "", url: `http://${p.host}:${MOONRAKER_PORT}` }));
+  const others = (wsRead() || []).filter((sp) => !wsHostOf(sp.url));
+  wsWrite(mine.concat(others));
+}
+function wsToMonitor(shared, own) {
+  return shared.filter((sp) => wsHostOf(sp.url)).map((sp) => {
+    const host = wsHostOf(sp.url);
+    const o = (own || []).find((p) => p && p.host === host);
+    const base = o || { name: "", host, stream: "/webcam/?action=stream", screen: "", screenAr: "5 / 3", rotate: 0, flip: false, show: true };
+    // An empty name shows the printer's Mainsail name; a name set in another tool wins.
+    // (A name that is only the address isn't one: the Mainsail name shows instead.)
+    const name = sp.name && sp.name !== host ? sp.name : "";
+    return { ...base, name: name || base.name || "" };
+  });
+}
 // Settings saved while the page was "Printer Cams" move over once
 try {
   const OLD_PREFIX = "printercams.";
@@ -832,6 +895,20 @@ let printers = store.get("printers", null) || structuredClone(DEFAULT_PRINTERS);
   });
   if (migrated) store.set("printers", printers);
 }
+// The shared printer list wins over this page's own (each printer keeps its
+// camera, screen and row settings here); the first time, this list joins it.
+{
+  const shared = wsShared();
+  if (shared.length) {
+    const merged = wsToMonitor(shared, printers);
+    if (JSON.stringify(merged) !== JSON.stringify(printers)) { printers = merged; store.set("printers", printers); }
+  } else if (printers.length) wsFromMonitor(printers);
+}
+// Another tool or tab changed the shared list: start again with it.
+wsOnChange((list) => {
+  const hosts = (l) => l.map((p) => p.host + "|" + p.name).join(",");
+  if (hosts(wsToMonitor(list, printers)) !== hosts(printers)) location.reload();
+});
 const view = Object.assign(
   { size: 360, gap: 6, ar: "4 / 3", fit: "contain", compact: false, touch: false, logos: true },
   store.get("view", {})
