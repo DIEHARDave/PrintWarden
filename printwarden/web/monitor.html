@@ -1093,13 +1093,16 @@ const rowOpen = (r) => showRow(r) && !view.collapsed.includes(r);
 // Pegboard's Printers…) in localStorage "workshop.spoolman".
 const WS_SPOOLMAN = "workshop.spoolman";
 const wsSpoolman = () => { try { return (localStorage.getItem(WS_SPOOLMAN) || "").trim(); } catch (e) { return ""; } };
-function setWsSpoolman(u) { try { if (wsSpoolman() !== u) { if (u) localStorage.setItem(WS_SPOOLMAN, u); else localStorage.removeItem(WS_SPOOLMAN); } } catch (e) {} }
-let spoolmanBase = wsSpoolman() || store.get("spoolman", DEFAULT_SPOOLMAN);
-if (spoolmanBase && !wsSpoolman()) setWsSpoolman(spoolmanBase);
+// Cleared is "" (not removed): this tool's own older address is copied over
+// only while the shared one has never been set, so a cleared Spoolman stays cleared.
+function setWsSpoolman(u) { try { if (localStorage.getItem(WS_SPOOLMAN) !== u) localStorage.setItem(WS_SPOOLMAN, u || ""); } catch (e) {} }
+const wsSpoolmanNeverSet = () => { try { return localStorage.getItem(WS_SPOOLMAN) === null; } catch (e) { return false; } };
+let spoolmanBase = wsSpoolmanNeverSet() ? store.get("spoolman", DEFAULT_SPOOLMAN) : wsSpoolman();
+if (spoolmanBase && wsSpoolmanNeverSet()) setWsSpoolman(spoolmanBase);
 window.addEventListener("storage", (e) => {
   if (e.key !== WS_SPOOLMAN) return;
   const u = wsSpoolman();
-  if (u && u !== spoolmanBase) { spoolmanBase = u; store.set("spoolman", u); if (typeof loadSpoolman === "function") loadSpoolman(); }
+  if (u !== spoolmanBase) { spoolmanBase = u; store.set("spoolman", u); if (typeof loadSpoolman === "function") loadSpoolman(); }
 });
 // Write Spoolman locations on each spools refresh, not only on Sync
 let autoSync = store.get("autoSync", true);
