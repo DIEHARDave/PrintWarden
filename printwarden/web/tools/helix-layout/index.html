@@ -199,7 +199,8 @@ if (location.protocol === "https:") {
 // read from a printer's Moonraker that the browser blocks (the printer's
 // cors_domains doesn't list this page, or no local network access) is tried
 // again through Link, and that printer goes through Link for the rest of the
-// visit. Changes (uploads, G-code, restarts) go through Link only for a
+// visit. The same for the Spoolman in localStorage "workshop.spoolman" (its
+// /api/v1/ calls). Changes (uploads, G-code, restarts) go through Link only for a
 // printer known to need it, never as a second try: a change the browser
 // blocked may still have reached the printer. Link passes a change on only if
 // the page is allowed that kind on Link's page.
@@ -207,6 +208,11 @@ if (location.protocol === "https:") {
   const direct = window.fetch.bind(window);
   const viaLink = new Set();
   const MOONRAKER = /^\/(server|printer|machine|access)\//;
+  const SPOOLMAN = /^\/api\/v1\//;
+  function spoolman() {
+    try { const u = (localStorage.getItem("workshop.spoolman") || "").trim(); return u ? new URL(/^https?:\/\//i.test(u) ? u : "http://" + u).origin : ""; }
+    catch (e) { return ""; }
+  }
   function link() {
     try { const v = JSON.parse(localStorage.getItem("workshop.link")); return v && v.url && v.token ? v : null; }
     catch (e) { return null; }
@@ -219,8 +225,9 @@ if (location.protocol === "https:") {
     const method = String(init.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
     let x = null, l = null;
     try { x = new URL(u, location.href); l = c && new URL(c.url); } catch (e) {}
+    const isSm = !!x && SPOOLMAN.test(x.pathname) && x.origin === spoolman();
     if (!c || !x || !l || x.protocol !== "http:" || init.mode === "no-cors" || x.origin === l.origin ||
-        !MOONRAKER.test(x.pathname) || (method !== "GET" && input instanceof Request)) return direct(input, init);
+        !(isSm || MOONRAKER.test(x.pathname)) || (method !== "GET" && input instanceof Request)) return direct(input, init);
     const through = (path = x.pathname + x.search, more = init) => {
       const h = new Headers(more.headers || (input instanceof Request ? input.headers : undefined));
       h.set("Authorization", "Bearer " + c.token);
@@ -231,9 +238,10 @@ if (location.protocol === "https:") {
     if (method !== "GET") {
       // A change to a printer not seen yet: a read that changes nothing decides the way.
       let blocked = false;
-      try { await direct(`${x.origin}/server/info`, { cache: "no-store" }); } catch (e) { blocked = true; }
+      const probe = isSm ? "/api/v1/info" : "/server/info";
+      try { await direct(x.origin + probe, { cache: "no-store" }); } catch (e) { blocked = true; }
       if (blocked) {
-        try { const r = await through("/server/info", { cache: "no-store" }); if (r.ok) viaLink.add(x.host); } catch (e) {}
+        try { const r = await through(probe, { cache: "no-store" }); if (r.ok) viaLink.add(x.host); } catch (e) {}
       }
       return viaLink.has(x.host) ? through() : direct(input, init);
     }

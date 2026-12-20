@@ -419,7 +419,8 @@ if (location.protocol === "https:") {
 // read from a printer's Moonraker that the browser blocks (the printer's
 // cors_domains doesn't list this page, or no local network access) is tried
 // again through Link, and that printer goes through Link for the rest of the
-// visit. Changes (uploads, G-code, restarts) go through Link only for a
+// visit. The same for the Spoolman in localStorage "workshop.spoolman" (its
+// /api/v1/ calls). Changes (uploads, G-code, restarts) go through Link only for a
 // printer known to need it, never as a second try: a change the browser
 // blocked may still have reached the printer. Link passes a change on only if
 // the page is allowed that kind on Link's page.
@@ -427,6 +428,11 @@ if (location.protocol === "https:") {
   const direct = window.fetch.bind(window);
   const viaLink = new Set();
   const MOONRAKER = /^\/(server|printer|machine|access)\//;
+  const SPOOLMAN = /^\/api\/v1\//;
+  function spoolman() {
+    try { const u = (localStorage.getItem("workshop.spoolman") || "").trim(); return u ? new URL(/^https?:\/\//i.test(u) ? u : "http://" + u).origin : ""; }
+    catch (e) { return ""; }
+  }
   function link() {
     try { const v = JSON.parse(localStorage.getItem("workshop.link")); return v && v.url && v.token ? v : null; }
     catch (e) { return null; }
@@ -439,8 +445,9 @@ if (location.protocol === "https:") {
     const method = String(init.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
     let x = null, l = null;
     try { x = new URL(u, location.href); l = c && new URL(c.url); } catch (e) {}
+    const isSm = !!x && SPOOLMAN.test(x.pathname) && x.origin === spoolman();
     if (!c || !x || !l || x.protocol !== "http:" || init.mode === "no-cors" || x.origin === l.origin ||
-        !MOONRAKER.test(x.pathname) || (method !== "GET" && input instanceof Request)) return direct(input, init);
+        !(isSm || MOONRAKER.test(x.pathname)) || (method !== "GET" && input instanceof Request)) return direct(input, init);
     const through = (path = x.pathname + x.search, more = init) => {
       const h = new Headers(more.headers || (input instanceof Request ? input.headers : undefined));
       h.set("Authorization", "Bearer " + c.token);
@@ -451,9 +458,10 @@ if (location.protocol === "https:") {
     if (method !== "GET") {
       // A change to a printer not seen yet: a read that changes nothing decides the way.
       let blocked = false;
-      try { await direct(`${x.origin}/server/info`, { cache: "no-store" }); } catch (e) { blocked = true; }
+      const probe = isSm ? "/api/v1/info" : "/server/info";
+      try { await direct(x.origin + probe, { cache: "no-store" }); } catch (e) { blocked = true; }
       if (blocked) {
-        try { const r = await through("/server/info", { cache: "no-store" }); if (r.ok) viaLink.add(x.host); } catch (e) {}
+        try { const r = await through(probe, { cache: "no-store" }); if (r.ok) viaLink.add(x.host); } catch (e) {}
       }
       return viaLink.has(x.host) ? through() : direct(input, init);
     }
@@ -497,9 +505,12 @@ if (!load("rackDefaults", false)) { if (S.dashRefresh === 30) S.dashRefresh = 0;
 // Printers…, PrintWarden Lite) in localStorage "workshop.spoolman".
 const WS_SPOOLMAN = "workshop.spoolman";
 function wsSpoolman() { try { return (localStorage.getItem(WS_SPOOLMAN) || "").trim(); } catch { return ""; } }
-function setWsSpoolman(u) { try { if (wsSpoolman() !== u) { if (u) localStorage.setItem(WS_SPOOLMAN, u); else localStorage.removeItem(WS_SPOOLMAN); } } catch {} }
+// Cleared is "" (not removed): this tool's own older address is copied over
+// only while the shared one has never been set, so a cleared Spoolman stays cleared.
+function setWsSpoolman(u) { try { if (localStorage.getItem(WS_SPOOLMAN) !== u) localStorage.setItem(WS_SPOOLMAN, u || ""); } catch {} }
+const wsSpoolmanNeverSet = () => { try { return localStorage.getItem(WS_SPOOLMAN) === null; } catch { return false; } };
 function normUrl(u) { u = (u || "").trim().replace(/\/+$/, ""); if (u && !/^https?:\/\//i.test(u)) u = "http://" + u; return u; }
-if (wsSpoolman()) S.url = wsSpoolman(); else if (S.url) setWsSpoolman(S.url);
+if (!wsSpoolmanNeverSet()) S.url = wsSpoolman(); else if (S.url) setWsSpoolman(S.url);
 // Per-filament edits survive reloads: {id: {basis, name, hex, variant, from, apply}}.
 // basis = the filament's current name+hex when edited, so stale edits are dropped.
 let EDITS = load("edits", {});

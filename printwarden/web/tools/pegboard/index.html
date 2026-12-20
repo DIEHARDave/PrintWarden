@@ -144,7 +144,8 @@ if (location.protocol === "https:") {
 // read from a printer's Moonraker that the browser blocks (the printer's
 // cors_domains doesn't list this page, or no local network access) is tried
 // again through Link, and that printer goes through Link for the rest of the
-// visit. Changes (uploads, G-code, restarts) go through Link only for a
+// visit. The same for the Spoolman in localStorage "workshop.spoolman" (its
+// /api/v1/ calls). Changes (uploads, G-code, restarts) go through Link only for a
 // printer known to need it, never as a second try: a change the browser
 // blocked may still have reached the printer. Link passes a change on only if
 // the page is allowed that kind on Link's page.
@@ -152,6 +153,11 @@ if (location.protocol === "https:") {
   const direct = window.fetch.bind(window);
   const viaLink = new Set();
   const MOONRAKER = /^\/(server|printer|machine|access)\//;
+  const SPOOLMAN = /^\/api\/v1\//;
+  function spoolman() {
+    try { const u = (localStorage.getItem("workshop.spoolman") || "").trim(); return u ? new URL(/^https?:\/\//i.test(u) ? u : "http://" + u).origin : ""; }
+    catch (e) { return ""; }
+  }
   function link() {
     try { const v = JSON.parse(localStorage.getItem("workshop.link")); return v && v.url && v.token ? v : null; }
     catch (e) { return null; }
@@ -164,8 +170,9 @@ if (location.protocol === "https:") {
     const method = String(init.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
     let x = null, l = null;
     try { x = new URL(u, location.href); l = c && new URL(c.url); } catch (e) {}
+    const isSm = !!x && SPOOLMAN.test(x.pathname) && x.origin === spoolman();
     if (!c || !x || !l || x.protocol !== "http:" || init.mode === "no-cors" || x.origin === l.origin ||
-        !MOONRAKER.test(x.pathname) || (method !== "GET" && input instanceof Request)) return direct(input, init);
+        !(isSm || MOONRAKER.test(x.pathname)) || (method !== "GET" && input instanceof Request)) return direct(input, init);
     const through = (path = x.pathname + x.search, more = init) => {
       const h = new Headers(more.headers || (input instanceof Request ? input.headers : undefined));
       h.set("Authorization", "Bearer " + c.token);
@@ -176,9 +183,10 @@ if (location.protocol === "https:") {
     if (method !== "GET") {
       // A change to a printer not seen yet: a read that changes nothing decides the way.
       let blocked = false;
-      try { await direct(`${x.origin}/server/info`, { cache: "no-store" }); } catch (e) { blocked = true; }
+      const probe = isSm ? "/api/v1/info" : "/server/info";
+      try { await direct(x.origin + probe, { cache: "no-store" }); } catch (e) { blocked = true; }
       if (blocked) {
-        try { const r = await through("/server/info", { cache: "no-store" }); if (r.ok) viaLink.add(x.host); } catch (e) {}
+        try { const r = await through(probe, { cache: "no-store" }); if (r.ok) viaLink.add(x.host); } catch (e) {}
       }
       return viaLink.has(x.host) ? through() : direct(input, init);
     }
@@ -365,7 +373,7 @@ $("btnLinkConnect").onclick = linkConnect;
 // can reach these printers through it when the browser can't.
 async function linkShare() {
   if (!linkConf().token && !PW_LINK) return;  // PrintWarden's own Link needs no token
-  try { await linkApi("/api/printers/share", { printers: wsRead() || [] }); } catch (e) {}
+  try { await linkApi("/api/printers/share", { printers: wsRead() || [], spoolman: localStorage.getItem(WS_SPOOLMAN) || "" }); } catch (e) {}
 }
 $("btnLinkForget").onclick = () => { store(LINK_KEY, { url: linkConf().url, token: "" }); $("linkFound").innerHTML = ""; renderLink(); };
 // Find printers through Link: its own search (Moonraker, and which LaneTag
@@ -454,13 +462,15 @@ function show(id) {
     else if (f) f.hidden = true;
   }
   if ($("linkOff") && !t.link) $("linkOff").hidden = true;
+  if ($("smOff") && !t.sm) $("smOff").hidden = true;
   if (t.link) showLink(t);
+  else if (t.sm) showSpoolman(t);
   else if (!frames[t.id]) {
     const f = document.createElement("iframe");
     f.src = t.src + "?embed"; f.title = t.title;
     $("frames").appendChild(f); frames[t.id] = f;
   }
-  if (frames[t.id] && !t.link) frames[t.id].hidden = false;
+  if (frames[t.id] && !t.link && !t.sm) frames[t.id].hidden = false;
   document.querySelectorAll("#toolNav a").forEach((a) => a.classList.toggle("active", a.dataset.id === t.id));
   document.title = `${t.title} · ${EDITION}`;
   $("srcLink").href = "https://github.com/" + t.repo;
@@ -614,11 +624,60 @@ const WS_SPOOLMAN = "workshop.spoolman";
 function smNorm(u) { u = (u || "").trim().replace(/\/+$/, ""); if (u && !/^https?:\/\//i.test(u)) u = "http://" + u; return u; }
 function saveSpoolman() {
   const u = smNorm($("smUrl").value);
-  try { if ((localStorage.getItem(WS_SPOOLMAN) || "") !== u) { if (u) localStorage.setItem(WS_SPOOLMAN, u); else localStorage.removeItem(WS_SPOOLMAN); } } catch (e) {}
+  // Cleared is "" (not removed), so the tools don't copy their own older address back.
+  try { if (localStorage.getItem(WS_SPOOLMAN) !== u) localStorage.setItem(WS_SPOOLMAN, u); } catch (e) {}
+  linkShare();  // LaneTag Link too, so the tools reach this Spoolman through it
+  syncSpoolmanTab();
   // tools in frames don't get "storage" events from their own parent's writes in every browser: tell them
   for (const f of Object.values(frames)) try { f.contentWindow.dispatchEvent(new StorageEvent("storage", { key: WS_SPOOLMAN })); } catch (e) {}
 }
 $("smUrl").onchange = saveSpoolman;
+
+// The Spoolman tab: Spoolman's own page, when one is set above. A https://
+// page can't show an http:// one inside itself, so Pegboard Online offers to
+// open it instead; the full Pegboard (PrintWarden, http://) shows it here.
+const SPOOLMAN_TAB = { id: "spoolman", label: "Spoolman", title: "Spoolman", sm: true, repo: "Donkie/Spoolman",
+  icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3QgeD0iMyIgeT0iNiIgd2lkdGg9IjUiIGhlaWdodD0iMjAiIHJ4PSIyIiBmaWxsPSIjNTM2OTdmIi8+PHJlY3QgeD0iMjQiIHk9IjYiIHdpZHRoPSI1IiBoZWlnaHQ9IjIwIiByeD0iMiIgZmlsbD0iIzUzNjk3ZiIvPjxyZWN0IHg9IjgiIHk9IjkiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNCIgZmlsbD0iIzJmOGZlMCIvPjxwYXRoIGQ9Ik04IDEzaDE2TTggMTdoMTZNOCAyMWgxNiIgc3Ryb2tlPSIjMWI1ZmEwIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTYiIHI9IjIuMiIgZmlsbD0iIzE0MWMyNSIvPjwvc3ZnPg==" };
+const smUrlNow = () => smNorm(localStorage.getItem(WS_SPOOLMAN) || "");
+const activeTool = () => (document.querySelector("#toolNav a.active") || {}).dataset?.id || location.hash.slice(1);
+function markActive(id) { document.querySelectorAll("#toolNav a").forEach((a) => a.classList.toggle("active", a.dataset.id === id)); }
+function syncSpoolmanTab() {
+  const u = smUrlNow(), has = TOOLS.includes(SPOOLMAN_TAB), cur = activeTool();
+  if (u && !has) {
+    const i = TOOLS.indexOf(LANETAG);
+    if (i >= 0) TOOLS.splice(i, 0, SPOOLMAN_TAB); else TOOLS.push(SPOOLMAN_TAB);
+    drawNav(); markActive(cur);
+  } else if (!u && has) {
+    TOOLS.splice(TOOLS.indexOf(SPOOLMAN_TAB), 1);
+    if (frames.spoolman) { frames.spoolman.remove(); delete frames.spoolman; }
+    drawNav();
+    if (cur === "spoolman") show(TOOLS[0].id); else markActive(cur);
+  } else if (u && frames.spoolman && frames.spoolman.dataset.url !== u) {
+    frames.spoolman.remove(); delete frames.spoolman;  // another Spoolman: load it fresh
+    if (cur === "spoolman") show("spoolman");
+  }
+}
+function showSpoolman(t) {
+  const u = smUrlNow();
+  let box = $("smOff");
+  if (location.protocol === "https:" && /^http:/i.test(u)) {
+    if (frames.spoolman) { frames.spoolman.remove(); delete frames.spoolman; }
+    if (!box) { box = document.createElement("div"); box.id = "smOff"; box.className = "link-off"; $("frames").appendChild(box); }
+    box.hidden = false;
+    box.innerHTML = `<h2>Spoolman</h2><p>Your Spoolman is at <code>${esc(u)}</code>, a plain <code>http://</code> page, and an <code>https://</code> page like this one can't show it inside itself.</p>
+      <div class="row"><a class="btnlink" href="${esc(u)}/" target="_blank" rel="noopener">Open Spoolman ↗</a></div>
+      <p class="small">The full Pegboard, part of PrintWarden on your own network, shows Spoolman right here.</p>`;
+    return;
+  }
+  if (box) box.hidden = true;
+  if (!frames.spoolman) {
+    const f = document.createElement("iframe");
+    f.src = u + "/"; f.title = "Spoolman"; f.dataset.url = u;
+    $("frames").appendChild(f); frames.spoolman = f;
+  }
+  frames.spoolman.hidden = false;
+}
+window.addEventListener("storage", (e) => { if (e.key === WS_SPOOLMAN) syncSpoolmanTab(); });
 $("btnSmTest").onclick = async () => {
   const u = smNorm($("smUrl").value);
   if (!u) { $("smStatus").textContent = "Enter Spoolman's address first."; return; }
@@ -641,6 +700,7 @@ markEmpty();
 const wanted = location.hash.slice(1) || load("pt.tool", TOOLS[0].id);
 onPrintWarden().then((pw) => {
   if (pw) { TOOLS[0] = PW_FULL; drawNav(); fullEdition(); document.documentElement.classList.add("on-printwarden"); }
+  syncSpoolmanTab();
   show(wanted);
   // The LaneTag tab: only when LaneTag Link answers on this computer (running,
   // even if it doesn't list this page yet: the tab then says what to do).
