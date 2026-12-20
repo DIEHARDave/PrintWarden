@@ -2098,18 +2098,24 @@ function mergeLanes(entries) {
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(e);
   });
-  // One naming per printer: laneN for every lane once any lane has a laneN key
-  const laneNames = entries.some((e) => /^lane\d+$/i.test(e.key));
+  // One naming per printer: laneN for every numbered lane. T<n> keys are
+  // tools, not lanes (AFC remaps them each print); with AFC the tile is
+  // renamed after AFC's lane later anyway.
   groups.forEach((g, lane) => {
     const best = [...g].sort((a, b) =>
       (isId(b.spool_id) - isId(a.spool_id)) ||
       String(b.scan_time || "").localeCompare(String(a.scan_time || "")) ||
       (!!normHex(b.color) - !!normHex(a.color)))[0];
     const named = g.find((e) => /^lane\d+$/i.test(e.key))?.key;
-    const label = named || (laneNames && /^\d+$/.test(lane) ? `lane${+lane + 1}` : best.key);
+    const label = named || (/^\d+$/.test(lane) ? `lane${+lane + 1}` : best.key);
     out.push({ ...best, key: label, keys: g.map((e) => e.key) });
   });
   return out;
+}
+// A lane_data record that says nothing: no spool, color, material or name
+function blankLane(e) {
+  return !isId(e.spool_id) && !normHex(e.color) && !(e.colors || []).some(normHex) &&
+    !String(e.material || "").trim() && !String(e.name || "").trim() && !e.scan_time;
 }
 // Tag UID as upper hex: "53:1c:89", "531C89" or a byte list "83,28,137"
 function normUid(u) {
@@ -2177,6 +2183,11 @@ async function loadLanes(t) {
     if (afcOk && !order.length && entries.some((e) => /^lane\d+$/i.test(e.key))) {
       entries = entries.filter((e) => !/^T\d+$/.test(e.key));
     }
+    // AFC removed (FLSUN_AFC on the T1 left T0..T7 for an 8-lane hub): AFC
+    // never deletes its T<n> records, so they outlive the lanes. Without AFC,
+    // a T<n> record that names no spool, color or material is such a
+    // leftover. The tile count then follows the lanes the printer has now.
+    if (afcOk && !order.length) entries = entries.filter((e) => !(/^T\d+$/.test(e.key) && blankLane(e)));
     t.lanes = mergeLanes(entries)
       .sort((a, b) => (+a.lane - +b.lane) || a.key.localeCompare(b.key, undefined, { numeric: true }));
     t.laneState = "ok";
