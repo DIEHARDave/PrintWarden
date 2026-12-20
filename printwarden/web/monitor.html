@@ -648,6 +648,9 @@
 .ws-home:hover { outline: 1px solid #4ea1ff; }
 .ws-strip { flex: none; padding: 3px 16px; font-size: 11px; color: #9aa1ad; background: #101216; border-top: 1px solid #2a2f39; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ws-strip a { color: #9aa1ad; } .ws-strip a:hover { color: #4ea1ff; }
+
+#httpsNote, .note#httpsNote { position: relative; padding-right: 34px; }
+#httpsNote .hn-close { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: inherit; cursor: pointer; font-size: 14px; padding: 2px 6px; }
 </style>
 </head>
 <body>
@@ -3571,8 +3574,10 @@ $("fullBannerClose").addEventListener("click", () => {
 });
 // --- go ---------------------------------------------------------------
 if (location.protocol === "https:") {
-  $("httpsNote").hidden = false;
+  $("httpsNote").hidden = !!localStorage.getItem("workshop.httpsNoteClosed");  // closed once = closed in every tool; Printers… always shows it
   $("httpsNote").innerHTML = `This page runs over HTTPS, so it reaches printers only in <b>Chrome or Edge 142 or newer</b>: allow <b>local network access</b> when the browser asks. Each printer's <code>moonraker.conf</code> also needs <code>${location.origin}</code> under <code>[authorization] cors_domains</code>. Camera pictures and the remote screen may not show over HTTPS. Other browsers, or for cameras: <a href="index.html" download="printwarden-lite.html" style="color:inherit">download this page</a> and open it from a web server on your own network.`;
+  $("httpsNote").insertAdjacentHTML("beforeend", ' <button type="button" class="hn-close" title="Hide this note (it stays in Printers…)">✕</button>');
+  $("httpsNote").querySelector(".hn-close").onclick = () => { try { localStorage.setItem("workshop.httpsNoteClosed", "1"); } catch (e) {} $("httpsNote").hidden = true; if (typeof scheduleFit === "function" && typeof fitting === "function" && fitting()) scheduleFit(); };
 }
 // First visit in this browser: take the printers the server watches
 const firstVisit = store.get("printers", null) === null;
