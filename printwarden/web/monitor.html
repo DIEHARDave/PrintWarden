@@ -69,6 +69,13 @@
   :root[data-theme="dark"] .pwmark.l { display: none; }
   :root[data-theme="dark"] .pwmark.d { display: inline; }
   /* PrintWarden Lite: its logo (docs/logo/printwarden-lite-logo*.svg) in place of the shield and name */
+  .welcome { grid-column: 1 / -1; justify-self: center; width: min(560px, 100%); margin: 40px auto; padding: 20px 24px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel, transparent); }
+  .welcome h2 { margin: 0 0 8px; font-size: 18px; }
+  .welcome p { margin: 8px 0; line-height: 1.45; }
+  .welcome .muted { color: var(--muted); font-size: 13px; }
+  .welcome .wnote { margin-top: 12px; padding: 10px 12px; border-left: 3px solid var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); border-radius: 6px; font-size: 13px; }
+  .welcome pre { margin: 6px 0 0; padding: 6px 8px; border-radius: 6px; background: color-mix(in srgb, var(--text) 8%, transparent); font-size: 12px; }
+  .welcome button.primary { padding: 6px 14px; }
   .bar h1 .pwlite { height: 34px; width: auto; display: none; }
   #brandBox.lite .pwmark, #brandBox.lite #brand { display: none !important; }
   #brandBox.lite .pwlite.l { display: inline; }
@@ -1456,6 +1463,21 @@ function toggleTouch(t) {
 // --- tiles ------------------------------------------------------------
 const tiles = []; // { p, el, img, msg, retry }
 
+// No printers yet: say how to add them, and what each printer will show.
+function showWelcome(grid) {
+  const embedded = document.documentElement.classList.contains("embed");
+  const https = location.protocol === "https:";
+  const box = document.createElement("div");
+  box.className = "welcome";
+  box.innerHTML = `<h2>No printers yet</h2>
+    <p>${embedded ? "Add your printers with <b>Printers…</b> in the top bar: <b>Find printers</b> scans your network for Moonraker." : "Add your printers in <b>Settings</b>: type each printer's address (Moonraker, port 7125)."}</p>
+    ${embedded ? "" : '<p><button type="button" class="primary" id="welcomeSettings">Open Settings</button></p>'}
+    <p class="muted">Each printer then gets a column: live camera, remote screen, a card with progress, time left and temperatures, the spool in each lane, and its console.</p>
+    ${https ? `<div class="wnote"><b>This page is HTTPS.</b> It reaches printers only in Chrome or Edge 142 or newer (allow <b>local network access</b> when asked), and each printer's Moonraker must allow it:<pre>[authorization]\ncors_domains:\n    ${location.origin}</pre></div>` : ""}`;
+  grid.appendChild(box);
+  const b = box.querySelector("#welcomeSettings");
+  if (b) b.onclick = () => $("settingsBtn").click();
+}
 function buildGrid() {
   stopAll();
   rowObserver.disconnect();
@@ -1463,6 +1485,7 @@ function buildGrid() {
   tiles.length = 0;
   const grid = $("grid");
   grid.innerHTML = "";
+  if (!printers.length) showWelcome(grid);
   printers.forEach((p) => {
     const el = document.createElement("div");
     el.className = "tile" + (p.show === false ? " hidden" : "");
