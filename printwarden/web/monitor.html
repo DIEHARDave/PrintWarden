@@ -319,6 +319,11 @@
   /* PrintWarden Lite: where to get the full version */
   .bar a.pwfull { background: #1f4f86; border-color: #2d6bb3; font-weight: 600; }
   .bar a.pwfull:hover { background: #2a62a3; }
+  #fullBanner { display: flex; align-items: center; gap: 10px; padding: 6px 12px; font-size: 13px; background: #16263a; border-bottom: 1px solid #2d4f78; }
+  #fullBanner[hidden] { display: none; }
+  #fullBanner span { flex: 1; }
+  #fullBanner a { color: #fff; background: #1f4f86; border: 1px solid #2d6bb3; border-radius: 6px; padding: 3px 10px; text-decoration: none; font-weight: 600; white-space: nowrap; }
+  #fullBanner button { background: none; border: 0; color: inherit; cursor: pointer; font-size: 14px; }
   .bar a.wlink[hidden], .bar label[hidden] { display: none; }
   /* Frames waiting on the AI Training page: the link glows and shows how many */
   .bar a.wlink.pending { border-color: var(--warn); animation: wglow 1.6s ease-in-out infinite; }
@@ -661,6 +666,7 @@
   <button id="settingsBtn" type="button">Settings</button>
 </div>
 
+<div id="fullBanner" hidden><span>This is <b>PrintWarden Lite</b>, the monitor on its own. <b>The full PrintWarden</b> runs on a small server on your network (Docker or Linux) and adds AI failure detection that can pause a print before it turns to spaghetti, timelapse videos rendered for you, a bed check before every print and Discord alerts. Free and open source.</span> <a href="https://github.com/DIEHARDave/PrintWarden#readme" target="_blank" rel="noopener">Get the full PrintWarden ↗</a><button type="button" id="fullBannerClose" title="Hide this note (the button in the toolbar stays)">✕</button></div>
 <div class="grid" id="grid"></div>
 <div class="ws-strip">Part of <a href="https://projects.die-hard.net/" target="_blank" rel="noopener">DIEHARDave's Workshop</a> · <a href="https://projects.die-hard.net/tools" target="_blank" rel="noopener">More tools</a> · <a href="https://github.com/DIEHARDave/PrintWarden" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://projects.die-hard.net/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://ko-fi.com/DIEHARDave" target="_blank" rel="noopener">Support on Ko-fi ♥</a> · © 2026 DIEHARDave's Workshop</div>
 
@@ -1332,6 +1338,7 @@ function fitWidth() {
   // Room left under the toolbar, the HTTPS note (when shown) and the Workshop strip
   const strip = document.querySelector(".ws-strip");
   const availH = window.innerHeight - $("bar").offsetHeight - ($("httpsNote").hidden ? 0 : $("httpsNote").offsetHeight)
+    - ($("fullBanner").hidden ? 0 : $("fullBanner").offsetHeight)
     - (strip ? strip.offsetHeight : 0) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
 
   const [a, b] = view.ar.split("/").map(Number);
@@ -2843,6 +2850,10 @@ async function fetchWatch() {
   // monitor only (printers, cameras, spools, console), no detection or timelapses.
   const brand = watchOn ? "PrintWarden" : "PrintWarden Lite";
   $("fullLink").hidden = watchOn;
+  // Lite: a note on what the full version adds, until closed (kept in this browser).
+  const bannerWas = $("fullBanner").hidden;
+  $("fullBanner").hidden = watchOn || store.get("fullBannerClosed", false);
+  if (bannerWas !== $("fullBanner").hidden && fitting()) scheduleFit();
   if ($("brand").textContent !== brand) {
     $("brand").textContent = brand; document.title = brand;
     $("brand").title = watchOn ? "" : "The monitor without a PrintWarden server: no failure detection or timelapses. github.com/DIEHARDave/PrintWarden has the full version.";
@@ -3427,6 +3438,11 @@ $("saveSettings").addEventListener("click", async () => {
   fetchWatch();
 });
 
+$("fullBannerClose").addEventListener("click", () => {
+  store.set("fullBannerClosed", true);
+  $("fullBanner").hidden = true;
+  if (fitting()) scheduleFit();
+});
 // --- go ---------------------------------------------------------------
 if (location.protocol === "https:") {
   $("httpsNote").hidden = false;
