@@ -69,7 +69,10 @@
   :root[data-theme="dark"] .pwmark.l { display: none; }
   :root[data-theme="dark"] .pwmark.d { display: inline; }
   /* PrintWarden Lite: its logo (docs/logo/printwarden-lite-logo*.svg) in place of the shield and name */
-  .welcome { grid-column: 1 / -1; justify-self: center; width: min(560px, 100%); margin: 40px auto; padding: 20px 24px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel, transparent); }
+  .welcome .wshot { display: block; margin: 10px 0 4px; }
+  .welcome .wshot[hidden] { display: none; }
+  .welcome .wshot img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); }
+  .welcome { grid-column: 1 / -1; justify-self: center; width: min(900px, 100%); margin: 40px auto; padding: 20px 24px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel, transparent); }
   .welcome h2 { margin: 0 0 8px; font-size: 18px; }
   .welcome p { margin: 8px 0; line-height: 1.45; }
   .welcome .muted { color: var(--muted); font-size: 13px; }
@@ -1494,6 +1497,9 @@ function toggleTouch(t) {
 const tiles = []; // { p, el, img, msg, retry }
 
 // No printers yet: say how to add them, and what each printer will show.
+// A screenshot of the page with printers, from the Workshop site (kept out of
+// this file so it stays small); hidden if it can't be loaded, e.g. offline.
+const PREVIEW_IMG = "https://projects.die-hard.net/assets/img/printwarden-lite-preview.webp";
 function showWelcome(grid) {
   const embedded = document.documentElement.classList.contains("embed");
   const https = location.protocol === "https:";
@@ -1502,9 +1508,11 @@ function showWelcome(grid) {
   box.innerHTML = `<h2>No printers yet</h2>
     <p>${embedded ? "Add your printers with <b>Printers…</b> in the top bar: <b>Find printers</b> scans your network for Moonraker." : "Add your printers in <b>Settings</b>: type each printer's address (Moonraker, port 7125)."}</p>
     ${embedded ? "" : '<p><button type="button" class="primary" id="welcomeSettings">Open Settings</button></p>'}
-    <p class="muted">Each printer then gets a column: live camera, remote screen, a card with progress, time left and temperatures, the spool in each lane, and its console.</p>
+    <p class="muted">Each printer then gets a column: live camera, remote screen, a card with progress, time left and temperatures, the spool in each lane, and its console. Like this:</p>
+    <a class="wshot" href="${PREVIEW_IMG}" target="_blank" rel="noopener"><img src="${PREVIEW_IMG}" alt="PrintWarden Lite watching six printers" loading="lazy"></a>
     ${https ? `<div class="wnote"><b>This page is HTTPS.</b> It reaches printers only in Chrome or Edge 142 or newer (allow <b>local network access</b> when asked), and each printer's Moonraker must allow it:<pre>[authorization]\ncors_domains:\n    ${location.origin}</pre></div>` : ""}`;
   grid.appendChild(box);
+  box.querySelector(".wshot img").addEventListener("error", (e) => { e.target.closest(".wshot").hidden = true; });
   const b = box.querySelector("#welcomeSettings");
   if (b) b.onclick = () => $("settingsBtn").click();
 }
