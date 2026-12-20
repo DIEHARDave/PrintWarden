@@ -16,7 +16,11 @@ services:
       - work:/work
       - data:/data            # settings, detection models, flagged frames
       - output:/output        # rendered timelapses (docker-compose.nas.yml puts them on a NAS)
+      # Lots of timelapses: a folder outside Docker instead, e.g.
+      # - D:/Timelapses:/output    (Windows)   - /srv/timelapses:/output   (Linux)
     # LaneTag Link's tag reader / scale on this server's USB: pass the port in.
+    # (Docker Desktop on Windows/Mac can't pass USB through: run LaneTag Link on
+    # the computer itself instead.)
     # devices:
     #   - /dev/ttyUSB0:/dev/ttyUSB0   # a PN532 board (CH340, CP210x, FTDI)
     #   - /dev/ttyACM0:/dev/ttyACM0   # a LaneTag Bridge

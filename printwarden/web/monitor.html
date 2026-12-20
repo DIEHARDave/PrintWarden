@@ -592,7 +592,17 @@
     font: 12px ui-monospace, Consolas, monospace; color: var(--text); background: var(--bg);
     border: 1px solid var(--border); border-radius: 5px; padding: 4px 6px; resize: vertical;
   }
-  #pwSet[hidden], #pwFind[hidden] { display: none; }
+  #pwSet[hidden], #pwFind[hidden], #pwStore[hidden] { display: none; }
+  #pwStore .pwnote { color: var(--text); border-left: 3px solid var(--accent); padding: 4px 8px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  #pwStore .pwnote.warn { border-left-color: var(--warn, #e3a13b); background: color-mix(in srgb, var(--warn, #e3a13b) 12%, transparent); }
+  #pwStore .pwnote.bad { border-left-color: var(--err); background: color-mix(in srgb, var(--err) 10%, transparent); }
+  #pwStore .dirrow { display: flex; gap: 6px; align-items: center; }
+  #pwStore .dirrow input { flex: 1; }
+  #pwStore .diskbar { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; max-width: 420px; margin: 4px 0; }
+  #pwStore .diskbar span { display: block; height: 100%; background: var(--accent); }
+  #pwStore .diskbar.low span { background: var(--err); }
+  #pwStore a.btn { display: inline-block; padding: 4px 12px; border-radius: 5px; background: var(--accent); color: #fff; text-decoration: none; }
+  .wlink.low { color: var(--err); }
   #pwFind { display: inline-flex; gap: 8px; align-items: center; }
   #pwSet .pwnote { color: var(--text); border-left: 3px solid var(--accent); padding: 4px 8px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
   #pwSet h3 { margin: 14px 0 4px; font-size: 13px; }
@@ -690,6 +700,7 @@
   <label><input id="logos" type="checkbox"> Logos</label>
   <details class="rowsmenu" id="rowsMenu"><summary title="Which rows each printer's column shows">Rows ▾</summary><div id="rowsList"></div></details>
   <span class="spacer"></span>
+  <a class="wlink" id="filesLink" href="files/" target="_blank" rel="noopener" hidden title="Timelapse videos on the PrintWarden server: watch, download, delete">Files</a>
   <a class="wlink" id="watchLink" href="label/" target="_blank" rel="noopener" hidden title="AI Training: label frames for the next detector">AI Training<span class="wcount" id="watchCount"></span></a>
   <button id="settingsBtn" type="button">Settings</button>
 </div>
@@ -750,6 +761,24 @@
       <button type="button" id="pwTest">Send test alert</button><span id="pwTestMsg" class="pwmsg"></span>
     </div>
     <p style="margin-top:10px">The webhook URL is never shown again once saved, here or anywhere else; paste a new one to replace it. Scoring follows Obico's failure detection: the first 30 checks of a print (5 min at 10 s) only learn what the print normally looks like; its thresholds are tuned for 10 s. Detached parts compares the last 2 minutes of snapshots with the 2 minutes before.</p>
+  </section>
+  <section id="pwStore" class="sset" hidden>
+    <h2>Storage: where timelapses go</h2>
+    <div id="pwWhere" class="pwnote"></div>
+    <div class="diskbar" id="pwDisk"><span></span></div>
+    <div class="pwglob">
+      <label style="grid-column: 1 / -1">Timelapse folder (on the PrintWarden server; each printer gets a folder in it)
+        <span class="dirrow"><input id="pwDir" type="text" spellcheck="false" placeholder="/output"><button type="button" id="pwDirCheck" title="Check that PrintWarden can save videos there, and where that folder really is">Check</button></span></label>
+      <label title="Discord alert (and a red Files link on this page) when the disk the timelapses are on has less free space than this. 0 turns the alert off.">Alert when free space is below (GB) <input id="pwLow" type="number" min="0" step="1"></label>
+      <label title="Make room by deleting the oldest timelapses (with their preview pictures): when free space drops below the alert level, or the timelapses take more than the limit. Discord says what was deleted.">Overwrite oldest timelapses <select id="pwOverwrite"><option value="0">Off: only alert</option><option value="1">On: delete the oldest to make room</option></select></label>
+      <label title="With Overwrite oldest on: keep all timelapses together under this size. 0 = no limit (only the free-space level counts).">Keep timelapses under (GB, 0 = no limit) <input id="pwMax" type="number" min="0" step="1"></label>
+      <label title="Overwrite oldest never deletes each printer's newest videos, even when space is still low.">Always keep each printer's newest <input id="pwKeep" type="number" min="0" max="1000" step="1"></label>
+      <label title="ffmpeg CRF: lower is better quality and bigger files. 23 is the default; 18 looks nearly lossless; 28 is about half the size of 23.">Video quality (CRF, lower = better, bigger) <input id="pwCrf" type="number" min="0" max="51" step="1"></label>
+      <label title="ffmpeg preset: slower makes smaller files at the same quality and takes more CPU on the server.">Encoder speed <select id="pwPreset"><option>ultrafast</option><option>superfast</option><option>veryfast</option><option>faster</option><option>fast</option><option>medium</option><option>slow</option><option>slower</option><option>veryslow</option></select></label>
+      <label>Cancelled or failed prints <select id="pwCancelled"><option value="0">No timelapse</option><option value="1">Render them too</option></select></label>
+    </div>
+    <div class="actions"><a class="btn" href="files/" target="_blank" rel="noopener">Manage files…</a><span id="pwDirMsg" class="pwmsg"></span></div>
+    <p style="margin-top:10px"><b>Running PrintWarden in Docker?</b> It saves inside the container, at the folder above. Out of the box, <code>/output</code> is a Docker volume on the Docker machine's own disk; on Windows and Mac that is inside Docker Desktop's virtual disk, which grows as videos are added and doesn't give the space back by itself. If you plan to keep lots of timelapses, mount a folder or NAS share from outside the container in <code>docker-compose.yml</code> (for example <code>- D:/Timelapses:/output</code> under <code>volumes:</code>, or use <code>docker-compose.nas.yml</code> for a NAS share), then recreate the container. Folders you can pick here: <span id="pwRoots"></span> (add more under <code>storage: roots:</code> in config.yaml). Changing the folder doesn't move videos already saved: new ones go to the new folder, and the Files page shows the folder set here.</p>
   </section>
   <div class="actions">
     <button type="button" id="resetRows">Reset to defaults</button>
@@ -3044,7 +3073,7 @@ async function fetchWatch() {
     const data = res.ok ? await res.json() : null;
     if (!Array.isArray(data?.printers)) throw new Error("no PrintWarden server here");
     watchOn = true;
-    watchMeta = { interval: data.interval, model_ready: data.model_ready, model_error: data.model_error, to_review: data.to_review || 0 };
+    watchMeta = { interval: data.interval, model_ready: data.model_ready, model_error: data.model_error, to_review: data.to_review || 0, storage_low: !!data.storage_low };
     tiles.forEach((t) => {
       t.watch = data.printers.find((w) => w.host === t.p.host) || null;
       renderWatch(t);
@@ -3058,6 +3087,10 @@ async function fetchWatch() {
     watchOn = false;
   }
   $("watchLink").hidden = !watchOn;
+  $("filesLink").hidden = !watchOn;
+  $("filesLink").classList.toggle("low", !!(watchOn && watchMeta?.storage_low));
+  $("filesLink").title = watchOn && watchMeta?.storage_low ? "Low on space for timelapses: delete old ones here, or turn on Overwrite oldest in Settings"
+    : "Timelapse videos on the PrintWarden server: watch, download, delete";
   // Without a PrintWarden server behind it this page is PrintWarden Lite: the
   // monitor only (printers, cameras, spools, console), no detection or timelapses.
   const brand = watchOn ? "PrintWarden" : "PrintWarden Lite";
@@ -3232,12 +3265,12 @@ async function pwLoad() {
   $("pwSaveMsg").textContent = "";
   $("pwFound").innerHTML = "";
   pwHookClear = false;
-  if (!watchOn && !(await fetchWatch())) { $("pwSet").hidden = true; $("pwFind").hidden = true; pwSettings = null; return; }
+  if (!watchOn && !(await fetchWatch())) { $("pwSet").hidden = true; $("pwStore").hidden = true; $("pwFind").hidden = true; pwSettings = null; return; }
   try {
     const res = await fetch("api/settings", { cache: "no-store" });
     if (!res.ok) throw new Error(res.status);
     pwSettings = await res.json();
-  } catch { $("pwSet").hidden = true; $("pwFind").hidden = true; pwSettings = null; return; }
+  } catch { $("pwSet").hidden = true; $("pwStore").hidden = true; $("pwFind").hidden = true; pwSettings = null; return; }
   pwOriginal = pwKey(pwSettings.printers);
   $("pwModel").textContent = !watchMeta ? "" : watchMeta.model_error ? "Detection model: " + watchMeta.model_error
     : watchMeta.model_ready ? `Checking every ${watchMeta.interval}s while printing.` : "The detection model loads on the first print.";
@@ -3252,6 +3285,7 @@ async function pwLoad() {
   }
   $("pwSet").hidden = false;
   $("pwFind").hidden = false;
+  pwStoreLoad();
   attachWsubs();
 }
 // The server's printer list, read back from the rows
@@ -3326,6 +3360,87 @@ $("pwTest").addEventListener("click", async () => {
   const d = res ? await res.json().catch(() => ({})) : {};
   $("pwTestMsg").textContent = res?.ok ? "Sent" : d.error || "Failed";
 });
+// --- Storage: the timelapse folder, space, overwrite oldest, video quality ---
+const GBYTES = 1024 ** 3;
+const fmtGB = (b) => (b / GBYTES >= 100 ? (b / GBYTES).toFixed(0) : (b / GBYTES).toFixed(1)) + " GB";
+// Where the folder really is, in words; kind from the server (storage.where)
+function pwWhereText(w, docker) {
+  if (!w || w.kind === "native") return ["", ""];
+  if (w.kind === "container") return ["bad", "This folder is inside the container itself: its videos are lost when the container is rebuilt or updated. Mount a folder from outside the container (see below)."];
+  if (w.kind === "volume") return ["warn", "This folder is a Docker volume, on the Docker machine's own disk (on Windows and Mac, inside Docker Desktop's virtual disk). Fine for a few videos; for lots of them, mount a folder or NAS share (see below)."];
+  if (w.kind === "mounted") return ["", `This folder is mounted from outside the container${w.fstype ? ` (${w.fstype})` : ""}, so videos stay when the container is rebuilt.`];
+  return docker ? ["warn", "Couldn't tell where this folder is."] : ["", ""];
+}
+function pwStoreShow(info) {
+  const d = info?.disk;
+  const [cls, text] = pwWhereText(info?.where, info?.docker);
+  const parts = [];
+  if (info && !info.exists) parts.push("The folder doesn't exist yet; it is made when the first video is saved.");
+  else if (info && !info.writable) parts.push("PrintWarden can't write to this folder.");
+  if (d) parts.push(`${fmtGB(d.free)} free of ${fmtGB(d.total)}${info.low ? " — low on space" : ""}.`);
+  if (text) parts.push(text);
+  $("pwWhere").textContent = parts.join(" ");
+  $("pwWhere").className = "pwnote " + (info && (!info.writable && info.exists) ? "bad" : info?.low ? "bad" : cls);
+  $("pwWhere").hidden = !parts.length;
+  $("pwDisk").hidden = !d;
+  if (d) {
+    $("pwDisk").firstElementChild.style.width = Math.min(100, Math.round(100 * (d.total - d.free) / Math.max(1, d.total))) + "%";
+    $("pwDisk").classList.toggle("low", !!info.low);
+    $("pwDisk").title = `${fmtGB(d.total - d.free)} used, ${fmtGB(d.free)} free`;
+  }
+}
+async function pwStoreLoad() {
+  const t = pwSettings.timelapse || {}, st = pwSettings.storage || {}, ff = pwSettings.ffmpeg || {};
+  $("pwDir").value = t.output_dir || "";
+  $("pwCancelled").value = t.render_cancelled ? "1" : "0";
+  $("pwLow").value = st.low_space_gb ?? 10;
+  $("pwOverwrite").value = st.overwrite_oldest ? "1" : "0";
+  $("pwMax").value = st.max_gb ?? 0;
+  $("pwKeep").value = st.keep_newest ?? 5;
+  $("pwCrf").value = ff.crf ?? 23;
+  $("pwPreset").value = ff.preset || "medium";
+  $("pwDirMsg").textContent = "";
+  $("pwStore").hidden = false;
+  try {
+    const info = await (await fetch("api/storage", { cache: "no-store" })).json();
+    $("pwRoots").textContent = (info.roots || []).join(", ");
+    pwStoreShow(info);
+  } catch { pwStoreShow(null); }
+}
+$("pwDirCheck").addEventListener("click", async () => {
+  $("pwDirMsg").className = "pwmsg"; $("pwDirMsg").textContent = "Checking…";
+  try {
+    const res = await fetch("api/storage/check-folder", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dir: $("pwDir").value.trim() }) });
+    const d = await res.json();
+    if (!d.ok) throw new Error(d.error || res.status);
+    $("pwDirMsg").textContent = "PrintWarden can save videos there. Save to use it.";
+    pwStoreShow({ exists: true, writable: true, disk: d.disk, where: d.where, docker: true });
+  } catch (e) { $("pwDirMsg").className = "pwmsg bad"; $("pwDirMsg").textContent = e.message; }
+});
+$("pwOverwrite").addEventListener("change", (e) => {
+  if (e.target.value !== "1") return;
+  const keep = Math.max(0, Math.round(Number($("pwKeep").value) || 0));
+  if (!confirm("Overwrite oldest deletes your oldest timelapses (and their preview pictures) for good whenever "
+    + "free space drops below the alert level, or the timelapses go over the size limit.\n\n"
+    + `Each printer's newest ${keep} stay. If the disk is shared with other files, those can keep space low and `
+    + "more old timelapses go. Discord says what was deleted.\n\nTurn it on?")) e.target.value = "0";
+});
+function pwStoreRead() {
+  return {
+    timelapse: { output_dir: $("pwDir").value.trim() || (pwSettings.timelapse?.output_dir || ""), render_cancelled: $("pwCancelled").value === "1" },
+    storage: { low_space_gb: Number($("pwLow").value) || 0, overwrite_oldest: $("pwOverwrite").value === "1",
+               max_gb: Number($("pwMax").value) || 0, keep_newest: Math.max(0, Math.round(Number($("pwKeep").value) || 0)) },
+    ffmpeg: { crf: Math.round(Number($("pwCrf").value)), preset: $("pwPreset").value },
+  };
+}
+const pwStoreSame = (a) => JSON.stringify(a) === JSON.stringify({
+  timelapse: { output_dir: pwSettings.timelapse?.output_dir || "", render_cancelled: !!pwSettings.timelapse?.render_cancelled },
+  storage: { low_space_gb: pwSettings.storage?.low_space_gb, overwrite_oldest: !!pwSettings.storage?.overwrite_oldest,
+             max_gb: pwSettings.storage?.max_gb, keep_newest: pwSettings.storage?.keep_newest },
+  ffmpeg: { crf: pwSettings.ffmpeg?.crf, preset: pwSettings.ffmpeg?.preset },
+});
+
 // Saves the server side first; if it is refused the dialog stays open
 async function pwSave() {
   if (!pwSettings) return true;
@@ -3336,6 +3451,7 @@ async function pwSave() {
     detection: { interval: Number($("pwInterval").value), threads: Number($("pwThreads").value) },
     notify: { console: $("pwConsole").value === "1" },
     web: { url: $("pwUrl").value.trim().replace(/\/+$/, "") },
+    ...pwStoreRead(),
   };
   // The webhook is only sent when replaced or removed; left out, the server keeps it
   if (hook) next.notify.discord_webhook = hook;
@@ -3343,7 +3459,8 @@ async function pwSave() {
   const same = pwKey(next.printers) === pwOriginal
     && next.detection.interval === pwSettings.detection.interval && next.detection.threads === pwSettings.detection.threads
     && next.notify.console === pwSettings.notify.console && !("discord_webhook" in next.notify)
-    && next.web.url === (pwSettings.web?.url || "");
+    && next.web.url === (pwSettings.web?.url || "")
+    && pwStoreSame({ timelapse: next.timelapse, storage: next.storage, ffmpeg: next.ffmpeg });
   if (same) return true;
   // A renamed printer: offer to move its server folders (timelapses, flagged
   // frames) to the new name; otherwise they stay under the old one
@@ -3590,6 +3707,7 @@ $("settingsBtn").addEventListener("click", () => {
   $("consoleFilters").value = consoleFilters.join("\n");
   $("cfMsg").textContent = "";
   $("pwSet").hidden = true;
+  $("pwStore").hidden = true;
   $("pwFind").hidden = true;
   $("settings").showModal();
   pwLoad();

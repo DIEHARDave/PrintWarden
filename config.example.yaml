@@ -31,6 +31,17 @@ download_concurrency: 4      # parallel frame downloads per printer
 max_parallel_renders: 1      # ffmpeg jobs at once across all printers
 sync_interval: 300           # how often (s) a sync-mode printer is polled
 
+# Space for the timelapses (also under Settings > Storage on the page, along with
+# the timelapse folder, video quality and render_cancelled).
+storage:
+  low_space_gb: 10       # Discord alert when the disk has less free than this (0 = off)
+  overwrite_oldest: false # delete the oldest timelapses to get back above low_space_gb
+  max_gb: 0              # with overwrite_oldest: keep all timelapses under this (0 = no limit)
+  keep_newest: 5         # overwrite_oldest never deletes each printer's newest videos
+  # Other folders the page may pick for the timelapses (output_dir above always can).
+  # In Docker these are paths inside the container, so mount them first.
+  # roots: [/mnt/nas2]
+
 # Frame rate, rotation/flip, duplicate-last-frame, target length and preview image
 # come from each printer's own timelapse settings in Mainsail/Fluidd.
 ffmpeg:

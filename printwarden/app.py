@@ -12,6 +12,7 @@ from pathlib import Path
 import aiohttp
 
 from . import render
+from .storage import Storage
 from .config import Config, Printer
 from .detect import Model, PredictionStore
 from .faults import FaultModel
@@ -71,8 +72,10 @@ def saved_video_name(zip_name: str) -> str:
 
 class Watcher:
     def __init__(self, printer: Printer, cfg: Config, state: State,
-                 session: aiohttp.ClientSession, render_slots: asyncio.Semaphore):
+                 session: aiohttp.ClientSession, render_slots: asyncio.Semaphore,
+                 storage: Storage | None = None):
         self.printer = printer
+        self.storage = storage
         self.cfg = cfg
         self.state = state
         self.render_slots = render_slots
@@ -131,6 +134,9 @@ class Watcher:
         copied = 0
         for f in sorted(wanted, key=lambda x: x["path"]):
             dest = dest_dir / Path(f["path"]).name
+            # Deleted here (Files page or overwrite oldest): don't copy it back
+            if self.storage is not None and (self.printer.name, dest.name) in self.storage.removed:
+                continue
             # Already on the NAS (same size)? Skip — makes re-polls cheap.
             try:
                 if dest.exists() and dest.stat().st_size == f.get("size"):
@@ -145,6 +151,8 @@ class Watcher:
                 self.log.info("deleted %s from printer", f["path"])
         if copied:
             self.log.info("synced %d new file(s) to %s", copied, dest_dir)
+            if self.storage is not None:
+                self.storage.wake.set()
         return copied
 
     async def _session(self) -> int | None:
@@ -347,6 +355,8 @@ class Watcher:
         if preview is not None:
             publish(preview, dest_dir)
         self.log.info("saved %s", dest)
+        if self.storage is not None:
+            self.storage.saved(dest)
         return dest
 
     async def _process(self, settings: dict, force: bool) -> Path | None:
@@ -426,6 +436,7 @@ class Supervisor:
         self._fetching: asyncio.Task | None = None
         self.store = PredictionStore(cfg.state_file.with_name("detect_state.json"))
         self.notifier = Notifier(cfg, session)
+        self.storage = Storage(cfg, self.notifier)
         self.watchers: dict[str, tuple[Printer, asyncio.Task]] = {}
         self.detectors: dict[str, tuple[Detector, asyncio.Task]] = {}
         self._warming: asyncio.Task | None = None
@@ -455,7 +466,7 @@ class Supervisor:
                 det.wake.set()
         for name, p in wanted.items():
             if p.mode != "off" and name not in self.watchers:
-                w = Watcher(p, self.cfg, self.state, self.session, self.slots)
+                w = Watcher(p, self.cfg, self.state, self.session, self.slots, self.storage)
                 self.watchers[name] = (p, asyncio.create_task(w.run(), name=f"tl:{name}"))
             if name not in self.detectors:
                 d = Detector(p, self.cfg, self.session, self.model, self.store, self.notifier,
@@ -530,10 +541,12 @@ async def serve(cfg: Config) -> None:
     async with aiohttp.ClientSession() as session:
         sup = Supervisor(cfg, session)
         sup.apply()
+        storage_task = asyncio.create_task(sup.storage.run(), name="storage")
         runner = await web.start(sup) if cfg.web.enabled else None
         try:
             await asyncio.Event().wait()
         finally:
+            storage_task.cancel()
             if runner is not None:
                 await runner.cleanup()
 

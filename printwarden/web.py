@@ -11,7 +11,7 @@ from importlib import resources
 import aiohttp
 from aiohttp import web
 
-from . import config, faults, plugin, training
+from . import config, faults, plugin, storage, training
 from .detect import VISUALIZATION_THRESH
 from .detect import Snapshot
 from .moonraker import MoonrakerError
@@ -114,6 +114,15 @@ async def to_label(request: web.Request) -> web.Response:
     raise web.HTTPFound("/label/" + (f"?{request.query_string}" if request.query_string else ""))
 
 
+async def to_files(request: web.Request) -> web.Response:
+    raise web.HTTPFound("/files/")
+
+
+async def files_page(request: web.Request) -> web.Response:
+    """The timelapse folder: watch, download and delete videos, see the space left."""
+    return _page("files.html")
+
+
 async def label_page(request: web.Request) -> web.Response:
     """Mark a camera frame: draw boxes round problems and pick their type."""
     return _page("label.html")
@@ -146,7 +155,8 @@ async def status(request: web.Request) -> web.Response:
                               "to_review": training.to_review(sup),
                               "model_ready": sup.model._session is not None,
                               "model_error": sup.model.error,
-                              "lanetag": request.app.get("lanetag", False)}, dumps=_dumps)
+                              "lanetag": request.app.get("lanetag", False),
+                              "storage_low": sup.storage.last.get("low", False)}, dumps=_dumps)
 
 
 def _numpy_plain(o):
@@ -281,12 +291,20 @@ async def put_settings(request: web.Request) -> web.Response:
         names = {p.get("name") for p in data.get("printers") or []}
         renames = [(str(r["from"]), str(r["to"]), bool(r.get("folders"))) for r in raw]
         renames = [r for r in renames if r[0] != r[1] and config.NAME_RE.match(r[0]) and r[1] in names]
+        # A new timelapse folder must be there (or be made) and take files first
+        new_dir = (data.get("timelapse") or {}).get("output_dir")
+        if new_dir is not None and str(new_dir).strip() != str(sup.cfg.output_dir):
+            checked = await asyncio.to_thread(storage._try_folder,
+                                              config.check_output_dir(sup.cfg, new_dir))
+            if not checked["ok"]:
+                raise ValueError(checked["error"])
         config.save_settings(sup.cfg, data)
     except (ValueError, TypeError, KeyError) as e:
         return web.json_response({"error": str(e)}, status=400)
     if renames:
         sup.rename_keys([(a, b) for a, b, _ in renames])
     sup.apply()
+    sup.storage.wake.set()
     if any(f for *_, f in renames):
         await asyncio.to_thread(sup.rename_folders, [(a, b) for a, b, f in renames if f])
     log.info("settings saved from the web page")
@@ -432,10 +450,13 @@ async def start(sup) -> web.AppRunner:
         web.put("/api/settings", put_settings),
         web.post("/api/scan", scan),
         web.post("/api/test-notify", test_notify),
+        web.get("/files", to_files),
+        web.get("/files/", files_page),
         web.get("/label", to_label),
         web.get("/label/", label_page),
         *training.routes(),
         *plugin.routes(),
+        *storage.routes(),
     ])
     app["lanetag"] = _mount_lanetag(app, sup.cfg.web.port)
     runner = web.AppRunner(app, access_log=None)

@@ -126,6 +126,28 @@ class WebOptions:
 
 
 @dataclass
+class StorageOptions:
+    # Alert (Discord, and a note on the page) when the timelapse folder's disk has
+    # less than this much free space, in GB. 0 turns the alert off.
+    low_space_gb: float = 10.0
+    # Make room by deleting the oldest timelapses: when free space drops below
+    # low_space_gb, or the timelapses take more than max_gb.
+    overwrite_oldest: bool = False
+    # Keep the timelapses under this many GB (0 = no limit). Only used with
+    # overwrite_oldest.
+    max_gb: float = 0.0
+    # overwrite_oldest never deletes a printer's newest videos.
+    keep_newest: int = 5
+    # Other folders the page may pick for the timelapses (config.yaml only). The
+    # output_dir from config.yaml (or PRINTWARDEN_OUTPUT) is always allowed.
+    roots: list[str] = field(default_factory=list)
+
+
+FFMPEG_PRESETS = ("ultrafast", "superfast", "veryfast", "faster", "fast", "medium",
+                  "slow", "slower", "veryslow")
+
+
+@dataclass
 class Config:
     printers: list[Printer]
     output_dir: Path = OUTPUT_DIR
@@ -155,6 +177,21 @@ class Config:
     detection: DetectionOptions = field(default_factory=DetectionOptions)
     notify: NotifyOptions = field(default_factory=NotifyOptions)
     web: WebOptions = field(default_factory=WebOptions)
+    storage: StorageOptions = field(default_factory=StorageOptions)
+    # output_dir as config.yaml (or PRINTWARDEN_OUTPUT) set it, before the page
+    # changed it: always an allowed place for the timelapses.
+    output_base: Path | None = None
+
+    def storage_roots(self) -> list[Path]:
+        """Folders the page may put the timelapses in (or below)."""
+        roots = [self.output_base or self.output_dir]
+        roots += [Path(r) for r in self.storage.roots if str(r).strip()]
+        out = []
+        for r in roots:
+            r = Path(os.path.abspath(r))
+            if r not in out:
+                out.append(r)
+        return out
 
 
 def _build(cls, raw: dict | None, where: str):
@@ -228,12 +265,15 @@ def load(path: Path) -> Config:
     printers = parse_printers(raw.pop("printers", None) or [])
     sub = {k: _build(cls, raw.pop(k, None), f"{path}: {k}")
            for k, cls in (("ffmpeg", FfmpegOptions), ("detection", DetectionOptions),
-                          ("notify", NotifyOptions), ("web", WebOptions))}
+                          ("notify", NotifyOptions), ("web", WebOptions),
+                          ("storage", StorageOptions))}
     for key in ("output_dir", "work_dir", "state_file", "settings_file"):
         if key in raw:
             raw[key] = Path(raw[key])
+    raw.pop("output_base", None)
     cfg = Config(printers=printers, **sub, **raw)
-    apply_settings(cfg, read_settings(cfg.settings_file))
+    cfg.output_base = cfg.output_dir
+    apply_settings(cfg, read_settings(cfg.settings_file), loading=True)
     if not cfg.printers and not cfg.web.enabled:
         raise ValueError(f"{path}: no printers configured")
     return cfg
@@ -242,7 +282,28 @@ def load(path: Path) -> Config:
 # --- web-editable settings (printers + detection/notify) ---
 
 EDITABLE = {"detection": ("interval", "threads"), "notify": ("discord_webhook", "console"),
-            "web": ("url",)}
+            "web": ("url",), "ffmpeg": ("crf", "preset"),
+            "storage": ("low_space_gb", "overwrite_oldest", "max_gb", "keep_newest")}
+# Top-level Config fields the page edits, sent as the "timelapse" section
+EDITABLE_TOP = ("output_dir", "render_cancelled")
+
+
+def check_output_dir(cfg: Config, value) -> Path:
+    """The page's timelapse folder: an absolute path inside one of the allowed
+    folders (cfg.storage_roots()). Raises ValueError."""
+    text = str(value or "").strip()
+    if not text:
+        return cfg.output_base or cfg.output_dir
+    if "\0" in text or not os.path.isabs(text):
+        raise ValueError("timelapse folder must be a full path, like /output/timelapses")
+    path = Path(os.path.abspath(text))
+    real = Path(os.path.realpath(path))
+    for root in cfg.storage_roots():
+        rreal = Path(os.path.realpath(root))
+        if path.is_relative_to(root) and real.is_relative_to(rreal):
+            return path
+    raise ValueError("timelapse folder must be inside " + " or ".join(str(r) for r in cfg.storage_roots())
+                     + " (add others under storage: roots: in config.yaml)")
 URL_RE = re.compile(r"^https?://[^\s/?#]+(:\d+)?(/[^\s?#]*)?$")
 
 
@@ -258,7 +319,7 @@ def read_settings(path: Path) -> dict | None:
         return None
 
 
-def apply_settings(cfg: Config, data: dict | None) -> None:
+def apply_settings(cfg: Config, data: dict | None, loading: bool = False) -> None:
     """Overlay saved web settings onto cfg (validated; raises ValueError)."""
     if not data:
         return
@@ -286,7 +347,31 @@ def apply_settings(cfg: Config, data: dict | None) -> None:
         raise ValueError("PrintWarden address must look like http://192.168.1.10:8095")
     if ("web", "url") in updates:
         updates[("web", "url")] = url
+    if not 0 <= updates.get(("ffmpeg", "crf"), 23) <= 51:
+        raise ValueError("video quality (CRF) must be 0..51")
+    if updates.get(("ffmpeg", "preset"), "medium") not in FFMPEG_PRESETS:
+        raise ValueError("encoder speed must be one of " + ", ".join(FFMPEG_PRESETS))
+    for k in ("low_space_gb", "max_gb"):
+        if updates.get(("storage", k), 0) < 0:
+            raise ValueError("storage sizes can't be negative")
+    if not 0 <= updates.get(("storage", "keep_newest"), 5) <= 1000:
+        raise ValueError("videos always kept must be 0..1000")
+    top = data.get("timelapse") or {}
+    top_updates = {}
+    if "output_dir" in top:
+        try:
+            top_updates["output_dir"] = check_output_dir(cfg, top["output_dir"])
+        except ValueError as e:
+            # A folder saved before config.yaml's storage roots changed: start with
+            # config.yaml's folder rather than not at all
+            if not loading:
+                raise
+            log.warning("saved timelapse folder %s ignored: %s", top["output_dir"], e)
+    if "render_cancelled" in top:
+        top_updates["render_cancelled"] = bool(top["render_cancelled"])
     cfg.printers = printers
+    for k, val in top_updates.items():
+        setattr(cfg, k, val)
     for (section, k), val in updates.items():
         setattr(getattr(cfg, section), k, val)
 
@@ -298,7 +383,8 @@ def settings_dict(cfg: Config) -> dict:
         printers.append(d)
     return {"printers": printers,
             **{section: {k: getattr(getattr(cfg, section), k) for k in keys}
-               for section, keys in EDITABLE.items()}}
+               for section, keys in EDITABLE.items()},
+            "timelapse": {"output_dir": str(cfg.output_dir), "render_cancelled": cfg.render_cancelled}}
 
 
 def save_settings(cfg: Config, data: dict) -> None:
