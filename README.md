@@ -11,7 +11,7 @@ One app that watches all your Klipper/Moonraker printers from a web page, render
 
 It brings three earlier projects together: Printer Monitor (the multi-printer page), Print Watch (failure detection) and TimelapseOffload (timelapse rendering). It runs in Docker on another machine. Nothing is installed on the printers.
 
-PrintWarden comes with **the full Pegboard**, the Workshop's printer tools in one window (Printer Plugins Manager, HelixScreen Layout Editor, Spool Rack), as its front page. The online version, **[Pegboard Online](https://projects.die-hard.net/tools/pegboard/)**, runs in your browser with no server and has **PrintWarden Lite**, the monitor without detection or timelapses, in place of PrintWarden.
+Pegboard is powered by PrintWarden. PrintWarden comes with **the full Pegboard**, the Workshop's printer tools in one window (Printer Plugins Manager, HelixScreen Layout Editor, Spool Rack), as its front page. The online version, **[Pegboard Online](https://projects.die-hard.net/tools/pegboard/)**, runs in your browser with no server and is powered by **PrintWarden Lite**, the monitor without detection or timelapses.
 
 ![PrintWarden showing five printers: camera, AI Monitor card, remote screen, print preview, temperatures and spools for each](docs/ai-monitor-overview.png)
 
