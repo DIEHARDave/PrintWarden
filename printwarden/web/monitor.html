@@ -797,7 +797,10 @@ if (location.protocol === "https:") {
 // read from a printer's Moonraker that the browser blocks (the printer's
 // cors_domains doesn't list this page, or no local network access) is tried
 // again through Link, and that printer goes through Link for the rest of the
-// visit. Reads only: Link passes no G-code, uploads or restarts on.
+// visit. Changes (uploads, G-code, restarts) go through Link only for a
+// printer known to need it, never as a second try: a change the browser
+// blocked may still have reached the printer. Link passes a change on only if
+// the page is allowed that kind on Link's page.
 (function () {
   const direct = window.fetch.bind(window);
   const viaLink = new Set();
@@ -814,15 +817,24 @@ if (location.protocol === "https:") {
     const method = String(init.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
     let x = null, l = null;
     try { x = new URL(u, location.href); l = c && new URL(c.url); } catch (e) {}
-    if (!c || !x || !l || x.protocol !== "http:" || method !== "GET" || init.mode === "no-cors" ||
-        x.origin === l.origin || !MOONRAKER.test(x.pathname)) return direct(input, init);
-    const through = () => {
-      const h = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
+    if (!c || !x || !l || x.protocol !== "http:" || init.mode === "no-cors" || x.origin === l.origin ||
+        !MOONRAKER.test(x.pathname) || (method !== "GET" && input instanceof Request)) return direct(input, init);
+    const through = (path = x.pathname + x.search, more = init) => {
+      const h = new Headers(more.headers || (input instanceof Request ? input.headers : undefined));
       h.set("Authorization", "Bearer " + c.token);
-      const { targetAddressSpace, ...rest } = init;
-      return direct(`${l.origin}/api/via/${x.hostname}/${x.port || 80}${x.pathname}${x.search}`, { ...rest, headers: h });
+      const { targetAddressSpace, ...rest } = more;
+      return direct(`${l.origin}/api/via/${x.hostname}/${x.port || 80}${path}`, { ...rest, headers: h });
     };
     if (viaLink.has(x.host)) return through();
+    if (method !== "GET") {
+      // A change to a printer not seen yet: a read that changes nothing decides the way.
+      let blocked = false;
+      try { await direct(`${x.origin}/server/info`, { cache: "no-store" }); } catch (e) { blocked = true; }
+      if (blocked) {
+        try { const r = await through("/server/info", { cache: "no-store" }); if (r.ok) viaLink.add(x.host); } catch (e) {}
+      }
+      return viaLink.has(x.host) ? through() : direct(input, init);
+    }
     try { return await direct(input, init); }
     catch (e) {
       if (e.name === "AbortError" || e.name === "TimeoutError") throw e;
