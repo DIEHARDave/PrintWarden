@@ -1,0 +1,1352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HelixScreen Layout Editor</title>
+<!-- docs/logo/favicon.svg, base64; light/dark mark follows the color scheme -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQyIDQwIDMyMCAzMjAiPg0KPHRpdGxlPkhlbGl4U2NyZWVuIExheW91dCBFZGl0b3I8L3RpdGxlPg0KPHN0eWxlPi5ke2Rpc3BsYXk6bm9uZX1AbWVkaWEgKHByZWZlcnMtY29sb3Itc2NoZW1lOiBkYXJrKXsubHtkaXNwbGF5Om5vbmV9LmR7ZGlzcGxheTppbmxpbmV9fTwvc3R5bGU+DQo8ZyBjbGFzcz0ibCI+PGcgaWQ9ImxheW91dC1lZGl0b3ItbWFyayI+DQo8cmVjdCBpZD0iYmV6ZWwiIHg9IjUyIiB5PSI4NCIgd2lkdGg9IjI5NiIgaGVpZ2h0PSIyMzAiIHJ4PSIyMiIgZmlsbD0iIzNhNGU2MyIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjE0Ii8+DQo8cmVjdCBpZD0iZGlzcGxheSIgeD0iNzAiIHk9IjEwMiIgd2lkdGg9IjI2MCIgaGVpZ2h0PSIxOTQiIHJ4PSI4IiBmaWxsPSIjMTIyMDJlIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNyIvPg0KPHJlY3QgaWQ9Im5hdmJhciIgeD0iNzYiIHk9IjEwOCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjE4MiIgcng9IjUiIGZpbGw9IiMyNDMyNDEiLz4NCjxyZWN0IHg9IjExMCIgeT0iMTA4IiB3aWR0aD0iMTAwIiBoZWlnaHQ9Ijg0IiByeD0iOCIgZmlsbD0iIzVhNzE4OSIvPg0KPHJlY3QgeD0iMjE4IiB5PSIxMDgiIHdpZHRoPSIxMDYiIGhlaWdodD0iMzgiIHJ4PSI4IiBmaWxsPSIjNWE3MTg5Ii8+DQo8cmVjdCB4PSIyMTgiIHk9IjE1NCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjM4IiByeD0iOCIgZmlsbD0iIzVhNzE4OSIvPg0KPHJlY3QgeD0iMTEwIiB5PSIyMDAiIHdpZHRoPSI1MiIgaGVpZ2h0PSI5MCIgcng9IjgiIGZpbGw9IiM1YTcxODkiLz4NCjxyZWN0IGlkPSJzbG90IiB4PSIxNzMiIHk9IjIwMyIgd2lkdGg9IjE0OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzIyYjhhMCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtZGFzaGFycmF5PSIxMiA5Ii8+DQo8cmVjdCB4PSIxOTYiIHk9IjIxNCIgd2lkdGg9IjE1OCIgaGVpZ2h0PSI5NiIgcng9IjEwIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIwLjM1Ii8+DQo8cmVjdCBpZD0id2lkZ2V0IiB4PSIxODYiIHk9IjIwMCIgd2lkdGg9IjE1OCIgaGVpZ2h0PSI5NiIgcng9IjEwIiBmaWxsPSIjMjJiOGEwIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTEuMiIvPg0KPHBhdGggaWQ9ImN1cnNvciIgZD0iTTI5NiAyNTJMMjk2IDMyN0wzMTQuNzUgMzA5LjVMMzI4LjUgMzM5LjVMMzQzLjUgMzMyTDMyOS43NSAzMDMuMjVMMzU0Ljc1IDMwMy4yNVoiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI4LjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4NCjwvZz48L2c+DQo8ZyBjbGFzcz0iZCI+PGcgaWQ9ImxheW91dC1lZGl0b3ItbWFyayI+DQo8cmVjdCBpZD0iYmV6ZWwiIHg9IjUyIiB5PSI4NCIgd2lkdGg9IjI5NiIgaGVpZ2h0PSIyMzAiIHJ4PSIyMiIgZmlsbD0iIzNhNGU2MyIgc3Ryb2tlPSIjNzU5MGFkIiBzdHJva2Utd2lkdGg9IjE0Ii8+DQo8cmVjdCBpZD0iZGlzcGxheSIgeD0iNzAiIHk9IjEwMiIgd2lkdGg9IjI2MCIgaGVpZ2h0PSIxOTQiIHJ4PSI4IiBmaWxsPSIjMTIyMDJlIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNyIvPg0KPHJlY3QgaWQ9Im5hdmJhciIgeD0iNzYiIHk9IjEwOCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjE4MiIgcng9IjUiIGZpbGw9IiMyNDMyNDEiLz4NCjxyZWN0IHg9IjExMCIgeT0iMTA4IiB3aWR0aD0iMTAwIiBoZWlnaHQ9Ijg0IiByeD0iOCIgZmlsbD0iIzVhNzE4OSIvPg0KPHJlY3QgeD0iMjE4IiB5PSIxMDgiIHdpZHRoPSIxMDYiIGhlaWdodD0iMzgiIHJ4PSI4IiBmaWxsPSIjNWE3MTg5Ii8+DQo8cmVjdCB4PSIyMTgiIHk9IjE1NCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjM4IiByeD0iOCIgZmlsbD0iIzVhNzE4OSIvPg0KPHJlY3QgeD0iMTEwIiB5PSIyMDAiIHdpZHRoPSI1MiIgaGVpZ2h0PSI5MCIgcng9IjgiIGZpbGw9IiM1YTcxODkiLz4NCjxyZWN0IGlkPSJzbG90IiB4PSIxNzMiIHk9IjIwMyIgd2lkdGg9IjE0OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzIyYjhhMCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtZGFzaGFycmF5PSIxMiA5Ii8+DQo8cmVjdCB4PSIxOTYiIHk9IjIxNCIgd2lkdGg9IjE1OCIgaGVpZ2h0PSI5NiIgcng9IjEwIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIwLjM1Ii8+DQo8cmVjdCBpZD0id2lkZ2V0IiB4PSIxODYiIHk9IjIwMCIgd2lkdGg9IjE1OCIgaGVpZ2h0PSI5NiIgcng9IjEwIiBmaWxsPSIjMjJiOGEwIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTEuMiIvPg0KPHBhdGggaWQ9ImN1cnNvciIgZD0iTTI5NiAyNTJMMjk2IDMyN0wzMTQuNzUgMzA5LjVMMzI4LjUgMzM5LjVMMzQzLjUgMzMyTDMyOS43NSAzMDMuMjVMMzU0Ljc1IDMwMy4yNVoiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI4LjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4NCjwvZz48L2c+DQo8L3N2Zz4NCg==">
+<script>/* Inside Pegboard (?embed): its top bar has the logo, footer and shared buttons. */ if (/[?&]embed(=|&|$)/.test(location.search)) document.documentElement.classList.add("embed");</script>
+
+<style>
+:root {
+  --bg: #14161a; --panel: #1d2026; --panel2: #252932; --line: #343a46;
+  --text: #e6e8ec; --dim: #9aa1ad; --accent: #4ea1ff; --warn: #f0b429;
+  --bad: #ef5350; --ok: #4caf50; --tile: #2c3a52; --tile-line: #4f6a94;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; }
+body { display: flex; flex-direction: column; height: 100vh; }
+header { padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header .hrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 2px 0; }
+header .spacer { flex: 1; }
+#screenSel { max-width: 300px; }
+header h1 { font-size: 16px; margin: 0 8px 0 0; }
+header h1.logo { line-height: 0; margin: 0 10px 0 0; }
+header h1.logo img { display: block; height: 34px; width: auto; }
+footer { display: flex; gap: 10px; align-items: flex-start; padding: 6px 16px; background: var(--panel); border-top: 1px solid var(--line); }
+footer[hidden] { display: none; }
+#msgs { flex: 1; max-height: 92px; overflow-y: auto; }
+#msgs .msg { margin: 2px 0; padding: 4px 8px; }
+#btnClearMsgs { padding: 2px 8px; }
+button, select, input, textarea { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; }
+button { padding: 5px 10px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: #1f4f86; border-color: #2d6bb3; }
+select, input { padding: 4px 6px; }
+input[type=number] { width: 60px; }
+main { display: grid; grid-template-columns: 290px 1fr; flex: 1; min-height: 0; }
+aside { background: var(--panel); }
+aside.left { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+aside .side-add { flex: 1 1 50%; min-height: 120px; overflow-y: auto; padding: 12px; }
+aside .side-sel { flex: 0 1 auto; max-height: 50%; overflow-y: auto; padding: 12px; border-top: 1px solid var(--line); }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--dim); margin: 14px 0 6px; }
+h2:first-child { margin-top: 0; }
+.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+.small { font-size: 12px; color: var(--dim); }
+.msg { font-size: 12px; padding: 6px 8px; border-radius: 6px; margin: 6px 0; background: var(--panel2); white-space: pre-wrap; }
+.msg.bad { border-left: 3px solid var(--bad); }
+.msg.warn { border-left: 3px solid var(--warn); }
+.msg.ok { border-left: 3px solid var(--ok); }
+#center { padding: 12px 16px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+#panel { flex: none; }
+#pages { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+#pages button.active { background: #1f4f86; border-color: #2d6bb3; }
+#panel { position: relative; background: #000; border: 2px solid #444; border-radius: 8px; margin: 0 auto 10px; }
+#navbar { position: absolute; background: #0d0f12; display: flex; justify-content: space-evenly; align-items: center; }
+#navbar .navbtn { background: none; border: none; padding: 0; color: #7d8590; display: flex; align-items: center; justify-content: center; }
+#navbar .navbtn.active { color: var(--accent); }
+#navbar .navbtn:not(.active) { cursor: help; }
+#grid { position: absolute; background-color: #0b0c0e; }
+.track-line { position: absolute; background: #1b1e24; }
+.track-line.cell { background: #2a2f39; }
+.tile { position: absolute; background: var(--tile); border: 1px solid var(--tile-line); border-radius: 6px; overflow: hidden; cursor: grab; user-select: none; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2px; }
+.tile .nm { font-weight: 600; }
+.tile .sz { color: var(--dim); }
+.tile.sel { outline: 2px solid var(--accent); z-index: 5; }
+.tile.gated { background: #3a3424; border-color: #7a6a3a; }
+.tile.screen { border-style: dashed; }
+.tile.invalid { background: #4a2020; border-color: var(--bad); }
+.tile .handle { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, var(--accent) 50%); }
+.pal { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; border-radius: 6px; margin: 2px 0; background: var(--panel2); }
+.pal .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pal .b { font-size: 11px; color: var(--warn); margin-left: 4px; }
+.pal button { padding: 1px 8px; font-size: 12px; }
+textarea { width: 100%; padding: 6px; font-family: ui-monospace, monospace; font-size: 12px; }
+pre.cmd { background: #0b0c0e; border: 1px solid var(--line); border-radius: 6px; padding: 8px; font-size: 11.5px; white-space: pre-wrap; word-break: break-all; margin: 4px 0; }
+dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; max-width: 760px; width: 92vw; }
+dialog::backdrop { background: rgba(0,0,0,.6); }
+#dlgPrinters { max-width: 96vw; width: 1600px; }
+#dlgPrinters .tablewrap { overflow-x: auto; }
+table.plist { width: 100%; min-width: 1350px; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+table.plist input:not([type=checkbox]), table.plist select { padding: 5px 7px; }
+table.plist td, table.plist th { border-bottom: 1px solid var(--line); padding: 4px; text-align: left; }
+table.plist input, table.plist select { width: 100%; }
+@font-face { font-family: "mdi"; src: url("https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "helixcustom"; src: url("data:font/ttf;base64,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") format("truetype"); }
+.ic { font-family: "mdi", "helixcustom"; line-height: 1; font-style: normal; }
+.tile .ic { color: #cfe0ff; }
+.pal .ic { width: 20px; font-size: 16px; color: var(--dim); text-align: center; margin-right: 4px; }
+#scanList .pal { align-items: flex-start; }
+#scanList .pal .n { white-space: normal; }
+a.btnlink { color: var(--text); text-decoration: none; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); }
+a.btnlink:hover { border-color: var(--accent); }
+#httpsNote { padding: 6px 16px; background: var(--panel2); border-bottom: 1px solid var(--line); border-left: 3px solid var(--warn); font-size: 13px; }
+#httpsNote[hidden] { display: none; }
+.embed .ws-home, .embed .ws-strip { display: none !important; }
+.ws-home { display: block; flex: none; line-height: 0; border-radius: 4px; overflow: hidden; }
+.ws-home img { display: block; }
+.ws-home:hover { outline: 1px solid #4ea1ff; }
+.ws-strip { flex: none; padding: 3px 16px; font-size: 11px; color: #9aa1ad; background: #101216; border-top: 1px solid #2a2f39; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-strip a { color: #9aa1ad; } .ws-strip a:hover { color: #4ea1ff; }
+@media (max-width: 1000px) { body { height: auto; } main { grid-template-columns: 1fr; } }
+
+#httpsNote, .note#httpsNote { position: relative; padding-right: 34px; }
+#httpsNote .hn-close { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: inherit; cursor: pointer; font-size: 14px; padding: 2px 6px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <a class="ws-home" href="https://projects.die-hard.net/" title="DIEHARDave's Workshop: more projects and tools"><img src="data:image/webp;base64,UklGRnAIAABXRUJQVlA4IGQIAABQJQCdASqgAEAAPmEqkUYkIqGhqBgMAIAMCUAY/Ep779CKRZ/Eg3s6xs+rnbT8876S/OZ6lLebq9S/F+F/hd84e33L4iL/KfvH+j4f/Ud6gXsD/I723mfmF+1Xzr/h8Yn1l81D/g8f35R7Af3gemV/s/4Lzv/SX/o/yfwD/zP+u/8r+7+2R66f259nX9wmOntcuEfb7rYa5Dc6u8pKXQNWZU0SiUNXB6tV/f5MWqjbnzNk3kFAu//Yi65KDyvGIdDgar67fkTM7Nx9+ndc0qsdCx5cDVuJno3hciHEjsmEyl/UnkPNPfPW+jxPS3M+IFFU5AT7pJdv36U2frconJ+PfaSBfyUdx2NSwMErnG0yJnZSHcl2BV5EW3Yf225z3GqS77lbKayL8+j6cWJdofKTR2wAAP7/Ow/qsDCzj5vPQqRxE/NQ0aKi17t/4gh/NDn9fhloePbQSzSFwhYd2XGGwhMHID8c3fBiGOV5hrNFLA8XnNROTGCAGENOtotksyULPKV7t3jxLrhAf0blJsXytDwwfpKDsZyHE+lmQdmVx63fuSEkcUwBiXC7kSjnNHJlvxp8gLZfajrjpH+bJPIFHyZmifYTr3x8avQ2854YsH5/d5uByWd9OfnrN3HFaLb/6HfquZBehKx2r5xhtT/kpmgs4Qfnl00gXNWxH688eznMGjMtYLpX8PU94dr5Kl0n0xrRSe38XfcEIH2chLP+9aboZ7loin7RBEGjOki5RJKzG+jovQR5aNrWqDedtIUwW1UwM/W1KqYVssRZNNxazJjzwria8fS30v331Q3uPmLuBWkGIrldnPqdAM+Kd8sVy/knB4+YWVrRT/+t1dljLrnuQLvSJz0qot4S+pEt+LX3qErBOfDEsZkGXx6e0XBLd2j26T8+YTkERVS+TyFfsWyIeetYmFUaq+j9aeXy55MEJCxzRWGZwE/hs+nndx4Qo75h0GuDEay3Ndd2Gq5VmX8Q2mLxdaTdQJeU0Sde9vqVcaVrusnnMr9TK03yu/48lXs+HPp8lcfdmOQfHd/DOuYxkuXVX69s5/X4IiMLopFI18RoHZtuaw2V09pEAqYI/mWg8fTDWancNGH2eI66hfzGpq0km5ZI4R8HqeyuoSkmYP80dPmlZDnSR3FkHe5IZ7A18BSkE87+LnTCRfGMNluMX/4mDnpSY4LhjE+suk+grpCyStJYf3Kw/PIO0N6ETNF8DpfkTzip6kEIOgxAfRHRsf3QvqVTMYQN/9b0hID2+2QD8cD/6awltWvBbfKM0LsKNwY8Ec2LHG9R4zi7/1WnDXZF+ijxl8HVEth1hFKHrXeWoa7l/rRySOPVyiOhn3GBuhT59zb9KvKObgfpXL6dTrIv2/qx/e9BQMrtEqMPORwUjX4EsMHT4bFaHEWMKbo2W8P0NQWDkXEtJXa4EVD/bjOrpNLYvcNSsxA5MhKDm6/t9bM0mLJObhLm+anGhoKhJQwEkOZ9qsiviVvfyunkG7JmWuOpG6B2pasbnO5wHMtevdWKU1DB2BYitbyA6fjk3GBF11T2xE+BRk1lvXOtvNmPt4AwcZufnQbQeQ3XipgW7ZyeekYO/T/s5r5nzSTLIapTBiUB4coIsDef2wSFYLoAxIXpx2OfPNwHa8G+l+WvYCoywfTH8hmufVgku2LgTcRkVWyvolRb9WDQ/55GLRHtS309ho5taeIFzdPye6fUxz1ebixDbx9/oEckO0y50bvcLJgtEK/022GvmpCBvetdGfN3m3hiHeYDTDlKNGSHAepc7UlVKtt3LAG6bSl1tq2J/5IXZ32oJKLkbWXkkEiJP1hxH7vWvH8boYDNB4AsDjzkNxFJAoOqtH0qWp/Hgg2L2wRekSydykW3dGq4a7X1Rpf2Wamrb8FBegNBQYDVJuJ1RFZ+Uib28iiRiWQUwlZmol/X+h0ecqhL4upenizgq89+54rkU412JxgUJG7CILi/AWqHi98gzvIsMIvPZA/ussGGciNxk3FeVdBuLBykTlT4uoZGbfnSKThQL/TO1viLtIXHRIsoKM0O8BkFqyl1YcnQ3ZaY/5dP5WBu+3Zx2B80CAeUVR2Z0niSCjUE6Tbg6H/PtQwFbz2jOS4REH33+PAsHHNkEZf1npXrCBZWVrWdX9ezFjGmixqoqrVeF/5D76xBqceo5CZj6CsrMfJoajC3oZBgLXkx8tmUYqucWOHlq+G6mkLUKe0QkOOAWJVU/v5BmBUEu8HQzfBhYTvjT90ewyF4C0gMyg2+nVhC0QO/DjMxnQrQ2irbIQ1dQOGu7BiA0Vo++p2h8nbi+xfi3PvbMO/fy4oiDuk3qTRLl5VmNlTfL4f6nbxfT4OsZn4N0dTb/upAJJjVOsayI399n5KvgF9v4C0txaAOs3KEZ9eHL6JRGxS2SGhHAdIjszkhKB7Myj3iZFDaKo6ihWK0+/DLKYcl4zFEySG4C3h5vezrR/ODrGiUeUMz1CGmgPapUrcQ4pJX/wVwt/PdaJMd1UqsHTlmF8HKMbq1Yozdhk2ZjoWGSl8GHAS4DlEd1Ddl88tLimI4uAs0viAueNsUgMtCuEAeqs4yMjnVe29i50F1wu/80Sxsmx3f44IR12xj/+luIgy5HnTt/uTDtlR2SrkXhOYiPv50EZqVdvFXnp/pBm9Urdxe6gJYhnvCF3r6jMFlX+BXV3R/8euKfpnrcm5GxNAcb6o8zHrDmZNp0pcX1HQiL/Y8Ti9Ui2AaPMQHePotJOsMemkCLuhAPZJ58mWEI3gPrr6IyoJuzzfisDpysB60AZrnf5ip3PvxE/xZHgy/DTe4LnPw++bE17hEdc+wiTqBj+iix57iICSPPxnxLO4Vu7YqG7z4AAA=" alt="DIEHARDave's Workshop" width="80" height="32"></a>
+    <h1 class="logo" title="HelixScreen Layout Editor"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDQ5LjQ5IDI4OCIgd2lkdGg9IjEwNDkuNDkiIGhlaWdodD0iMjg4Ij4KPHRpdGxlPkhlbGl4U2NyZWVuIExheW91dCBFZGl0b3I8L3RpdGxlPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNy41IC02KSBzY2FsZSgwLjc1KSI+PGcgaWQ9ImxheW91dC1lZGl0b3ItbWFyayI+CjxyZWN0IGlkPSJiZXplbCIgeD0iNTIiIHk9Ijg0IiB3aWR0aD0iMjk2IiBoZWlnaHQ9IjIzMCIgcng9IjIyIiBmaWxsPSIjM2E0ZTYzIiBzdHJva2U9IiM3NTkwYWQiIHN0cm9rZS13aWR0aD0iMTAiLz4KPHJlY3QgaWQ9ImRpc3BsYXkiIHg9IjcwIiB5PSIxMDIiIHdpZHRoPSIyNjAiIGhlaWdodD0iMTk0IiByeD0iOCIgZmlsbD0iIzEyMjAyZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjUiLz4KPHJlY3QgaWQ9Im5hdmJhciIgeD0iNzYiIHk9IjEwOCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjE4MiIgcng9IjUiIGZpbGw9IiMyNDMyNDEiLz4KPGNpcmNsZSBjeD0iODkiIGN5PSIxMzAiIHI9IjciIGZpbGw9IiMyMmI4YTAiLz4KPGNpcmNsZSBjeD0iODkiIGN5PSIxNzQiIHI9IjciIGZpbGw9IiM1YTcxODkiLz4KPGNpcmNsZSBjeD0iODkiIGN5PSIyMTgiIHI9IjciIGZpbGw9IiM1YTcxODkiLz4KPGNpcmNsZSBjeD0iODkiIGN5PSIyNjIiIHI9IjciIGZpbGw9IiM1YTcxODkiLz4KPHJlY3QgeD0iMTEwIiB5PSIxMDgiIHdpZHRoPSIxMDAiIGhlaWdodD0iODQiIHJ4PSI4IiBmaWxsPSIjNWE3MTg5Ii8+CjxyZWN0IHg9IjIxOCIgeT0iMTA4IiB3aWR0aD0iMTA2IiBoZWlnaHQ9IjM4IiByeD0iOCIgZmlsbD0iIzVhNzE4OSIvPgo8cmVjdCB4PSIyMTgiIHk9IjE1NCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjM4IiByeD0iOCIgZmlsbD0iIzVhNzE4OSIvPgo8cmVjdCB4PSIxMTAiIHk9IjIwMCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjkwIiByeD0iOCIgZmlsbD0iIzVhNzE4OSIvPgo8cmVjdCBpZD0ic2xvdCIgeD0iMTczIiB5PSIyMDMiIHdpZHRoPSIxNDgiIGhlaWdodD0iODQiIHJ4PSI4IiBmaWxsPSJub25lIiBzdHJva2U9IiMyMmI4YTAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWRhc2hhcnJheT0iMTIgOSIvPgo8cmVjdCB4PSIxOTYiIHk9IjIxNCIgd2lkdGg9IjE1OCIgaGVpZ2h0PSI5NiIgcng9IjEwIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIwLjM1Ii8+CjxyZWN0IGlkPSJ3aWRnZXQiIHg9IjE4NiIgeT0iMjAwIiB3aWR0aD0iMTU4IiBoZWlnaHQ9Ijk2IiByeD0iMTAiIGZpbGw9IiMyMmI4YTAiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+CjxwYXRoIGQ9Ik0yMDYgMjcwTDIzNiAyMzZMMjU4IDI1NkwyOTAgMjIyTDMyMiAyNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggaWQ9ImN1cnNvciIgZD0iTTI5NiAyNTJMMjk2IDMyMUwzMTMuMjUgMzA0LjlMMzI1LjkgMzMyLjVMMzM5LjcgMzI1LjZMMzI3LjA1IDI5OS4xNUwzNTAuMDUgMjk5LjE1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9nPjwvZz4KPGcgaWQ9IndvcmRtYXJrIiBhcmlhLWxhYmVsPSJIZWxpeFNjcmVlbiBMYXlvdXQgRWRpdG9yIj48cGF0aCBmaWxsPSIjZWVmMmY2IiBkPSJNMzExLjE1IDEyOS45MkgzMzYuMjRWMTQ0LjdIMjkyVjY2LjA4SDMxMS4xNVpNMzY4LjA1IDgxLjMxUTM3NC42NiA4MS4zMSAzNzkuNjQgODRRMzg0LjYyIDg2LjY5IDM4Ny4zMSA5MS4wNlY4Mi4yMUg0MDYuNDZWMTQ0LjdIMzg3LjMxVjEzNS44NlEzODQuNTEgMTQwLjIyIDM3OS41MyAxNDIuOTFRMzc0LjU0IDE0NS42IDM2Ny45NCAxNDUuNlEzNjAuMzIgMTQ1LjYgMzU0LjA1IDE0MS42MlEzNDcuNzggMTM3LjY1IDM0NC4xNCAxMzAuMzFRMzQwLjUgMTIyLjk4IDM0MC41IDExMy4zNFEzNDAuNSAxMDMuNzEgMzQ0LjE0IDk2LjQzUTM0Ny43OCA4OS4xNSAzNTQuMDUgODUuMjNRMzYwLjMyIDgxLjMxIDM2OC4wNSA4MS4zMVpNMzczLjY1IDk4UTM2Ny45NCA5OCAzNjMuOTYgMTAyLjA5UTM1OS45OCAxMDYuMTggMzU5Ljk4IDExMy4zNFEzNTkuOTggMTIwLjUxIDM2My45NiAxMjQuNzFRMzY3Ljk0IDEyOC45MSAzNzMuNjUgMTI4LjkxUTM3OS4zNiAxMjguOTEgMzgzLjM0IDEyNC43N1EzODcuMzEgMTIwLjYyIDM4Ny4zMSAxMTMuNDZRMzg3LjMxIDEwNi4yOSAzODMuMzQgMTAyLjE0UTM3OS4zNiA5OCAzNzMuNjUgOThaTTQ4My4wNyA4Mi4yMSA0NDMuODcgMTc0LjM4SDQyMy4yNkw0MzcuNiAxNDIuNThMNDEyLjE4IDgyLjIxSDQzMy41N0w0NDguMDIgMTIxLjNMNDYyLjM1IDgyLjIxWk00ODUuMDkgMTEzLjQ2UTQ4NS4wOSAxMDMuODIgNDg5LjM0IDk2LjQ5UTQ5My42IDg5LjE1IDUwMC45OSA4NS4yM1E1MDguMzggODEuMzEgNTE3LjU3IDgxLjMxUTUyNi43NSA4MS4zMSA1MzQuMTQgODUuMjNRNTQxLjU0IDg5LjE1IDU0NS43OSA5Ni40OVE1NTAuMDUgMTAzLjgyIDU1MC4wNSAxMTMuNDZRNTUwLjA1IDEyMy4wOSA1NDUuNzQgMTMwLjQyUTU0MS40MiAxMzcuNzYgNTMzLjk4IDE0MS42OFE1MjYuNTMgMTQ1LjYgNTE3LjM0IDE0NS42UTUwOC4xNiAxNDUuNiA1MDAuODIgMTQxLjY4UTQ5My40OSAxMzcuNzYgNDg5LjI5IDEzMC40OFE0ODUuMDkgMTIzLjIgNDg1LjA5IDExMy40NlpNNTMwLjU2IDExMy40NlE1MzAuNTYgMTA1Ljk1IDUyNi44MSAxMDEuOTJRNTIzLjA2IDk3Ljg5IDUxNy41NyA5Ny44OVE1MTEuOTcgOTcuODkgNTA4LjI3IDEwMS44NlE1MDQuNTggMTA1Ljg0IDUwNC41OCAxMTMuNDZRNTA0LjU4IDEyMC45NiA1MDguMjIgMTI0Ljk5UTUxMS44NiAxMjkuMDIgNTE3LjM0IDEyOS4wMlE1MjIuODMgMTI5LjAyIDUyNi43IDEyNC45OVE1MzAuNTYgMTIwLjk2IDUzMC41NiAxMTMuNDZaTTYyMC44MyA4Mi4yMVYxNDQuN0g2MDEuNjhWMTM2LjE5UTU5OC43NyAxNDAuMzQgNTkzLjc4IDE0Mi44NlE1ODguOCAxNDUuMzggNTgyLjc1IDE0NS4zOFE1NzUuNTggMTQ1LjM4IDU3MC4xIDE0Mi4xOFE1NjQuNjEgMTM4Ljk5IDU2MS41OCAxMzIuOTRRNTU4LjU2IDEyNi45IDU1OC41NiAxMTguNzJWODIuMjFINTc3LjZWMTE2LjE0UTU3Ny42IDEyMi40MiA1ODAuODUgMTI1Ljg5UTU4NC4xIDEyOS4zNiA1ODkuNTggMTI5LjM2UTU5NS4xOCAxMjkuMzYgNTk4LjQzIDEyNS44OVE2MDEuNjggMTIyLjQyIDYwMS42OCAxMTYuMTRWODIuMjFaTTY2OC4zMiAxMjguNDZWMTQ0LjdINjU4LjU4UTY0OC4xNiAxNDQuNyA2NDIuMzQgMTM5LjYxUTYzNi41MSAxMzQuNTEgNjM2LjUxIDEyMi45OFY5OC4xMUg2MjguOVY4Mi4yMUg2MzYuNTFWNjYuOThINjU1LjY2VjgyLjIxSDY2OC4yMVY5OC4xMUg2NTUuNjZWMTIzLjJRNjU1LjY2IDEyNiA2NTcuMDEgMTI3LjIzUTY1OC4zNSAxMjguNDYgNjYxLjQ5IDEyOC40NloiLz48cGF0aCBmaWxsPSIjMjJiOGEwIiBkPSJNNzI0Ljk5IDgxLjQyVjk3LjMzSDc1MC42NFYxMTIuMTFINzI0Ljk5VjEyOS4zNkg3NTRWMTQ0LjdINzA1Ljg0VjY2LjA4SDc1NFY4MS40MlpNNzg5LjA2IDgxLjMxUTc5NS4yMiA4MS4zMSA4MDAuMzEgODMuODlRODA1LjQxIDg2LjQ2IDgwOC4zMiA5MC44M1Y2MS44Mkg4MjcuNDdWMTQ0LjdIODA4LjMyVjEzNS43NFE4MDUuNjMgMTQwLjIyIDgwMC42NSAxNDIuOTFRNzk1LjY2IDE0NS42IDc4OS4wNiAxNDUuNlE3ODEuMzMgMTQ1LjYgNzc1LjA2IDE0MS42MlE3NjguNzggMTM3LjY1IDc2NS4xNCAxMzAuMzFRNzYxLjUgMTIyLjk4IDc2MS41IDExMy4zNFE3NjEuNSAxMDMuNzEgNzY1LjE0IDk2LjQzUTc2OC43OCA4OS4xNSA3NzUuMDYgODUuMjNRNzgxLjMzIDgxLjMxIDc4OS4wNiA4MS4zMVpNNzk0LjY2IDk4UTc4OC45NCA5OCA3ODQuOTcgMTAyLjA5UTc4MC45OSAxMDYuMTggNzgwLjk5IDExMy4zNFE3ODAuOTkgMTIwLjUxIDc4NC45NyAxMjQuNzFRNzg4Ljk0IDEyOC45MSA3OTQuNjYgMTI4LjkxUTgwMC4zNyAxMjguOTEgODA0LjM0IDEyNC43N1E4MDguMzIgMTIwLjYyIDgwOC4zMiAxMTMuNDZRODA4LjMyIDEwNi4yOSA4MDQuMzQgMTAyLjE0UTgwMC4zNyA5OCA3OTQuNjYgOThaTTgzOC40NSA2NS40MVE4MzguNDUgNjAuOTMgODQxLjY0IDU3Ljk2UTg0NC44MyA1NC45OSA4NDkuODcgNTQuOTlRODU0LjggNTQuOTkgODU3Ljk5IDU3Ljk2UTg2MS4xOCA2MC45MyA4NjEuMTggNjUuNDFRODYxLjE4IDY5Ljc4IDg1Ny45OSA3Mi43NFE4NTQuOCA3NS43MSA4NDkuODcgNzUuNzFRODQ0LjgzIDc1LjcxIDg0MS42NCA3Mi43NFE4MzguNDUgNjkuNzggODM4LjQ1IDY1LjQxWk04NTkuMzkgODIuMjFWMTQ0LjdIODQwLjI0VjgyLjIxWk05MDYuOTkgMTI4LjQ2VjE0NC43SDg5Ny4yNVE4ODYuODMgMTQ0LjcgODgxLjAxIDEzOS42MVE4NzUuMTggMTM0LjUxIDg3NS4xOCAxMjIuOThWOTguMTFIODY3LjU3VjgyLjIxSDg3NS4xOFY2Ni45OEg4OTQuMzRWODIuMjFIOTA2Ljg4Vjk4LjExSDg5NC4zNFYxMjMuMlE4OTQuMzQgMTI2IDg5NS42OCAxMjcuMjNRODk3LjAyIDEyOC40NiA5MDAuMTYgMTI4LjQ2Wk05MTIuNyAxMTMuNDZROTEyLjcgMTAzLjgyIDkxNi45NiA5Ni40OVE5MjEuMjIgODkuMTUgOTI4LjYxIDg1LjIzUTkzNiA4MS4zMSA5NDUuMTggODEuMzFROTU0LjM3IDgxLjMxIDk2MS43NiA4NS4yM1E5NjkuMTUgODkuMTUgOTczLjQxIDk2LjQ5UTk3Ny42NiAxMDMuODIgOTc3LjY2IDExMy40NlE5NzcuNjYgMTIzLjA5IDk3My4zNSAxMzAuNDJROTY5LjA0IDEzNy43NiA5NjEuNTkgMTQxLjY4UTk1NC4xNCAxNDUuNiA5NDQuOTYgMTQ1LjZROTM1Ljc4IDE0NS42IDkyOC40NCAxNDEuNjhROTIxLjEgMTM3Ljc2IDkxNi45IDEzMC40OFE5MTIuNyAxMjMuMiA5MTIuNyAxMTMuNDZaTTk1OC4xOCAxMTMuNDZROTU4LjE4IDEwNS45NSA5NTQuNDIgMTAxLjkyUTk1MC42NyA5Ny44OSA5NDUuMTggOTcuODlROTM5LjU4IDk3Ljg5IDkzNS44OSAxMDEuODZROTMyLjE5IDEwNS44NCA5MzIuMTkgMTEzLjQ2UTkzMi4xOSAxMjAuOTYgOTM1LjgzIDEyNC45OVE5MzkuNDcgMTI5LjAyIDk0NC45NiAxMjkuMDJROTUwLjQ1IDEyOS4wMiA5NTQuMzEgMTI0Ljk5UTk1OC4xOCAxMjAuOTYgOTU4LjE4IDExMy40NlpNMTAyNS40OSA4MS41NFYxMDEuODFIMTAyMC4yMlExMDEzLjA2IDEwMS44MSAxMDA5LjQ3IDEwNC44OVExMDA1Ljg5IDEwNy45NyAxMDA1Ljg5IDExNS43VjE0NC43SDk4Ni43NFY4Mi4yMUgxMDA1Ljg5VjkyLjYyUTEwMDkuMjUgODcuNDcgMTAxNC4yOSA4NC41UTEwMTkuMzMgODEuNTQgMTAyNS40OSA4MS41NFoiLz48ZyBpZD0idGFnIj48cmVjdCB4PSI3NTguNzIiIHk9IjE4NC4wMSIgd2lkdGg9IjI2Ni43NyIgaGVpZ2h0PSI0OSIgcng9IjEwLjUiIGZpbGw9IiMyMmI4YTAiLz48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNNzk2LjE3IDE5Ni4xOVYyMjAuNzZINzkwLjE4VjIxMC42NEg3ODAuODdWMjIwLjc2SDc3NC44OVYxOTYuMTlINzgwLjg3VjIwNS44MUg3OTAuMThWMTk2LjE5Wk04MDcuMTYgMjAwLjk4VjIwNS45NUg4MTUuMTdWMjEwLjU3SDgwNy4xNlYyMTUuOTZIODE2LjIyVjIyMC43Nkg4MDEuMTdWMTk2LjE5SDgxNi4yMlYyMDAuOThaTTgyNi43OSAyMTYuMTRIODM0LjYzVjIyMC43Nkg4MjAuODFWMTk2LjE5SDgyNi43OVpNODQ0LjE5IDE5Ni4xOVYyMjAuNzZIODM4LjJWMTk2LjE5Wk04NjQuMjggMjIwLjc2IDg1OS4yNyAyMTMuMjMgODU0Ljg2IDIyMC43Nkg4NDguMDdMODU1Ljk1IDIwOC4yNkw4NDcuOSAxOTYuMTlIODU0Ljg2TDg1OS44IDIwMy42MUw4NjQuMTQgMTk2LjE5SDg3MC45M0w4NjMuMTIgMjA4LjU4TDg3MS4yNCAyMjAuNzZaTTg3NC4yNSAyMTMuNDFIODgwLjYyUTg4MC43NiAyMTQuNzcgODgxLjU3IDIxNS40OVE4ODIuMzcgMjE2LjIxIDg4My42NyAyMTYuMjFRODg1IDIxNi4yMSA4ODUuNzcgMjE1LjZRODg2LjU0IDIxNC45OCA4ODYuNTQgMjEzLjlRODg2LjU0IDIxMi45OSA4ODUuOTMgMjEyLjM5UTg4NS4zMSAyMTEuOCA4ODQuNDIgMjExLjQxUTg4My41MyAyMTEuMDMgODgxLjg4IDIxMC41NFE4NzkuNSAyMDkuOCA4NzggMjA5LjA3UTg3Ni40OSAyMDguMzMgODc1LjQxIDIwNi45UTg3NC4zMiAyMDUuNDYgODc0LjMyIDIwMy4xNVE4NzQuMzIgMTk5LjcyIDg3Ni44MSAxOTcuNzhRODc5LjI5IDE5NS44NCA4ODMuMjggMTk1Ljg0UTg4Ny4zNCAxOTUuODQgODg5LjgzIDE5Ny43OFE4OTIuMzEgMTk5LjcyIDg5Mi40OSAyMDMuMTlIODg2LjAxUTg4NS45NCAyMDIgODg1LjE0IDIwMS4zMlE4ODQuMzMgMjAwLjYzIDg4My4wNyAyMDAuNjNRODgxLjk5IDIwMC42MyA4ODEuMzIgMjAxLjIxUTg4MC42NiAyMDEuNzkgODgwLjY2IDIwMi44N1E4ODAuNjYgMjA0LjA2IDg4MS43OCAyMDQuNzNRODgyLjkgMjA1LjM5IDg4NS4yOCAyMDYuMTZRODg3LjY2IDIwNi45NyA4ODkuMTUgMjA3LjdRODkwLjYzIDIwOC40NCA4OTEuNzIgMjA5Ljg0UTg5Mi44IDIxMS4yNCA4OTIuOCAyMTMuNDRRODkyLjggMjE1LjU0IDg5MS43NCAyMTcuMjZRODkwLjY3IDIxOC45NyA4ODguNjQgMjE5Ljk5UTg4Ni42MSAyMjEgODgzLjg0IDIyMVE4ODEuMTUgMjIxIDg3OS4wMSAyMjAuMTNRODc2Ljg4IDIxOS4yNSA4NzUuNiAyMTcuNTRRODc0LjMyIDIxNS44MiA4NzQuMjUgMjEzLjQxWk05MDguNTIgMTk1LjkxUTkxMi44OSAxOTUuOTEgOTE2LjAxIDE5OC4yMlE5MTkuMTIgMjAwLjUzIDkyMC4xNyAyMDQuNTJIOTEzLjU5UTkxMi44NiAyMDIuOTggOTExLjUxIDIwMi4xN1E5MTAuMTYgMjAxLjM3IDkwOC40NSAyMDEuMzdROTA1LjY4IDIwMS4zNyA5MDMuOTcgMjAzLjI5UTkwMi4yNSAyMDUuMjIgOTAyLjI1IDIwOC40NFE5MDIuMjUgMjExLjY2IDkwMy45NyAyMTMuNThROTA1LjY4IDIxNS41MSA5MDguNDUgMjE1LjUxUTkxMC4xNiAyMTUuNTEgOTExLjUxIDIxNC43UTkxMi44NiAyMTMuOSA5MTMuNTkgMjEyLjM2SDkyMC4xN1E5MTkuMTIgMjE2LjM1IDkxNi4wMSAyMTguNjRROTEyLjg5IDIyMC45MyA5MDguNTIgMjIwLjkzUTkwNC45NSAyMjAuOTMgOTAyLjEzIDIxOS4zNFE4OTkuMzEgMjE3Ljc1IDg5Ny43NCAyMTQuOTFRODk2LjE2IDIxMi4wOCA4OTYuMTYgMjA4LjQ0UTg5Ni4xNiAyMDQuOCA4OTcuNzQgMjAxLjk1UTg5OS4zMSAxOTkuMDkgOTAyLjEzIDE5Ny41UTkwNC45NSAxOTUuOTEgOTA4LjUyIDE5NS45MVpNOTM3LjA4IDIyMC43NiA5MzEuOTcgMjExLjQ4SDkzMC41M1YyMjAuNzZIOTI0LjU1VjE5Ni4xOUg5MzQuNTlROTM3LjUgMTk2LjE5IDkzOS41NSAxOTcuMlE5NDEuNTkgMTk4LjIyIDk0Mi42MSAxOTkuOTlROTQzLjYyIDIwMS43NSA5NDMuNjIgMjAzLjkyUTk0My42MiAyMDYuMzcgOTQyLjI0IDIwOC4zUTk0MC44NiAyMTAuMjIgOTM4LjE2IDIxMS4wM0w5NDMuODMgMjIwLjc2Wk05MzAuNTMgMjA3LjI1SDkzNC4yNFE5MzUuODkgMjA3LjI1IDkzNi43MSAyMDYuNDRROTM3LjUzIDIwNS42NCA5MzcuNTMgMjA0LjE3UTkzNy41MyAyMDIuNzcgOTM2LjcxIDIwMS45NlE5MzUuODkgMjAxLjE2IDkzNC4yNCAyMDEuMTZIOTMwLjUzWk05NTQuMDUgMjAwLjk4VjIwNS45NUg5NjIuMDdWMjEwLjU3SDk1NC4wNVYyMTUuOTZIOTYzLjEyVjIyMC43Nkg5NDguMDdWMTk2LjE5SDk2My4xMlYyMDAuOThaTTk3My42OSAyMDAuOThWMjA1Ljk1SDk4MS43VjIxMC41N0g5NzMuNjlWMjE1Ljk2SDk4Mi43NVYyMjAuNzZIOTY3LjdWMTk2LjE5SDk4Mi43NVYyMDAuOThaTTEwMDkuMzIgMjIwLjc2SDEwMDMuMzNMOTkzLjMyIDIwNS42VjIyMC43Nkg5ODcuMzRWMTk2LjE5SDk5My4zMkwxMDAzLjMzIDIxMS40MVYxOTYuMTlIMTAwOS4zMloiLz48L2c+PC9nPgo8L3N2Zz4K" alt="HelixScreen Layout Editor"></h1>  <!-- docs/logo/helixscreen-layout-editor-logo-dark.svg -->
+    <select id="printerSel" title="Printer"></select>
+    <select id="screenSel" title="Screen size"></select>
+    <button id="btnConnect" class="primary">Read from printer</button>
+    <button id="btnApply" class="primary" disabled>Apply on printer</button>
+    <button id="btnUndo" disabled title="Ctrl+Z">Undo</button>
+    <span class="spacer"></span>
+    <button id="btnOpen">Open settings.json…</button><input type="file" id="fileIn" accept=".json,application/json" hidden>
+    <button id="btnExport" disabled>Export settings.json</button>
+    <a id="lnkPlugins" class="btnlink" href="../printer-plugins/" title="Install and update HelixScreen and printer plugins (Printer Plugins Manager)">Plugins ↗</a>
+    <button id="btnPrinters">Printers…</button>
+    <button id="btnSsh" title="Copy settings.json to the printer by hand over ssh">SSH instructions</button>
+    <span id="srcInfo" hidden></span>
+  </div>
+</header>
+<div id="httpsNote" hidden></div>
+<main>
+  <aside class="left">
+    <div class="side-add">
+      <h2>Add widgets <span class="small">(to this page)</span></h2>
+      <input id="palFilter" placeholder="Filter…" style="width:100%;margin-bottom:6px">
+      <div id="palette"></div>
+    </div>
+    <div class="side-sel">
+      <h2>Selected widget</h2>
+      <div id="inspector" class="small">Click a widget.</div>
+    </div>
+  </aside>
+  <section id="center">
+    <div id="pages"></div>
+    <div id="panel"><div id="navbar"></div><div id="grid"></div></div>
+    <div class="small" id="gridInfo" style="text-align:center"></div>
+  </section>
+</main>
+<footer id="footer" hidden>
+  <div id="msgs"></div>
+  <button id="btnClearMsgs" title="Clear messages">✕</button>
+</footer>
+<div class="ws-strip">Part of <a href="https://projects.die-hard.net/" target="_blank" rel="noopener">DIEHARDave's Workshop</a> · <a href="https://projects.die-hard.net/tools" target="_blank" rel="noopener">More tools</a> · <a href="https://github.com/DIEHARDave/helixscreen-layout-editor" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://projects.die-hard.net/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://ko-fi.com/DIEHARDave" target="_blank" rel="noopener">Support on Ko-fi ♥</a> · © 2026 DIEHARDave's Workshop</div>
+
+<dialog id="dlgSsh">
+  <h3 style="margin-top:0">Copy to the printer over ssh</h3>
+  <div id="copyHelp" class="small"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><button id="btnSshClose" class="primary">Close</button></div>
+</dialog>
+
+<dialog id="dlgScan">
+  <h3 style="margin-top:0">Find printers</h3>
+  <p class="small">Looks for Moonraker on every address of the subnet, then reads each printer's HelixScreen setup. Only printers whose Moonraker allows this page (cors_domains) can be read.</p>
+  <div class="row"><label>Subnet <input id="scanNet" size="12" placeholder="192.168.1"></label><span class="small">.1 – .254, port</span><input id="scanPort" type="number" value="7125" style="width:70px"><button id="btnScanGo" class="primary">Scan</button><span id="scanStatus" class="small"></span></div>
+  <div id="scanList" style="max-height:55vh;overflow-y:auto;margin-top:8px"></div>
+  <div class="row" style="justify-content:space-between;margin-top:10px"><button id="btnScanAddAll" disabled>Add all found</button><button id="btnScanClose" class="primary">Done</button></div>
+</dialog>
+
+<dialog id="dlgPrinters">
+  <h3 style="margin-top:0">Printers</h3>
+  <p class="small">Stored in this browser only. "Config path" is settings.json relative to Moonraker's <code>config</code> root, when Moonraker can see it (leave empty if not).</p>
+  <div class="tablewrap"><table class="plist">
+    <colgroup><col style="width:13%"><col style="width:14%"><col style="width:8%"><col style="width:10%"><col style="width:12%"><col style="width:20%"><col style="width:12%"><col style="width:4%"><col style="width:7%"></colgroup>
+    <thead><tr><th>Name</th><th>Moonraker URL</th><th>Screen</th><th>Platform</th><th>SSH user@host</th><th>settings.json path</th><th>Config path</th><th title="Moonraker can stop and start HelixScreen">Service</th><th></th></tr></thead><tbody id="plistBody"></tbody></table></div>
+  <div class="row" style="justify-content:space-between;margin-top:10px">
+    <span><button id="btnScan" class="primary">Find printers…</button> <button id="btnAddPrinter">Add printer</button></span>
+    <span><button id="btnResetPrinters">Reset to defaults</button> <button id="btnClosePrinters" class="primary">Done</button></span>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+// On an https page, Chrome (142+) reaches printers on the local network only after a
+// "local network access" prompt. targetAddressSpace keeps http://printer requests from
+// being blocked as mixed content; browsers that don't know the option ignore it.
+if (location.protocol === "https:") {
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = (input, init = {}) => {
+    const u = typeof input === "string" ? input : input.url;
+    if (/^http:\/\//i.test(u) && !init.targetAddressSpace) init = { ...init, targetAddressSpace: "local" };
+    return nativeFetch(input, init);
+  };
+}
+// ---------------------------------------------------------------------------
+// HelixScreen layout rules (from prestonbrown/helixscreen, see README.md).
+// All coordinates and spans are in TRACKS (half a cell).
+// ---------------------------------------------------------------------------
+
+// [id, name, enabledByDefault, defC, defR, minC, minR, maxC, maxR, stepC, stepR, gate, flags]
+// flags: s = screen-scoped (not shared between screens), m = multi-instance (id:N), b = build-dependent
+const CATALOG_ROWS = [
+  ["printer_image","Printer Image",1,4,4,2,2,8,6,1,1,"",""],
+  ["print_status","Print Status",1,4,4,4,2,64,6,1,1,"",""],
+  ["shutdown","Shutdown/Reboot",0,2,2,1,1,64,64,1,1,"platform_host_power_supported","s"],
+  ["lock","Lock Screen",0,2,2,1,1,64,64,1,1,"","s"],
+  ["power_device","Power",0,2,2,1,1,64,64,1,1,"power_device_count","m"],
+  ["network","Network",0,2,2,1,1,64,64,1,1,"","s"],
+  ["firmware_restart","Firmware Restart",0,2,2,1,1,64,64,1,1,"",""],
+  ["tool_switcher","Tool Switcher",0,2,2,1,1,8,4,1,1,"",""],
+  ["led","LED Light",1,2,2,1,1,64,64,1,1,"led_controllable","m"],
+  ["led_controls","LED Controls",0,2,2,1,1,64,64,1,1,"led_has_devices",""],
+  ["fan_stack","Fan Speeds",1,2,2,2,2,6,4,1,1,"","m"],
+  ["fan","Fan",0,2,2,1,1,64,64,1,1,"","m"],
+  ["temperature","Nozzle Temperature",1,2,2,1,1,64,64,1,1,"","m"],
+  ["nozzle_temps","Nozzle Temperatures",0,2,4,2,2,4,6,1,1,"",""],
+  ["bed_temperature","Bed Temperature",1,2,2,1,1,64,64,1,1,"","m"],
+  ["chamber_temperature","Chamber Temperature",0,2,2,1,1,64,64,1,1,"printer_has_chamber","m"],
+  ["temp_stack","Temperatures",0,2,2,2,2,6,4,1,1,"",""],
+  ["thermistor","Temperature Sensors",0,2,2,1,1,64,64,1,1,"temp_sensor_count","m"],
+  ["temp_graph","Temperature Graph",0,4,4,2,2,64,8,1,1,"","m"],
+  ["preheat","Preheat",0,6,2,4,2,8,2,1,2,"",""],
+  ["ams","Multi-Filament System Status",0,2,2,2,2,8,4,1,1,"ams_slot_count",""],
+  ["bypass","Bypass",0,2,2,1,1,64,64,1,1,"ams_supports_bypass",""],
+  ["active_spool","Active Spool",0,2,2,1,1,8,4,1,1,"",""],
+  ["filament","Filament Sensor",1,2,2,1,1,64,64,1,1,"filament_sensor_count",""],
+  ["filament_ops","Filament Operations",0,2,2,1,1,64,64,1,1,"","m"],
+  ["humidity","Humidity",0,2,2,1,1,64,64,1,1,"humidity_sensor_count",""],
+  ["width_sensor","Width Sensor",0,2,2,1,1,64,64,1,1,"width_sensor_count",""],
+  ["favorite_macro","Macro Button",0,2,2,1,1,64,64,1,1,"","m"],
+  ["macros","Macros",0,2,2,1,1,64,64,1,1,"",""],
+  ["motion","Motion",0,2,2,1,1,64,64,1,1,"","m"],
+  ["clock","Digital Clock",0,4,2,2,2,6,6,1,1,"","s"],
+  ["host_health","Host Health",0,4,2,1,1,8,8,1,1,"perf_available",""],
+  ["control_buttons","Print Controls",0,4,2,2,2,8,4,2,2,"",""],
+  ["job_queue","Job Queue",0,4,4,2,1,8,6,1,1,"printer_has_job_queue",""],
+  ["speed_flow","Speed / Flow",0,4,2,1,1,8,4,1,1,"",""],
+  ["exclude_map","Exclude Objects",0,4,4,1,1,8,6,1,1,"printer_has_exclude_object",""],
+  ["dryer","Filament Dryer",0,2,2,1,1,6,8,1,1,"home_dryer_available",""],
+  ["z_offset","Z-Offset",0,4,2,1,1,8,4,1,1,"",""],
+  ["bed_mesh_tile","Bed Mesh",0,4,4,1,1,12,8,1,1,"printer_has_bed_mesh",""],
+  ["toolhead","Toolhead",0,4,4,1,1,8,8,1,1,"","b"],
+  ["tips","Tips",1,8,4,4,2,64,4,1,1,"","s"],
+  ["clog_detection","Clog Detection",0,4,2,4,2,8,4,1,1,"clog_meter_mode",""],
+  ["filament_buffer","Filament Buffer",0,2,2,2,2,4,2,2,2,"buffer_present",""],
+  ["display_message","Printer Message",0,4,2,2,1,64,6,1,1,"",""],
+  ["print_stats","Print Stats",0,4,4,2,1,6,4,1,1,"",""],
+  ["maintenance","Maintenance",0,2,2,1,1,8,4,1,1,"",""],
+  ["gcode_console","GCode Console",0,4,4,1,2,64,64,1,1,"","b"],
+  ["camera","Camera",0,4,4,2,2,8,6,1,1,"","b"],
+  ["notifications","Notifications",1,2,2,1,1,64,64,1,1,"","s"],
+];
+const CATALOG = {};
+for (const r of CATALOG_ROWS) {
+  CATALOG[r[0]] = { id: r[0], name: r[1], en: !!r[2], dc: r[3], dr: r[4], minc: r[5], minr: r[6],
+    maxc: r[7], maxr: r[8], stepc: r[9], stepr: r[10], gate: r[11],
+    screen: r[12].includes("s"), multi: r[12].includes("m"), build: r[12].includes("b") };
+}
+// Icons: HelixScreen icon names -> codepoints (include/ui_icon_codepoints.h, helixscreen 392b726bf6).
+// F0000+ are Material Design Icons; FE000+ are HelixScreen's own icons (embedded font below).
+const ICON_CP = {"alert":"F0026","alert_circle":"F0028","alert_octagon":"F0029","alpha_a_circle":"F0BEC","animation":"F05D8","animation_play":"F093A","archive_arrow_down":"F1259","arrow_down":"F0045","arrow_down_bold":"F072E","arrow_expand_down":"F0796","arrow_expand_up":"F0799","arrow_left":"F004D","arrow_left_bold":"F0731","arrow_left_right":"F0E73","arrow_left_thick":"F004E","arrow_right":"F0054","arrow_right_bold":"F0734","arrow_up":"F005D","arrow_up_bold_circle":"F005F","arrow_up_circle":"F0CE1","arrow_up_down":"F0E79","arrow_up_right":"F17BF","axis_arrow":"F0D49","axis_x_arrow":"F0D4C","axis_y_arrow":"F0D51","axis_z_arrow":"F0D55","back":"F0141","backspace":"F0B5C","bed":"F02E3","bell":"F009A","block_helper":"F00AD","bluetooth":"F00AF","bluetooth_connect":"F00B1","book":"F05DA","bug":"F00E4","camera_timer":"F0109","cancel":"F073A","cash":"F0114","chart_line":"F012A","check":"F012C","check_bold":"F0E1E","check_box":"F0132","check_box_outline_blank":"F0131","check_circle":"F05E1","chevron_down":"F0140","chevron_left":"F0141","chevron_right":"F0142","chevron_up":"F0143","circle_medium":"F09DE","clock":"F0150","close":"F0156","close_circle":"F0159","code_braces":"F0169","code_tags":"F0174","cog":"F0493","cog_outline":"F08BB","cog_refresh":"F145E","console":"F018D","content_copy":"F018F","content_cut":"F0190","content_paste":"F0192","coolant_temperature":"F03C8","cooldown":"F0717","crosshairs_gps":"F01A4","cube":"F01A7","cube_outline":"F01A7","cursor_move":"F01BE","dashboard":"F056E","database":"F01BC","debug_step_over":"F01B7","delete":"F01B4","dots_vertical":"F01D9","download":"F01DA","eject":"F01EA","electric_switch":"F0E9F","engine":"F01FA","engine_off":"F0A46","ethernet":"F0200","expand_all":"F004C","eye":"F0208","eye_off":"F0209","fan":"F0210","fan_off":"F081D","filament":"FE001","filament_alert":"FE003","filament_outline":"FE002","filament_sensor":"F0E5B","filament_sensor_alert":"F11C0","filter":"F0232","fine_tune":"F062E","fire":"F0238","flash":"F0241","folder":"F024B","folder_arrow_up":"F19F0","folder_home":"F10B5","folder_open":"F0770","folder_upload":"F0259","fridge_industrial":"F15EE","gauge":"F029A","grid_large":"F0758","grid_off":"F02C2","grid_view":"F0570","hand":"F182D","heat_wave":"F1A45","heater":"F18B8","help":"F0625","help_circle":"F02D7","home":"F02DC","home_import":"F0F9C","home_outline":"F06A1","home_thermometer":"F0F54","hourglass":"F051F","image_area":"F02EB","image_broken_variant":"F02EE","inbox_outline":"F1274","infinity":"F06E4","info":"F02FC","info_circle":"F02FC","info_outline":"F02FD","inputshaper":"F095B","inventory":"F03D6","keyboard":"F030C","lan":"F0317","layers":"F0328","leaf":"F032A","led_strip":"F07D6","light":"F0335","light_off":"F0E4F","lightbulb_on":"F06E8","lightbulb_on_10":"F1A4E","lightbulb_on_20":"F1A4F","lightbulb_on_30":"F1A50","lightbulb_on_40":"F1A51","lightbulb_on_50":"F1A52","lightbulb_on_60":"F1A53","lightbulb_on_70":"F1A54","lightbulb_on_80":"F1A55","lightbulb_on_90":"F1A56","lightbulb_outline":"F0336","link":"F0339","list":"F0279","lock":"F033E","lock_open":"F0FC6","magnet":"F0347","magnify":"F0349","magnify_scan":"F1276","message":"F0369","minus":"F0374","move":"F004C","network":"F0200","nfc_variant":"F0398","notifications":"F009A","nozzle":"F0E5B","nozzle_alert":"F11C0","nozzle_outline":"F0E5C","palette":"F03D8","pause":"F03E4","pencil":"F03EB","play":"F040A","play_circle":"F040C","plus":"F0415","power":"F0425","power_cycle":"F0901","power_off":"F0902","power_on":"F0903","power_plug":"F06A5","power_plug_battery":"F1C3B","power_plug_off":"F06A6","power_plug_outline":"F1425","power_socket":"F0427","power_socket_au":"F0905","power_socket_ch":"F0FB3","power_socket_de":"F1107","power_socket_eu":"F07E7","power_socket_fr":"F1108","power_socket_it":"F14FF","power_socket_jp":"F1109","power_socket_uk":"F07E8","power_socket_us":"F07E9","power_standby":"F0906","print":"F042A","printer":"F042A","printer_3d":"F042B","progress_clock":"F0996","prohibited":"F00AD","puzzle_outline":"F0A66","qrcode_scan":"F0433","question_circle":"F02D7","rabbit":"F0907","radiator":"F0438","redo":"F044E","refresh":"F0450","remote_desktop":"F08B9","restart":"F0709","resume":"F040C","robot":"F06A9","rotate_3d":"F0EC7","rotate_left":"F0465","rotate_right":"F0467","router":"F0469","ruler":"F046D","script_text":"F0BC2","sd":"F0479","send":"F048A","sensor":"F0D91","settings":"F0493","settings_outline":"F08BB","sine_wave":"F095B","sleep":"F04B2","source_branch":"F062C","speed":"F04C5","speed_down":"F0F86","speed_up":"F0F85","spirit_level":"F14F1","spoolman":"FE000","star":"F04CE","star_outline":"F04D2","stop":"F04DB","swap_horizontal":"F04E1","swap_vertical":"F04E2","sync":"F04E6","sysinfo":"F02FC","target":"F04FE","television_classic":"F07F4","thermometer":"F050F","thermometer_lines":"F0510","thermometer_minus":"F0E04","thermometer_off":"F1531","thermometer_plus":"F0E05","thermometer_probe":"F1B2B","toolbox_outline":"F09AD","tortoise":"F0D3B","toy_brick_outline":"F128D","train_flatbed":"F1B35","translate":"F05CA","trash_can_outline":"F0A7A","tray_arrow_up":"F011D","triangle_exclamation":"F0026","tune":"F062E","tune_variant":"F1542","tune_vertical_variant":"F1543","undo":"F054C","update":"F06B0","usb":"F0553","vibrate":"F0566","video":"F0567","video_off":"F0568","view_dashboard":"F056E","view_grid":"F0570","view_list":"F0572","volume_high":"F057E","volume_low":"F0580","volume_off":"F0581","water":"F058C","waveform":"F147D","webcam":"F05A0","weight":"F05A1","wifi":"F05A9","wifi_alert":"F16B5","wifi_check":"F16BD","wifi_lock":"F16BF","wifi_off":"F05AA","wifi_strength_1":"F091F","wifi_strength_1_alert":"F0920","wifi_strength_1_lock":"F0921","wifi_strength_2":"F0922","wifi_strength_2_lock":"F0924","wifi_strength_3":"F0925","wifi_strength_3_lock":"F0927","wifi_strength_4":"F0928","wifi_strength_4_lock":"F092A","wrench":"F1323","xmark":"F0156","z_closer":"F072E","z_farther":"F0737"};
+// Default icon per widget (src/system/panel_widget_registry.cpp).
+const WIDGET_ICON = {"printer_image":"rotate_3d","print_status":"printer_3d","shutdown":"power","lock":"lock","power_device":"power_cycle","network":"wifi_strength_4","firmware_restart":"cog_refresh","tool_switcher":"arrow_left_right","led":"lightbulb_outline","led_controls":"led_strip","fan_stack":"fan","fan":"fan","temperature":"thermometer","nozzle_temps":"thermometer","bed_temperature":"radiator","chamber_temperature":"fridge_industrial","temp_stack":"thermometer","thermistor":"thermometer","temp_graph":"chart_line","preheat":"heat_wave","ams":"filament","bypass":"source_branch","active_spool":"inventory","filament":"filament_sensor_alert","filament_ops":"filament","humidity":"water","width_sensor":"ruler","favorite_macro":"play","macros":"script_text","motion":"cursor_move","clock":"clock","host_health":"gauge","control_buttons":"pause","job_queue":"progress_clock","speed_flow":"speed","exclude_map":"debug_step_over","dryer":"heat_wave","z_offset":"axis_z_arrow","bed_mesh_tile":"grid_large","toolhead":"axis_arrow","tips":"help_circle","clog_detection":"gauge","filament_buffer":"arrow_up_down","display_message":"message","print_stats":"printer_3d","maintenance":"wrench","gcode_console":"console","camera":"webcam","notifications":"notifications"};
+function glyph(cp) { return cp ? String.fromCodePoint(parseInt(cp, 16)) : ""; }
+function iconFor(w) {
+  const cfgIcon = w && w.config && typeof w.config.icon === "string" ? w.config.icon : "";
+  const id = typeof w === "string" ? w : w.id;
+  return glyph(ICON_CP[cfgIcon] || ICON_CP[WIDGET_ICON[id.split(":")[0]]] || ICON_CP.puzzle || "");
+}
+
+// Unknown ids (plugin widgets): 2x2 default, whole-cell steps.
+function def(id) {
+  const base = id.split(":")[0];
+  return CATALOG[base] || { id: base, name: base + " (unknown/plugin)", en: false, dc: 2, dr: 2,
+    minc: 2, minr: 2, maxc: 64, maxr: 64, stepc: 2, stepr: 2, gate: "", screen: false, multi: false, build: false, unknown: true };
+}
+function displayName(id) {
+  const d = def(id); const n = id.includes(":") ? " #" + id.split(":")[1] : "";
+  return d.name + n;
+}
+
+// Home-grid content boxes measured by HelixScreen (tests/test_helpers/measured_grids.h),
+// except entries marked est (worked out from the grid formula, not measured).
+// printers: who typically has this panel, from HelixScreen's build targets and printer
+// database plus panels read on real printers. "(any)" entries are generic screens.
+const SCREENS = [
+  { key: "480x272", w: 480, h: 272, cw: 430, ch: 264, gap: 2, cols: 12, rows: 8, size: "Micro",
+    printers: ["FLSUN T1 Pro", "Elegoo Centauri Carbon", "Creality Ender-3 V3 KE", "Sovol SV06 ACE", "Sovol SV06 Plus ACE", "Qidi Q2", "4.3\" Pi screens (any)"] },
+  { key: "480x320", w: 480, h: 320, cw: 418, ch: 312, gap: 2, cols: 10, rows: 8, size: "Tiny",
+    printers: ["Snapmaker U1", "3.5\" Pi screens (any)"] },
+  { key: "480x400", w: 480, h: 400, cw: 410, ch: 390, gap: 4, cols: 10, rows: 10, size: "Small", est: true,
+    printers: ["Creality K1", "Creality K1C", "Creality K1 Max", "Creality K1 SE"] },
+  { key: "800x480", w: 800, h: 480, cw: 710, ch: 466, gap: 5, cols: 12, rows: 8, size: "Medium",
+    printers: ["FlashForge Adventurer 5M", "FlashForge Adventurer 5M Pro", "FlashForge Adventurer 5X", "FlashForge Creator 5 Pro", "Creality Ender-3 V3", "5\" and 7\" Pi screens (any)"] },
+  { key: "1024x600", w: 1024, h: 600, cw: 904, ch: 584, gap: 10, cols: 16, rows: 10, size: "Large",
+    printers: ["7\" HDMI screens, e.g. BTT HDMI7 (any)"] },
+  { key: "1280x720", w: 1280, h: 720, cw: 1128, ch: 700, gap: 10, cols: 16, rows: 10, size: "XLarge",
+    printers: ["HDMI screens and monitors (any)"] },
+  { key: "1920x1080", w: 1920, h: 1080, cw: 1720, ch: 1056, gap: 12, cols: 24, rows: 14, size: "XXLarge",
+    printers: ["HDMI monitors (any)"] },
+  { key: "320x240", w: 320, h: 240, cw: 270, ch: 232, gap: 2, cols: 8, rows: 6, size: "Micro",
+    printers: ["Creality Hi"] },
+  { key: "480x800", w: 480, h: 800, cw: 466, ch: 664, gap: 5, cols: 8, rows: 12, size: "Portrait",
+    printers: ["Creality K2", "Creality K2 Plus", "Creality K2 Pro"] },
+  { key: "272x480", w: 272, h: 480, cw: 264, ch: 394, gap: 2, cols: 8, rows: 12, size: "Portrait",
+    printers: ["4.3\" screens mounted upright (any)"] },
+];
+// Matches a model name or hostname ("FLSUN T1 Pro", "FLSunT1Pro") to a screen.
+function screenForModel(model) {
+  if (!model) return null;
+  const compact = (t) => t.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const m = compact(model);
+  let best = null, bestLen = 0;
+  for (const s of SCREENS) for (const p of s.printers) {
+    if (p.includes("(any)")) continue;
+    const full = compact(p), noBrand = compact(p.split(" ").slice(1).join(" "));
+    for (const n of [full, noBrand]) if (n.length >= 3 && m.startsWith(n) && n.length > bestLen) { best = s; bestLen = n.length; }
+  }
+  return best;
+}
+
+// Keys HelixScreen's write_to() owns and erases before writing a home node.
+const OWNED_KEYS = ["anchors", "default", "layout_units", "legacy_rows", "grid", "parked_grids"];
+
+// ---------------------------------------------------------------------------
+// Printers (per browser)
+// ---------------------------------------------------------------------------
+// Built-in templates. A printers.json next to index.html (same shape, not in git)
+// replaces them, so a deployment can ship its own printer list.
+let DEFAULT_PRINTERS = [
+  { name: "FLSUN T1 Pro", url: "http://flsun-t1.local:7125", screen: "480x272", platform: "flsun_t1",
+    ssh: "root@flsun-t1.local", path: "/home/pi/helixscreen/config/settings.json", cfgPath: "" },
+  { name: "Snapmaker U1", url: "http://snapmaker-u1.local:7125", screen: "480x320", platform: "snapmaker_u1",
+    ssh: "root@snapmaker-u1.local", path: "/home/lava/printer_data/config/helixscreen/settings.json", cfgPath: "helixscreen/settings.json" },
+];
+const PLATFORMS = {
+  flsun_t1: {
+    name: "FLSUN T1 (HelixScreen started by startboot.sh)",
+    stop: "systemctl stop flsun-screen 2>/dev/null; pkill -f '/home/pi/helixscreen/bi[n]/'; sleep 3",
+    start: "systemctl reset-failed flsun-screen 2>/dev/null; systemd-run --unit=flsun-screen -p RemainAfterExit=yes /bin/sh -c '. /etc/profile; exec \"$0\"' /home/pi/qt/out_linux/startboot.sh",
+  },
+  snapmaker_u1: {
+    name: "Snapmaker U1 (helixscreen.init)",
+    stop: "/userdata/helixscreen/config/helixscreen.init stop; sleep 2",
+    start: "/userdata/helixscreen/config/helixscreen.init start",
+  },
+  generic_init: {
+    name: "Generic install (helixscreen.init in the install folder, or systemd)",
+    stop: "",
+    start: "",
+  },
+};
+// Stop/start commands for a printer. Generic installs use the install folder's
+// helixscreen.init when we know the folder, else systemd, else any init script.
+function platformCmds(pr) {
+  const p = PLATFORMS[pr.platform] || PLATFORMS.generic_init;
+  if (p.stop) return p;
+  const init = pr.install ? pr.install.replace(/\/$/, "") + "/config/helixscreen.init" : "";
+  const any = (verb) => (init ? `${init} ${verb}` : `systemctl ${verb} helixscreen 2>/dev/null || for f in /etc/init.d/*helixscreen*; do $f ${verb}; done`);
+  return { name: p.name, stop: any("stop") + "; sleep 2", start: any("start") };
+}
+function store(k, v) {
+  try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  if (k === "hle.printers") wsWrite(v);  // the shared list follows every change here
+}
+function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+// --- Workshop printers -----------------------------------------------
+// One printer list for the online tools on this site (HelixScreen Layout
+// Editor, Printer Plugins Manager, PrintWarden Lite), kept in this browser:
+// localStorage "workshop.printers" = [{name, url}], url = the printer's
+// Moonraker. A printer added, renamed or removed in one tool is the same in
+// the others; each tool keeps its own extra settings per printer, matched by
+// url. The first time, the tools' own older lists are merged into it.
+const WS_KEY = "workshop.printers";
+function wsNorm(u) {
+  try { const x = new URL(u); return `${x.protocol}//${x.hostname}:${x.port || (x.protocol === "https:" ? "443" : "80")}`; }
+  catch (e) { return String(u || "").trim().replace(/\/+$/, ""); }
+}
+function wsRead() {
+  try { const v = JSON.parse(localStorage.getItem(WS_KEY)); return Array.isArray(v) ? v.filter((p) => p && typeof p.url === "string" && p.url) : null; }
+  catch (e) { return null; }
+}
+// Writes the list; an entry without a name keeps the name already saved for its url.
+// By default it only adds printers and updates names: a tool's copy may be out of
+// date (another tool or tab added a printer meanwhile), and must never drop those.
+// replace = true makes the list exactly this one, for the user removing a printer.
+function wsWrite(list, replace = false) {
+  const cur = wsRead() || [];
+  const old = new Map(cur.map((p) => [p.url, p.name]));
+  const seen = new Set(), out = [];
+  const given = new Map();
+  for (const p of list || []) {
+    const url = wsNorm(p.url);
+    if (!/^https?:\/\/[^/:]+:\d+$/.test(url) || given.has(url)) continue;  // half-typed addresses stay out
+    given.set(url, (p.name || "").trim());
+  }
+  if (!replace) for (const p of cur) { seen.add(p.url); out.push({ name: given.get(p.url) || p.name || "", url: p.url }); }
+  for (const [url, name] of given) {
+    if (seen.has(url)) continue;
+    seen.add(url);
+    out.push({ name: name || old.get(url) || "", url });
+  }
+  const text = JSON.stringify(out);
+  try { if (localStorage.getItem(WS_KEY) !== text) localStorage.setItem(WS_KEY, text); } catch (e) {}
+  return out;
+}
+// The shared list; the first time, made from the tools' own older lists.
+function wsShared() {
+  const cur = wsRead();
+  if (cur) return cur;
+  const get = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const all = [...get("hle.printers"), ...get("hpm.printers"),
+    ...get("printermonitor.printers").filter((p) => p && p.host).map((p) => ({ name: p.name, url: `http://${p.host}:7125` }))]
+    .filter((p) => p && typeof p.url === "string" && /^https?:\/\/[^/]+/.test(p.url));
+  return all.length ? wsWrite(all) : [];
+}
+// Another tab changed the list.
+function wsOnChange(cb) { window.addEventListener("storage", (e) => { if (e.key === WS_KEY) cb(wsRead() || []); }); }
+
+// The shared list, with this editor's own settings per printer (screen, ssh, paths), matched by url.
+function hleMerge(shared) {
+  const own = load("hle.printers", []) || [];
+  return shared.map((sp) => {
+    const o = own.find((x) => x && wsNorm(x.url) === sp.url) || {};
+    return { screen: "", platform: "generic_init", ssh: "", path: "", cfgPath: "", ...o, name: sp.name || o.name || "", url: sp.url };
+  });
+}
+const sharedAtStart = wsShared();
+let printers = sharedAtStart.length ? hleMerge(sharedAtStart) : (load("hle.printers", null) || structuredClone(DEFAULT_PRINTERS));
+let printerIdx = Math.min(load("hle.printerIdx", 0), printers.length - 1);
+
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+const S = {
+  doc: null,          // full settings.json (when opened)
+  docName: "",
+  printerKey: null,   // key under doc.printers
+  home: null,         // original home node (kept to preserve unknown keys)
+  pages: [],          // [{id, widgets:[{id,enabled,col,row,colspan,rowspan,config?}]}]
+  mainPage: 0,
+  nextPageId: 1,
+  screen: SCREENS[0],
+  page: 0,
+  sel: null,
+  objects: null,      // Set of Klipper object names (when read from printer)
+  source: "",
+  history: [],
+};
+
+const $ = (id) => document.getElementById(id);
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+// Messages live in the footer; showing or hiding it changes the space the preview scales into.
+function setFooter(show) {
+  if ($("footer").hidden === !show) return;
+  $("footer").hidden = !show;
+  if (S.pages.length) renderGrid();
+}
+function msg(text, kind = "") {
+  const d = document.createElement("div"); d.className = "msg " + kind; d.textContent = text;
+  $("msgs").prepend(d);
+  while ($("msgs").children.length > 6) $("msgs").lastChild.remove();
+  setFooter(true);
+}
+function clearMsgs() { $("msgs").innerHTML = ""; setFooter(false); }
+
+function snapshot() { return JSON.stringify({ pages: S.pages, mainPage: S.mainPage, nextPageId: S.nextPageId, page: S.page }); }
+function pushHistory() { S.history.push(snapshot()); if (S.history.length > 100) S.history.shift(); $("btnUndo").disabled = false; }
+function undo() {
+  const s = S.history.pop(); if (!s) return;
+  const o = JSON.parse(s); S.pages = o.pages; S.mainPage = o.mainPage; S.nextPageId = o.nextPageId; S.page = Math.min(o.page, S.pages.length - 1);
+  S.sel = null; $("btnUndo").disabled = !S.history.length; render();
+}
+
+// ---------------------------------------------------------------------------
+// Layout parsing / normalising
+// ---------------------------------------------------------------------------
+function parseGrid(sig) { const m = /^(\d+)x(\d+)$/.exec(sig || ""); return m ? { cols: +m[1], rows: +m[2] } : null; }
+
+function normWidget(w) {
+  if (!w || typeof w.id !== "string" || typeof w.enabled !== "boolean") return null;
+  const d = def(w.id);
+  const o = { id: w.id, enabled: w.enabled,
+    col: Number.isInteger(w.col) ? w.col : -1, row: Number.isInteger(w.row) ? w.row : -1,
+    colspan: Number.isInteger(w.colspan) && w.colspan > 0 ? w.colspan : d.dc,
+    rowspan: Number.isInteger(w.rowspan) && w.rowspan > 0 ? w.rowspan : d.dr };
+  if (w.config && typeof w.config === "object" && Object.keys(w.config).length) o.config = w.config;
+  return o;
+}
+
+function loadHome(home, fromLabel) {
+  S.home = home ? structuredClone(home) : {};
+  const pages = Array.isArray(home && home.pages) ? home.pages : [];
+  S.pages = [];
+  for (const p of pages) {
+    if (!p || typeof p !== "object") continue;
+    const seen = new Set(); const widgets = [];
+    for (const w of (Array.isArray(p.widgets) ? p.widgets : [])) {
+      const n = normWidget(w); if (!n || seen.has(n.id)) continue; seen.add(n.id); widgets.push(n);
+    }
+    S.pages.push({ id: typeof p.id === "string" ? p.id : "page_" + S.pages.length, widgets });
+  }
+  if (!S.pages.length) S.pages.push({ id: "main", widgets: [] });
+  S.mainPage = Number.isInteger(home && home.main_page_index) && home.main_page_index < S.pages.length ? home.main_page_index : 0;
+  S.nextPageId = Number.isInteger(home && home.next_page_id) && home.next_page_id > 0 ? home.next_page_id : S.pages.length;
+  S.page = 0; S.sel = null; S.history = []; $("btnUndo").disabled = true; S.loaded = true;
+
+  const grid = parseGrid(home && home.grid);
+  if (home && home.layout_units === "cells_v21") msg("This layout uses pre-v22 cell coordinates (cells_v21). Open it once on the printer's current HelixScreen so it converts, then load it again.", "bad");
+  if (home && home.default && !home.grid) msg("This is HelixScreen's unedited default layout; positions may not be resolved yet.", "warn");
+  if (grid && (grid.cols !== S.screen.cols || grid.rows !== S.screen.rows)) {
+    const match = SCREENS.find((s) => s.cols === grid.cols && s.rows === grid.rows);
+    if (fromLabel && match && match !== S.screen && !printerScreenFixed()) { S.screen = match; $("screenSel").value = match.key; }
+    if (grid.cols !== S.screen.cols || grid.rows !== S.screen.rows) {
+      portAll(grid, S.screen);
+      msg(`Layout was saved for a ${home.grid} grid; converted to ${S.screen.cols}x${S.screen.rows} for ${S.screen.key}. Check positions.`, "warn");
+    }
+  } else if (!grid && pages.length) {
+    msg("Layout has no grid stamp; assuming it matches the selected screen.", "warn");
+  }
+  validateAll(true);
+  render();
+}
+function printerScreenFixed() { return !!(printers[printerIdx] && printers[printerIdx].screen); }
+
+// Simple port between grids: scale boundaries to whole cells, re-place, unplace collisions.
+function portAll(from, to) {
+  const sc = (v, a, b) => Math.max(0, Math.min(b, Math.round((v * b) / a / 2) * 2));
+  const bumped = [];
+  for (const p of S.pages) {
+    const placed = [];
+    for (const w of p.widgets) {
+      if (!(w.enabled && w.col >= 0 && w.row >= 0)) continue;
+      const d = def(w.id);
+      let c0 = sc(w.col, from.cols, to.cols), c1 = sc(w.col + w.colspan, from.cols, to.cols);
+      let r0 = sc(w.row, from.rows, to.rows), r1 = sc(w.row + w.rowspan, from.rows, to.rows);
+      if (c1 <= c0) c1 = c0 + Math.max(d.minc, d.stepc);
+      if (r1 <= r0) r1 = r0 + Math.max(d.minr, d.stepr);
+      w.colspan = clampSpan(c1 - c0, d.minc, d.maxc, d.stepc, to.cols);
+      w.rowspan = clampSpan(r1 - r0, d.minr, d.maxr, d.stepr, to.rows);
+      w.col = Math.max(0, Math.min(c0, to.cols - w.colspan));
+      w.row = Math.max(0, Math.min(r0, to.rows - w.rowspan));
+      if (placed.some((o) => overlaps(o, w))) { w.col = -1; w.row = -1; bumped.push(displayName(w.id)); } else placed.push(w);
+    }
+  }
+  if (bumped.length) msg(`No room after converting: ${bumped.join(", ")}. Add them again from the list, or HelixScreen will auto-place them.`, "warn");
+}
+function clampSpan(v, min, max, step, gridN) {
+  v = Math.ceil(v / step) * step;
+  return Math.max(Math.max(min, step), Math.min(v, max, gridN - (gridN % step)));
+}
+function overlaps(a, b) {
+  return a.col < b.col + b.colspan && b.col < a.col + a.colspan && a.row < b.row + b.rowspan && b.row < a.row + a.rowspan;
+}
+function isPlaced(w) { return w.enabled && w.col >= 0 && w.row >= 0; }
+
+// Returns list of problems for a widget at its current position on page p.
+function problems(w, p) {
+  const d = def(w.id), g = S.screen, out = [];
+  if (!isPlaced(w)) return out;
+  if (w.col % d.stepc || w.row % d.stepr) out.push("position not on its snap step");
+  if (w.colspan % d.stepc || w.rowspan % d.stepr) out.push("size not on its snap step");
+  if (w.colspan < d.minc || w.rowspan < d.minr) out.push(`smaller than minimum ${d.minc}x${d.minr}`);
+  if (w.colspan > d.maxc || w.rowspan > d.maxr) out.push(`larger than maximum ${d.maxc}x${d.maxr}`);
+  if (w.col + w.colspan > g.cols || w.row + w.rowspan > g.rows) out.push("outside the grid");
+  for (const o of p.widgets) if (o !== w && isPlaced(o) && overlaps(o, w)) out.push("overlaps " + displayName(o.id));
+  return out;
+}
+function validateAll(report) {
+  let n = 0;
+  S.pages.forEach((p, i) => p.widgets.forEach((w) => { const pr = problems(w, p); if (pr.length) { n++; if (report) msg(`Page ${i + 1}: ${displayName(w.id)}: ${pr.join(", ")}. HelixScreen would move or shrink it.`, "warn"); } }));
+  return n;
+}
+
+// Hardware gates we can answer from Klipper's object list. true / false / null (unknown).
+function gateState(gate) {
+  if (!gate || !S.objects) return null;
+  const o = [...S.objects];
+  const has = (re) => o.some((n) => re.test(n));
+  switch (gate) {
+    case "printer_has_bed_mesh": return has(/^bed_mesh$/);
+    case "printer_has_exclude_object": return has(/^exclude_object$/);
+    case "filament_sensor_count": return has(/^(filament_switch_sensor|filament_motion_sensor) /) || (has(/^filament_detect$/) ? true : false);
+    case "temp_sensor_count": return has(/^temperature_sensor /);
+    case "printer_has_chamber": return has(/chamber/i);
+    case "led_controllable": case "led_has_devices": return has(/^(led|neopixel|dotstar|pca9533|pca9632) /) ? true : null;
+    case "ams_slot_count": case "ams_supports_bypass": return has(/^(AFC|mmu|AFC_stepper .*|filament_detect)$/) ? true : null;
+    default: return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+function curPage() { return S.pages[S.page]; }
+let geo = null;
+// ui_xml/navigation_bar.xml: nav_width_<tier> and the five buttons.
+const NAV_WIDTH = { micro: 42, tiny: 54, small: 76, medium: 104, large: 132, xlarge: 148, xxlarge: 176 };
+const NAV_ITEMS = [
+  { id: "home", name: "Home", icon: "home_outline", active: "home" },
+  { id: "controls", name: "Controls", icon: "fine_tune" },
+  { id: "filament", name: "Filament", icon: "filament_outline" },
+  { id: "settings", name: "Settings", icon: "settings_outline" },
+  { id: "advanced", name: "More", icon: "dots_vertical" },
+];
+function tierOf(s) {
+  const n = Math.min(s.w, s.h);
+  return n <= 272 ? "micro" : n <= 390 ? "tiny" : n <= 460 ? "small" : n <= 550 ? "medium" : n <= 700 ? "large" : n <= 1000 ? "xlarge" : "xxlarge";
+}
+
+function render() {
+  renderPages(); renderGrid(); renderPalette(); renderInspector(); renderCopyHelp();
+  $("btnExport").disabled = !S.doc;
+  $("btnExport").title = S.doc ? "" : "Open the printer's settings.json first (exporting needs the whole file).";
+  const pr = printers[printerIdx], can = canApply(pr);
+  $("btnApply").disabled = !can || !S.loaded;
+  $("btnApply").title = can ? "Stop HelixScreen, back up and replace settings.json, start it again, all through Moonraker."
+    : "This printer needs the manual copy: Moonraker can't see settings.json or can't stop/start HelixScreen (see Printers…).";
+}
+function canApply(pr) { return !!(pr && pr.cfgPath && pr.service); }
+
+function renderPages() {
+  const el = $("pages"); el.innerHTML = "";
+  S.pages.forEach((p, i) => {
+    const b = document.createElement("button");
+    b.textContent = (i === S.mainPage ? "★ " : "") + "Page " + (i + 1);
+    b.title = p.id + (i === S.mainPage ? " (main page)" : "");
+    if (i === S.page) b.className = "active";
+    b.onclick = () => { S.page = i; S.sel = null; render(); };
+    el.appendChild(b);
+  });
+  const add = document.createElement("button"); add.textContent = "+ Page"; add.disabled = S.pages.length >= 8;
+  add.onclick = () => { pushHistory(); S.pages.push({ id: "page_" + S.nextPageId++, widgets: [] }); S.page = S.pages.length - 1; S.sel = null; render(); };
+  el.appendChild(add);
+  const main = document.createElement("button"); main.textContent = "Set as main"; main.disabled = S.page === S.mainPage;
+  main.onclick = () => { pushHistory(); S.mainPage = S.page; render(); };
+  el.appendChild(main);
+  const del = document.createElement("button"); del.textContent = "Delete page"; del.disabled = S.page === 0 || S.pages.length < 2;
+  del.title = "Page 1 holds HelixScreen's built-in widget list and cannot be deleted.";
+  del.onclick = () => {
+    if (!confirm("Delete page " + (S.page + 1) + "?")) return;
+    pushHistory(); S.pages.splice(S.page, 1);
+    if (S.mainPage === S.page) S.mainPage = 0; else if (S.mainPage > S.page) S.mainPage--;
+    S.page = Math.max(0, S.page - 1); S.sel = null; render();
+  };
+  el.appendChild(del);
+}
+
+function renderGrid() {
+  const g = S.screen;
+  // Scale the panel to the space left in the middle column (both axes).
+  const c = $("center");
+  const availW = (c.clientWidth || 800) - 36;
+  const availH = (c.clientHeight || 600) - 24 - $("pages").offsetHeight - 10 - $("gridInfo").offsetHeight - 14;
+  const zoom = Math.max(0.5, Math.min(availW / g.w, availH / g.h));
+  const panel = $("panel"), grid = $("grid");
+  panel.style.width = g.w * zoom + 4 + "px"; panel.style.height = g.h * zoom + 4 + "px";
+  // HelixScreen's navigation bar: left in landscape, along the bottom in portrait.
+  const navW = NAV_WIDTH[tierOf(g)], portrait = g.w / g.h < 0.8;
+  const nav = $("navbar");
+  Object.assign(nav.style, portrait
+    ? { left: 0, right: 0, top: "auto", bottom: 0, width: "auto", height: navW * zoom + "px", flexDirection: "row", borderRight: "none", borderTop: "1px solid #222" }
+    : { left: 0, top: 0, bottom: 0, right: "auto", width: navW * zoom + "px", height: "auto", flexDirection: "column", borderRight: "1px solid #222", borderTop: "none" });
+  const icPx = Math.max(12, Math.min(navW * 0.5, (portrait ? g.w : g.h) / 7) * zoom);
+  nav.innerHTML = NAV_ITEMS.map((n, i) =>
+    `<button class="navbtn${i === 0 ? " active" : ""}" data-nav="${i}" title="${esc(n.name)}"><span class="ic" style="font-size:${icPx}px">${glyph(ICON_CP[i === 0 ? n.active : n.icon])}</span></button>`).join("");
+  nav.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => {
+    const n = NAV_ITEMS[+b.dataset.nav];
+    if (n.id !== "home") msg(`${n.name} is a fixed screen in HelixScreen: only the Home screen has a layout you can change. Its extra pages (the dots under the Home screen on the printer) are the Page tabs above.`, "warn");
+  });
+  const gx = (portrait ? (g.w - g.cw) / 2 : navW + (g.w - navW - g.cw) / 2) * zoom;
+  const gy = (portrait ? (g.h - navW - g.ch) / 2 : (g.h - g.ch) / 2) * zoom;
+  grid.style.left = gx + "px"; grid.style.top = gy + "px";
+  grid.style.width = g.cw * zoom + "px"; grid.style.height = g.ch * zoom + "px";
+  const tw = (g.cw * zoom) / g.cols, th = (g.ch * zoom) / g.rows;
+  geo = { tw, th, zoom, gap: g.gap * zoom };
+  grid.innerHTML = "";
+  for (let c = 1; c < g.cols; c++) { const l = document.createElement("div"); l.className = "track-line" + (c % 2 ? "" : " cell"); Object.assign(l.style, { left: c * tw + "px", top: 0, width: "1px", height: "100%" }); grid.appendChild(l); }
+  for (let r = 1; r < g.rows; r++) { const l = document.createElement("div"); l.className = "track-line" + (r % 2 ? "" : " cell"); Object.assign(l.style, { top: r * th + "px", left: 0, height: "1px", width: "100%" }); grid.appendChild(l); }
+  const p = curPage();
+  for (const w of p.widgets) if (isPlaced(w)) grid.appendChild(makeTile(w, p));
+  const placed = p.widgets.filter(isPlaced).length;
+  $("gridInfo").textContent = `${g.key} — grid ${g.cols}x${g.rows} tracks (${g.cols / 2}x${g.rows / 2} cells) — ${placed} widgets on this page. Fine lines are half-cells.`;
+}
+
+function tileStyle(el, w) {
+  const { tw, th, gap } = geo;
+  Object.assign(el.style, { left: w.col * tw + gap / 2 + "px", top: w.row * th + gap / 2 + "px",
+    width: w.colspan * tw - gap + "px", height: w.rowspan * th - gap + "px" });
+}
+
+function makeTile(w, p) {
+  const d = def(w.id), el = document.createElement("div");
+  const pr = problems(w, p), gs = gateState(d.gate);
+  el.className = "tile" + (S.sel === w.id ? " sel" : "") + (gs === false ? " gated" : "") + (d.screen ? " screen" : "") + (pr.length ? " invalid" : "");
+  const fs = Math.max(9, Math.min(13, geo.th * 0.5));
+  el.style.fontSize = fs + "px";
+  const icSize = Math.max(12, Math.min(geo.tw * w.colspan, geo.th * w.rowspan) * 0.38);
+  const showName = geo.th * w.rowspan > icSize + fs * 1.4;
+  el.innerHTML = `<div class="ic" style="font-size:${icSize}px">${iconFor(w)}</div>` +
+    (showName ? `<div class="nm">${esc(displayName(w.id))}</div>` : "") +
+    `<div class="sz">${w.colspan}x${w.rowspan}</div><div class="handle"></div>`;
+  el.title = [displayName(w.id), w.id, pr.join("; "), gs === false ? "Printer may not have the hardware for this widget (HelixScreen shows it dimmed)." : "", d.screen ? "Screen-scoped widget." : ""].filter(Boolean).join("\n");
+  tileStyle(el, w);
+  el.addEventListener("pointerdown", (e) => startDrag(e, w, el, e.target.classList.contains("handle")));
+  return el;
+}
+
+// Drag / resize -------------------------------------------------------------
+let drag = null;
+function startDrag(e, w, el, resize) {
+  e.preventDefault(); el.setPointerCapture(e.pointerId);
+  S.sel = w.id; document.querySelectorAll(".tile.sel").forEach((t) => t.classList.remove("sel")); el.classList.add("sel"); renderInspector();
+  drag = { w, el, resize, x0: e.clientX, y0: e.clientY, orig: { col: w.col, row: w.row, colspan: w.colspan, rowspan: w.rowspan }, moved: false };
+  el.onpointermove = onDrag; el.onpointerup = endDrag; el.onpointercancel = endDrag;
+}
+function candidate(e) {
+  const { w, orig, resize, x0, y0 } = drag, d = def(w.id), g = S.screen;
+  const dc = Math.round((e.clientX - x0) / geo.tw), dr = Math.round((e.clientY - y0) / geo.th);
+  const c = { ...orig };
+  if (resize) {
+    c.colspan = Math.round((orig.colspan + dc) / d.stepc) * d.stepc;
+    c.rowspan = Math.round((orig.rowspan + dr) / d.stepr) * d.stepr;
+    c.colspan = Math.max(Math.max(d.minc, d.stepc), Math.min(c.colspan, d.maxc, g.cols - c.col));
+    c.rowspan = Math.max(Math.max(d.minr, d.stepr), Math.min(c.rowspan, d.maxr, g.rows - c.row));
+  } else {
+    c.col = Math.round((orig.col + dc) / d.stepc) * d.stepc;
+    c.row = Math.round((orig.row + dr) / d.stepr) * d.stepr;
+    c.col = Math.max(0, Math.min(c.col, g.cols - c.colspan));
+    c.row = Math.max(0, Math.min(c.row, g.rows - c.rowspan));
+  }
+  return c;
+}
+function onDrag(e) {
+  if (!drag) return;
+  const c = candidate(e); drag.moved = true;
+  const test = { ...drag.w, ...c };
+  const bad = curPage().widgets.some((o) => o !== drag.w && isPlaced(o) && overlaps(o, test));
+  tileStyle(drag.el, test);
+  drag.el.classList.toggle("invalid", bad);
+  drag.el.querySelector(".sz").textContent = `${c.colspan}x${c.rowspan}`;
+  drag.cand = bad ? null : c;
+}
+function endDrag() {
+  if (!drag) return;
+  const { w, cand, orig } = drag;
+  if (cand && (cand.col !== orig.col || cand.row !== orig.row || cand.colspan !== orig.colspan || cand.rowspan !== orig.rowspan)) {
+    pushHistory(); Object.assign(w, cand);
+  }
+  drag = null; render();
+}
+
+// Auto place: first free spot, top-left first. Tries default span, then minimum.
+function findSpot(p, cs, rs, d) {
+  const g = S.screen;
+  for (let r = 0; r + rs <= g.rows; r += d.stepr) for (let c = 0; c + cs <= g.cols; c += d.stepc) {
+    const t = { col: c, row: r, colspan: cs, rowspan: rs };
+    if (!p.widgets.some((o) => isPlaced(o) && overlaps(o, t))) return t;
+  }
+  return null;
+}
+function placeWidget(id) {
+  const p = curPage(), d = def(id), g = S.screen;
+  const cs = clampSpan(d.dc, d.minc, d.maxc, d.stepc, g.cols), rs = clampSpan(d.dr, d.minr, d.maxr, d.stepr, g.rows);
+  const spot = findSpot(p, cs, rs, d) || findSpot(p, Math.max(d.minc, d.stepc), Math.max(d.minr, d.stepr), d);
+  if (!spot) { msg(`No free space on this page for ${displayName(id)} (needs at least ${Math.max(d.minc, d.stepc)}x${Math.max(d.minr, d.stepr)}).`, "bad"); return; }
+  pushHistory();
+  let w = p.widgets.find((x) => x.id === id);
+  if (!w) { w = { id, enabled: true, col: -1, row: -1, colspan: cs, rowspan: rs }; p.widgets.push(w); }
+  Object.assign(w, spot, { enabled: true });
+  S.sel = id; render();
+}
+function nextInstance(base) {
+  let n = 0;
+  for (const p of S.pages) for (const w of p.widgets) { const [b, k] = w.id.split(":"); if (b === base && k && +k > n) n = +k; }
+  return base + ":" + (n + 1);
+}
+function removeWidget(id) {
+  const p = curPage(), w = p.widgets.find((x) => x.id === id); if (!w) return;
+  pushHistory();
+  // Keep a disabled entry: page 1 re-adds missing default widgets, and keeping config is harmless.
+  w.enabled = false; w.col = -1; w.row = -1;
+  if (S.sel === id) S.sel = null;
+  render();
+}
+
+function renderPalette() {
+  const p = curPage(), f = $("palFilter").value.trim().toLowerCase(), el = $("palette");
+  el.innerHTML = "";
+  const placedIds = new Set(p.widgets.filter(isPlaced).map((w) => w.id));
+  const items = [];
+  // Existing but unplaced entries on this page (incl. instances and unknown ids)
+  for (const w of p.widgets) if (!isPlaced(w)) items.push({ id: w.id, label: displayName(w.id), existing: true });
+  for (const d of Object.values(CATALOG)) {
+    if (d.multi) items.push({ id: null, base: d.id, label: d.name + " (new)", multi: true });
+    else if (!placedIds.has(d.id) && !p.widgets.some((w) => w.id === d.id)) items.push({ id: d.id, label: d.name });
+  }
+  items.sort((a, b) => a.label.localeCompare(b.label));
+  for (const it of items) {
+    if (f && !it.label.toLowerCase().includes(f) && !(it.id || it.base).includes(f)) continue;
+    const d = def(it.id || it.base), gs = gateState(d.gate);
+    const row = document.createElement("div"); row.className = "pal";
+    const badges = [gs === false ? "no hw?" : "", d.screen ? "screen" : "", d.build ? "build" : ""].filter(Boolean).join(" · ");
+    row.innerHTML = `<span class="ic">${iconFor(it.id || it.base)}</span><span class="n" title="${esc((it.id || it.base) + (d.gate ? "\nNeeds: " + d.gate : ""))}">${esc(it.label)}</span>${badges ? `<span class="b">${badges}</span>` : ""}`;
+    const b = document.createElement("button"); b.textContent = "Add";
+    b.onclick = () => placeWidget(it.multi ? nextInstance(it.base) : it.id);
+    row.appendChild(b); el.appendChild(row);
+  }
+}
+
+function renderInspector() {
+  const el = $("inspector"), p = curPage(), w = p && p.widgets.find((x) => x.id === S.sel);
+  if (!w) { el.innerHTML = '<span class="small">Click a widget. Drag to move, drag the corner to resize. Delete key removes it.</span>'; return; }
+  const d = def(w.id), pr = problems(w, p), gs = gateState(d.gate);
+  el.innerHTML = `
+    <div><b>${esc(displayName(w.id))}</b> <span class="small">${esc(w.id)}</span></div>
+    <div class="row"><label>Col <input type="number" id="iCol" value="${w.col}" step="${d.stepc}"></label><label>Row <input type="number" id="iRow" value="${w.row}" step="${d.stepr}"></label></div>
+    <div class="row"><label>W <input type="number" id="iW" value="${w.colspan}" step="${d.stepc}"></label><label>H <input type="number" id="iH" value="${w.rowspan}" step="${d.stepr}"></label></div>
+    <div class="small">Size ${d.minc}x${d.minr} to ${Math.min(d.maxc, S.screen.cols)}x${Math.min(d.maxr, S.screen.rows)} tracks, step ${d.stepc}x${d.stepr}.</div>
+    ${d.gate ? `<div class="small">Needs: ${esc(d.gate)}${gs === false ? ' — <span style="color:var(--warn)">not found on this printer</span>' : gs === true ? " — found" : ""}</div>` : ""}
+    ${d.screen ? '<div class="small">Screen-scoped: HelixScreen strips it when a layout is shared to another screen.</div>' : ""}
+    ${d.build ? '<div class="small">Only in builds with this feature compiled in.</div>' : ""}
+    ${pr.length ? `<div class="msg bad">${esc(pr.join("\n"))}</div>` : ""}
+    <h2>Config (JSON)</h2>
+    <textarea id="iCfg" rows="5" spellcheck="false">${esc(w.config ? JSON.stringify(w.config, null, 2) : "")}</textarea>
+    <div class="row"><button id="iApply">Apply</button><button id="iRemove">Remove from page</button></div>`;
+  $("iApply").onclick = () => {
+    const nums = ["iCol", "iRow", "iW", "iH"].map((k) => parseInt($(k).value, 10));
+    if (nums.some((n) => !Number.isInteger(n))) { msg("Position and size must be whole numbers.", "bad"); return; }
+    let cfg = undefined; const t = $("iCfg").value.trim();
+    if (t) { try { cfg = JSON.parse(t); if (typeof cfg !== "object" || Array.isArray(cfg)) throw new Error("must be an object"); } catch (e) { msg("Config JSON: " + e.message, "bad"); return; } }
+    pushHistory();
+    [w.col, w.row, w.colspan, w.rowspan] = nums;
+    if (cfg && Object.keys(cfg).length) w.config = cfg; else delete w.config;
+    render();
+  };
+  $("iRemove").onclick = () => removeWidget(w.id);
+}
+
+// ---------------------------------------------------------------------------
+// Export
+// ---------------------------------------------------------------------------
+function buildHome(base = S.home) {
+  const home = structuredClone(base || {});
+  for (const k of OWNED_KEYS) delete home[k];
+  const pages = S.pages.map((p) => ({ id: p.id, widgets: p.widgets.map((w) => {
+    const o = { id: w.id, enabled: w.enabled };
+    if (w.config && Object.keys(w.config).length) o.config = w.config;
+    o.col = isPlaced(w) ? w.col : -1; o.row = isPlaced(w) ? w.row : -1; o.colspan = w.colspan; o.rowspan = w.rowspan;
+    return o;
+  }) }));
+  // Page 1: HelixScreen appends every catalog widget it doesn't find, at its default
+  // enabled state. Write missing default-on ones as disabled so removed defaults stay removed.
+  const p0 = new Set(pages[0].widgets.map((w) => w.id));
+  for (const d of Object.values(CATALOG)) if (!p0.has(d.id) && d.en) pages[0].widgets.push({ id: d.id, enabled: false, col: -1, row: -1, colspan: d.dc, rowspan: d.dr });
+  home.pages = pages;
+  home.main_page_index = S.mainPage;
+  home.next_page_id = Math.max(S.nextPageId, S.pages.length);
+  home.grid = `${S.screen.cols}x${S.screen.rows}`;
+  return home;
+}
+
+function exportFile() {
+  if (!S.doc) return;
+  const bad = validateAll(false);
+  if (bad && !confirm(`${bad} widget(s) have problems (red). HelixScreen will move or shrink them. Export anyway?`)) return;
+  const doc = structuredClone(S.doc);
+  doc.printers[S.printerKey].panel_widgets = doc.printers[S.printerKey].panel_widgets || {};
+  doc.printers[S.printerKey].panel_widgets.home = buildHome();
+  const blob = new Blob([JSON.stringify(doc, null, 2) + "\n"], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "settings.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  msg("Downloaded settings.json. Follow the steps under 'Copy to the printer'.", "ok");
+}
+
+function renderCopyHelp() {
+  const pr = printers[printerIdx], el = $("copyHelp");
+  if (!pr) { el.textContent = "Pick a printer."; return; }
+  const plat = platformCmds(pr), path = pr.path || "<path to settings.json>", ssh = pr.ssh || "root@PRINTER";
+  const q = (s) => "'" + s.replace(/'/g, "'\\''") + "'";
+  el.innerHTML = (canApply(pr) ? `<div class="msg ok">This printer can be updated straight from the page with <b>Apply on printer</b>: Moonraker stops HelixScreen, backs up and replaces settings.json, and starts it again. The manual steps below are a fallback.</div>` : "") + `
+    <div class="small">${esc(plat.name)}. Commands are for Git Bash, macOS or Linux, run in the folder holding the file. They use <code>cat</code> over ssh, so they also work on printers without scp.</div>
+    <p class="small"><b>1. Get the current file</b> (then <i>Open settings.json…</i>):</p>
+    <pre class="cmd">ssh ${esc(ssh)} ${esc(q("cat " + path))} &gt; settings.json</pre>
+    <p class="small"><b>2. After exporting:</b> stop HelixScreen and back up the old file. HelixScreen overwrites settings.json while it runs, so it must be stopped first.</p>
+    <pre class="cmd">ssh ${esc(ssh)} ${esc(q(plat.stop + "; cp " + path + " " + path + ".pre-layout-$(date +%Y%m%d-%H%M%S)"))}</pre>
+    <p class="small"><b>3. Copy the new file:</b></p>
+    <pre class="cmd">ssh ${esc(ssh)} ${esc(q("cat > " + path))} &lt; settings.json</pre>
+    <p class="small"><b>4. Start HelixScreen:</b></p>
+    <pre class="cmd">ssh ${esc(ssh)} ${esc(q(plat.start))}</pre>
+    <p class="small"><b>Undo:</b> stop it again, copy the newest <code>settings.json.pre-layout-*</code> back over settings.json, start it.</p>`;
+}
+
+// ---------------------------------------------------------------------------
+// Sources
+// ---------------------------------------------------------------------------
+function activePrinterKey(doc) {
+  const ps = doc.printers;
+  if (!ps || typeof ps !== "object") return null;
+  const id = doc.active_printer_id;
+  if (id && ps[id] && typeof ps[id] === "object") return id;
+  if (ps.default && typeof ps.default === "object") return "default";
+  return Object.keys(ps).find((k) => ps[k] && typeof ps[k] === "object") || null;
+}
+
+function openDoc(doc, name) {
+  clearMsgs();
+  if (!doc || typeof doc !== "object" || !doc.printers) { msg("That is not a HelixScreen settings.json (no \"printers\").", "bad"); return; }
+  const key = activePrinterKey(doc);
+  if (!key) { msg("settings.json has no printer entry yet. Finish HelixScreen's setup wizard on the printer first.", "bad"); return; }
+  if (!doc.config_version) msg("settings.json has no config_version. HelixScreen may replace a file like this from its backup.", "warn");
+  S.doc = doc; S.docName = name; S.printerKey = key;
+  const home = doc.printers[key].panel_widgets && doc.printers[key].panel_widgets.home;
+  if (!home) msg("No saved home layout in this file (HelixScreen is using its default). Starting from an empty page.", "warn");
+  S.source = `${name} — printer "${doc.printers[key].printer_name || key}"`;
+  loadHome(home || null, true);
+  $("srcInfo").textContent = S.source;
+}
+
+async function mr(pr, path) {
+  const r = await fetch(pr.url.replace(/\/$/, "") + path, { cache: "no-store" });
+  if (!r.ok) { const e = new Error(r.status + " " + r.statusText); e.status = r.status; throw e; }
+  return r;
+}
+
+async function readFromPrinter() {
+  const pr = printers[printerIdx]; if (!pr) return;
+  clearMsgs(); $("btnConnect").disabled = true;
+  try {
+    try {
+      const j = await (await mr(pr, "/printer/objects/list")).json();
+      S.objects = new Set(j.result.objects);
+    } catch (e) { S.objects = null; msg("Could not read Klipper objects (" + e.message + "); hardware hints are off.", "warn"); }
+    let doc = null;
+    if (pr.cfgPath) {
+      try { doc = await (await mr(pr, "/server/files/config/" + pr.cfgPath.split("/").map(encodeURIComponent).join("/"))).json(); }
+      catch (e) { msg(`settings.json not readable via Moonraker (${e.message}).`, "warn"); }
+    }
+    if (doc) { openDoc(doc, pr.name + " (via Moonraker)"); msg("Loaded the full settings.json from Moonraker. Export is available.", "ok"); return; }
+    let item = null;
+    try { item = (await (await mr(pr, "/server/database/item?namespace=helix-screen&key=home_layout")).json()).result.value; }
+    catch (e) {
+      if (e.status === 404) msg("The printer hasn't published a home layout yet. HelixScreen publishes it after the layout is edited once on the printer. Open settings.json instead (step 1 on the right).", "warn");
+      else msg("Could not reach Moonraker at " + pr.url + " (" + e.message + "). If the page loads but this fails, check [authorization] cors_domains in moonraker.conf.", "bad");
+      return;
+    }
+    S.doc = null; S.printerKey = null;
+    loadHome({ pages: item.pages, main_page_index: item.main_page_index, grid: item.grid }, true);
+    S.source = `${pr.name} — published layout (HelixScreen ${item.app_version || "?"}, saved ${item.saved_at ? new Date(item.saved_at * 1000).toLocaleString() : "?"})`;
+    $("srcInfo").textContent = S.source;
+    msg("Loaded the layout the printer published to Moonraker. Screen-only widgets (clock, tips, notifications, lock, network, shutdown) may be missing from it.\nTo export, open the printer's settings.json too: your edits here are kept.", "ok");
+    render();
+  } finally { $("btnConnect").disabled = false; }
+}
+
+// Opening settings.json after reading from Moonraker keeps the current edits.
+function openFile(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    let doc; try { doc = JSON.parse(rd.result); } catch (e) { msg("Not valid JSON: " + e.message, "bad"); return; }
+    const keep = S.pages.length && S.history.length && !S.doc && confirm("Keep the layout you are editing and just attach this settings.json for export?\n\nOK = keep my edits, Cancel = load the layout from the file.");
+    if (keep) {
+      const saved = snapshot(); const hist = S.history;
+      openDoc(doc, file.name);
+      const o = JSON.parse(saved); S.pages = o.pages; S.mainPage = o.mainPage; S.nextPageId = o.nextPageId; S.page = o.page; S.history = hist;
+      render();
+    } else openDoc(doc, file.name);
+  };
+  rd.readAsText(file);
+}
+
+// ---------------------------------------------------------------------------
+// Printer detection (everything comes from Moonraker; nothing runs on the printer)
+// ---------------------------------------------------------------------------
+async function mrJson(base, path, ms = 5000) {
+  const r = await fetch(base + path, { cache: "no-store", signal: AbortSignal.timeout(ms) });
+  if (!r.ok) { const e = new Error(r.status + " " + r.statusText); e.status = r.status; throw e; }
+  return (await r.json()).result;
+}
+const soft = (p) => p.catch(() => null);
+
+// The panel size HelixScreen recorded in settings.json (screensaver benchmark "board" strings).
+function boardResolution(doc) {
+  const m = JSON.stringify((doc && doc.display) || {}).match(/\/(\d{3,4})x(\d{3,4})\//);
+  return m ? m[1] + "x" + m[2] : null;
+}
+
+async function detectPrinter(url) {
+  const base = url.replace(/\/$/, "");
+  const host = new URL(base).hostname;
+  const [info, pinfo, sys, roots, files, cfg, layout] = await Promise.all([
+    mrJson(base, "/server/info"),
+    soft(mrJson(base, "/printer/info")),
+    soft(mrJson(base, "/machine/system_info")),
+    soft(mrJson(base, "/server/files/roots")),
+    soft(mrJson(base, "/server/files/list?root=config")),
+    soft(mrJson(base, "/server/config")),
+    soft(mrJson(base, "/server/database/item?namespace=helix-screen&key=home_layout")),
+  ]);
+  const pr = { name: "", url: base, screen: "", platform: "generic_init", ssh: "", path: "", cfgPath: "", service: false, install: "", notes: [] };
+  const configRoot = ((roots || []).find((r) => r.name === "config") || {}).path || "";
+  const home = configRoot.replace(/\/printer_data\/config\/?$/, "");
+  const services = (sys && sys.system_info && sys.system_info.available_services) || [];
+  pr.service = services.includes("helixscreen");
+  const um = cfg && cfg.config && cfg.config["update_manager helixscreen"];
+  if (um && um.path) pr.install = um.path.replace(/^~(?=\/|$)/, home || "~");
+
+  // settings.json: Moonraker-visible (standard installer) first, then the update_manager install folder.
+  let doc = null;
+  if (files && files.some((f) => f.path === "helixscreen/settings.json")) {
+    pr.cfgPath = "helixscreen/settings.json";
+    pr.path = configRoot + "/helixscreen/settings.json";
+    doc = await soft(fetch(base + "/server/files/config/helixscreen/settings.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)));
+  } else if (pr.install && (!um.persistent_files || um.persistent_files.includes("config/settings.json"))) {
+    pr.path = pr.install.replace(/\/$/, "") + "/config/settings.json";
+    pr.notes.push("settings.json is outside Moonraker's folders: copy it with ssh.");
+  } else {
+    pr.notes.push(layout || pr.service ? "HelixScreen seems to be installed, but its settings.json wasn't found through Moonraker. Enter the path by hand." : "HelixScreen not found through Moonraker.");
+  }
+  pr.helix = !!(doc || layout || um || pr.service);
+
+  // Model, name and screen size.
+  const key = doc && activePrinterKey(doc);
+  const pdoc = key ? doc.printers[key] : null;
+  const model = (pdoc && (pdoc.type || pdoc.printer_name)) || "";
+  pr.model = model;
+  pr.name = model || (pinfo && pinfo.hostname) || host;
+  const res = boardResolution(doc);
+  const grid = layout && layout.value && layout.value.grid;
+  const byRes = res && SCREENS.find((s) => s.key === res);
+  const byModel = screenForModel(model) || screenForModel(pinfo && pinfo.hostname);
+  const gridMatches = grid ? SCREENS.filter((s) => `${s.cols}x${s.rows}` === grid) : [];
+  const byGrid = gridMatches.length === 1 ? gridMatches[0] : null;
+  if (!byRes && !byModel && gridMatches.length > 1) pr.notes.push(`Grid ${grid} fits ${gridMatches.map((s) => s.key).join(" or ")}: pick the screen size.`);
+  const scr = byRes || byModel || byGrid;
+  pr.screen = scr ? scr.key : "";
+  pr.screenFrom = byRes ? "panel size recorded by HelixScreen" : byModel ? "printer model" : byGrid ? "published grid " + grid : "";
+  if (res && !byRes) pr.notes.push(`Panel is ${res}, which this page has no measured grid for; pick the nearest size.`);
+
+  // Which stop/start commands and ssh user.
+  if (/flsun t1/i.test(model) || /^\/home\/pi\/helixscreen/.test(pr.install) && /buster/i.test(JSON.stringify(sys && sys.system_info && sys.system_info.distribution || {}))) pr.platform = "flsun_t1";
+  else if (/^\/home\/lava\//.test(configRoot)) pr.platform = "snapmaker_u1";
+  const user = (home.match(/^\/home\/([^/]+)$/) || [])[1];
+  pr.ssh = (pr.platform === "generic_init" && user && user !== "lava" ? user : "root") + "@" + host;
+  pr.klippy = info.klippy_state;
+  // Same printer reached on two interfaces (e.g. Wi-Fi + USB Ethernet) gives the same fingerprint.
+  pr.fp = [(pinfo && pinfo.hostname) || "", configRoot, model].join("|");
+  return pr;
+}
+
+// Is Moonraker at ip:port? Only a timeout means nobody is there: a quick
+// failure is often a Moonraker that doesn't allow this page (CORS), which a
+// no-cors request still reaches. (Judging by how long the first try took
+// missed printers on HTTPS, where empty addresses slow the whole scan down.)
+async function probe(ip, port) {
+  const url = `http://${ip}:${port}`;
+  try {
+    const r = await fetch(url + "/server/info", { cache: "no-store", signal: AbortSignal.timeout(2500) });
+    if (r.ok) return { url, ok: true };
+  } catch (e) {
+    if (e.name === "TimeoutError") return null;
+  }
+  try { await fetch(url + "/server/info", { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(2500) }); return { url, ok: false }; }
+  catch (e) { return null; }
+}
+function guessSubnet() {
+  const ip4 = /^(\d+)\.(\d+)\.(\d+)\.\d+$/;
+  const m = location.hostname.match(ip4) || (printers.map((p) => { try { return new URL(p.url).hostname.match(ip4); } catch (e) { return null; } }).find(Boolean));
+  return m ? `${m[1]}.${m[2]}.${m[3]}` : "192.168.1";
+}
+let scanFound = [];
+async function runScan() {
+  const net = $("scanNet").value.trim().replace(/\.$/, ""), port = parseInt($("scanPort").value, 10) || 7125;
+  if (!/^\d+\.\d+\.\d+$/.test(net)) { $("scanStatus").textContent = "Subnet must look like 192.168.1"; return; }
+  store("hle.scanNet", net);
+  $("btnScanGo").disabled = true; $("btnScanAddAll").disabled = true; $("scanList").innerHTML = ""; scanFound = [];
+  const ips = Array.from({ length: 254 }, (_, i) => `${net}.${i + 1}`);
+  let done = 0, next = 0;
+  const known = new Set(printers.map((p) => p.url.replace(/\/$/, "")));
+  async function worker() {
+    while (next < ips.length) {
+      const ip = ips[next++];
+      const hit = await probe(ip, port);
+      done++; $("scanStatus").textContent = `${done}/254…`;
+      if (!hit) continue;
+      const item = { url: hit.url, ok: hit.ok, pr: null, err: "" };
+      scanFound.push(item);
+      if (hit.ok) { try { item.pr = await detectPrinter(hit.url); } catch (e) { item.err = e.message; } }
+      renderScan(known);
+    }
+  }
+  await Promise.all(Array.from({ length: 16 }, worker));
+  $("scanStatus").textContent = `Done: ${scanFound.length} Moonraker found.`;
+  $("btnScanGo").disabled = false;
+  renderScan(known);
+}
+function renderScan(known) {
+  const el = $("scanList"); el.innerHTML = "";
+  scanFound.sort((a, b) => a.url.localeCompare(b.url, undefined, { numeric: true }));
+  let addable = 0;
+  const seenFp = new Map();
+  for (const it of scanFound) {
+    const row = document.createElement("div"); row.className = "pal";
+    const isKnown = known.has(it.url);
+    const dupOf = it.pr && it.pr.fp && seenFp.get(it.pr.fp);
+    if (it.pr && it.pr.fp && !dupOf) seenFp.set(it.pr.fp, it.url);
+    if (dupOf) { row.innerHTML = `<span class="n"><b>${esc(it.pr.name)}</b> <span class="small">${esc(it.url)}</span><br><span class="small">Same printer as ${esc(dupOf)} (second network interface).</span></span>`; el.appendChild(row); continue; }
+    let text;
+    if (!it.ok) text = `<b>${esc(it.url)}</b><br><span class="small">Moonraker found, but it blocks this page. Add <code>${esc(location.origin)}</code> to [authorization] cors_domains in moonraker.conf, restart Moonraker, scan again.</span>`;
+    else if (!it.pr) text = `<b>${esc(it.url)}</b><br><span class="small">${it.err ? "Reading failed: " + esc(it.err) : "Reading…"}</span>`;
+    else {
+      const p = it.pr;
+      text = `<b>${esc(p.name)}</b> <span class="small">${esc(it.url)}</span><br><span class="small">` +
+        (p.helix ? `HelixScreen ✓ · screen ${esc(p.screen || "unknown")}${p.screenFrom ? " (" + esc(p.screenFrom) + ")" : ""} · ` +
+          (canApply(p) ? "apply from this page ✓" : "manual copy over ssh") : "No HelixScreen found") +
+        (p.notes.length ? "<br>" + p.notes.map(esc).join("<br>") : "") + "</span>";
+    }
+    row.innerHTML = `<span class="n">${text}</span>`;
+    if (it.pr && it.pr.helix) {
+      const b = document.createElement("button");
+      b.textContent = isKnown ? "Update" : "Add";
+      b.onclick = () => { addPrinter(it.pr); known.add(it.url); renderScan(known); };
+      row.appendChild(b); if (!isKnown) addable++;
+    }
+    el.appendChild(row);
+  }
+  $("btnScanAddAll").disabled = !addable;
+}
+const PRINTER_FIELDS = ["name", "url", "screen", "platform", "ssh", "path", "cfgPath", "service", "install"];
+function addPrinter(p) {
+  const rec = Object.fromEntries(PRINTER_FIELDS.map((k) => [k, p[k]]));
+  const i = printers.findIndex((x) => x.url.replace(/\/$/, "") === rec.url);
+  if (i >= 0) printers[i] = rec; else printers.push(rec);
+  store("hle.printers", printers); fillPrinterSel();
+}
+
+// ---------------------------------------------------------------------------
+// Apply through Moonraker: stop HelixScreen, back up, replace settings.json, start.
+// ---------------------------------------------------------------------------
+async function mrPost(base, path) {
+  const r = await fetch(base + path, { method: "POST", signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error(`${path}: ${r.status} ${(await r.text()).slice(0, 200)}`);
+}
+async function mrUpload(base, relPath, text) {
+  const i = relPath.lastIndexOf("/");
+  const fd = new FormData();
+  fd.append("root", "config");
+  fd.append("path", i > 0 ? relPath.slice(0, i) : "");
+  fd.append("file", new Blob([text], { type: "application/json" }), relPath.slice(i + 1));
+  const r = await fetch(base + "/server/files/upload", { method: "POST", body: fd, signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error(`upload ${relPath}: ${r.status} ${(await r.text()).slice(0, 200)}`);
+}
+async function fetchSettings(base, relPath) {
+  const r = await fetch(base + "/server/files/config/" + relPath.split("/").map(encodeURIComponent).join("/"), { cache: "no-store" });
+  if (!r.ok) throw new Error(`read ${relPath}: ${r.status}`);
+  return r.text();
+}
+function samePlacement(a, b) {
+  const key = (pages) => JSON.stringify((pages || []).map((p) => (p.widgets || []).filter((w) => w.enabled && w.col >= 0 && w.row >= 0)
+    .map((w) => [w.id, w.col, w.row, w.colspan, w.rowspan]).sort()));
+  return key(a) === key(b);
+}
+async function applyOnPrinter() {
+  const pr = printers[printerIdx];
+  if (!canApply(pr)) return;
+  const bad = validateAll(false);
+  if (!confirm(`Apply this layout to ${pr.name}?\n\nHelixScreen on the printer will stop for a few seconds and start again. The current settings.json is backed up next to it first.` + (bad ? `\n\n${bad} widget(s) have problems; HelixScreen will move or shrink them.` : ""))) return;
+  const base = pr.url.replace(/\/$/, ""), rel = pr.cfgPath, stamp = (() => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; })();
+  const step = (t, k = "") => msg(t, k);
+  $("btnApply").disabled = true;
+  let stopped = false;
+  try {
+    const st = await soft(mrJson(base, "/printer/objects/query?print_stats=state"));
+    const state = st && st.status && st.status.print_stats && st.status.print_stats.state;
+    if ((state === "printing" || state === "paused") && !confirm(`${pr.name} is ${state}. Restarting the screen doesn't stop the print, but you lose the screen for a few seconds. Continue?`)) return;
+    const before = await fetchSettings(base, rel);
+    JSON.parse(before);
+    await mrUpload(base, `${rel}.pre-layout-${stamp}`, before);
+    step(`1/4 Backed up settings.json as ${rel.split("/").pop()}.pre-layout-${stamp}`);
+    await mrPost(base, "/machine/services/stop?service=helixscreen"); stopped = true;
+    await new Promise((r) => setTimeout(r, 2500));
+    step("2/4 HelixScreen stopped");
+    // Re-read after the stop: HelixScreen may have saved other settings since the page loaded.
+    const doc = JSON.parse(await fetchSettings(base, rel));
+    const key = activePrinterKey(doc);
+    if (!key) throw new Error("settings.json on the printer has no printer entry");
+    doc.printers[key].panel_widgets = doc.printers[key].panel_widgets || {};
+    const home = buildHome(doc.printers[key].panel_widgets.home || S.home);
+    doc.printers[key].panel_widgets.home = home;
+    const t0 = Date.now() / 1000;
+    await mrUpload(base, rel, JSON.stringify(doc, null, 2) + "\n");
+    step("3/4 New settings.json written");
+    await mrPost(base, "/machine/services/start?service=helixscreen"); stopped = false;
+    step("4/4 HelixScreen starting… waiting for it to publish the layout");
+    for (let i = 0; i < 20; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const v = await soft(mrJson(base, "/server/database/item?namespace=helix-screen&key=home_layout"));
+      if (v && v.value && v.value.saved_at >= t0 - 5) {
+        if (samePlacement(v.value.pages, home.pages)) step(`Done: HelixScreen is running with the new layout (grid ${v.value.grid}).`, "ok");
+        else step("HelixScreen is running, but it moved some widgets when it loaded the layout. Read from printer to see what it did.", "warn");
+        S.doc = doc; S.home = home; S.printerKey = key; render();
+        return;
+      }
+    }
+    step("HelixScreen was started, but it hasn't published the layout within 60 s. Check the printer's screen.", "warn");
+  } catch (e) {
+    step("Apply failed: " + e.message, "bad");
+    if (stopped) { try { await mrPost(base, "/machine/services/start?service=helixscreen"); step("Started HelixScreen again.", "warn"); } catch (e2) { step("Could not start HelixScreen again: " + e2.message, "bad"); } }
+  } finally { render(); }
+}
+
+// ---------------------------------------------------------------------------
+// Printers dialog, screens, wiring
+// ---------------------------------------------------------------------------
+function fillPrinterSel() {
+  const s = $("printerSel"); s.innerHTML = "";
+  printers.forEach((p, i) => { const o = document.createElement("option"); o.value = i; o.textContent = p.name; s.appendChild(o); });
+  s.value = printerIdx;
+}
+function fillScreenSel() {
+  const s = $("screenSel"); s.innerHTML = "";
+  for (const sc of SCREENS) {
+    const o = document.createElement("option"); o.value = sc.key;
+    const named = sc.printers.filter((p) => !p.includes("(any)"));
+    const list = (named.length ? named : sc.printers).join(", ");
+    o.textContent = `${sc.key} ${sc.size}${sc.est ? " (estimated grid)" : ""} — ${list.length > 70 ? list.slice(0, 67) + "…" : list}`;
+    o.title = sc.printers.join("\n");
+    s.appendChild(o);
+  }
+  s.value = S.screen.key;
+}
+function setScreen(key) {
+  const sc = SCREENS.find((s) => s.key === key) || SCREENS[0];
+  if (sc === S.screen) return;
+  const from = S.screen; S.screen = sc; $("screenSel").value = sc.key;
+  if (S.pages.some((p) => p.widgets.some(isPlaced)) && (from.cols !== sc.cols || from.rows !== sc.rows)) {
+    S.history = []; $("btnUndo").disabled = true; portAll(from, sc); msg(`Converted the layout from ${from.cols}x${from.rows} to ${sc.cols}x${sc.rows}. Check positions.`, "warn");
+  }
+}
+function selectPrinter(i) {
+  printerIdx = i; store("hle.printerIdx", i);
+  const pr = printers[i]; if (pr && pr.screen) setScreen(pr.screen);
+  render();
+}
+function renderPrinterTable() {
+  const tb = $("plistBody"); tb.innerHTML = "";
+  printers.forEach((p, i) => {
+    const tr = document.createElement("tr");
+    const cell = (k, ph) => `<td><input data-k="${k}" value="${esc(p[k] || "")}" placeholder="${ph}" title="${esc(p[k] || "")}"></td>`;
+    tr.innerHTML = cell("name", "Name") + cell("url", "http://ip:7125") +
+      `<td><select data-k="screen">${SCREENS.map((s) => `<option ${s.key === p.screen ? "selected" : ""}>${s.key}</option>`).join("")}</select></td>` +
+      `<td><select data-k="platform">${Object.keys(PLATFORMS).map((k) => `<option ${k === p.platform ? "selected" : ""}>${k}</option>`).join("")}</select></td>` +
+      cell("ssh", "root@ip") + cell("path", "/path/settings.json") + cell("cfgPath", "helixscreen/settings.json") +
+      `<td style="text-align:center"><input type="checkbox" data-k="service" ${p.service ? "checked" : ""} title="Moonraker can stop/start HelixScreen (it is in moonraker.asvc)"></td>` +
+      `<td style="white-space:nowrap"><button data-det title="Fill in this row from the printer">Detect</button> <button data-del title="Remove">✕</button></td>`;
+    tr.querySelectorAll("[data-k]").forEach((inp) => inp.onchange = () => {
+      p[inp.dataset.k] = inp.type === "checkbox" ? inp.checked : inp.value.trim(); store("hle.printers", printers);
+      if (inp.dataset.k === "url") wsWrite(printers, true);  // a changed address replaces the old one in the shared list
+    });
+    tr.querySelector("[data-det]").onclick = async (ev) => {
+      ev.target.disabled = true; ev.target.textContent = "…";
+      try {
+        const d = await detectPrinter(p.url);
+        for (const k of PRINTER_FIELDS) if (k !== "url" && d[k] !== "" && d[k] !== undefined) p[k] = d[k];
+        p.service = d.service; p.cfgPath = d.cfgPath;
+        store("hle.printers", printers); renderPrinterTable();
+        if (d.notes.length) alert(d.name + ":\n" + d.notes.join("\n"));
+      } catch (e) { alert("Could not read " + p.url + ": " + e.message + "\nIf the printer is on, check [authorization] cors_domains in its moonraker.conf."); ev.target.disabled = false; ev.target.textContent = "Detect"; }
+    };
+    tr.querySelector("[data-del]").onclick = () => { printers.splice(i, 1); store("hle.printers", printers); wsWrite(printers, true); renderPrinterTable(); };
+    tb.appendChild(tr);
+  });
+}
+
+$("printerSel").onchange = (e) => selectPrinter(+e.target.value);
+$("screenSel").onchange = (e) => { setScreen(e.target.value); render(); };
+$("btnConnect").onclick = readFromPrinter;
+$("btnOpen").onclick = () => $("fileIn").click();
+$("fileIn").onchange = (e) => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ""; };
+$("btnExport").onclick = exportFile;
+$("btnApply").onclick = applyOnPrinter;
+$("btnSsh").onclick = () => { renderCopyHelp(); $("dlgSsh").showModal(); };
+$("btnSshClose").onclick = () => $("dlgSsh").close();
+$("btnScan").onclick = () => { $("scanNet").value = load("hle.scanNet", "") || guessSubnet(); $("dlgScan").showModal(); };
+$("btnScanGo").onclick = runScan;
+$("btnScanAddAll").onclick = () => {
+  const known = new Set(printers.map((p) => p.url.replace(/\/$/, ""))), fps = new Set();
+  for (const it of scanFound) {
+    if (!(it.pr && it.pr.helix) || fps.has(it.pr.fp)) continue;
+    fps.add(it.pr.fp); if (!known.has(it.url)) addPrinter(it.pr);
+  } renderScan(new Set(printers.map((p) => p.url.replace(/\/$/, "")))); };
+$("btnScanClose").onclick = () => { $("dlgScan").close(); fillPrinterSel(); selectPrinter(Math.min(printerIdx, printers.length - 1)); if ($("dlgPrinters").open) renderPrinterTable(); };
+$("btnUndo").onclick = undo;
+$("palFilter").oninput = renderPalette;
+$("btnPrinters").onclick = () => { renderPrinterTable(); $("dlgPrinters").showModal(); };
+$("btnAddPrinter").onclick = () => { printers.push({ name: "New printer", url: "http://", screen: "480x272", platform: "generic_init", ssh: "", path: "", cfgPath: "" }); store("hle.printers", printers); renderPrinterTable(); };
+$("btnResetPrinters").onclick = () => { if (confirm("Replace the printer list with the defaults?\n\nThe list is shared with the other tools on this site (Printer Plugins Manager, PrintWarden Lite).")) { printers = structuredClone(DEFAULT_PRINTERS); store("hle.printers", printers); wsWrite(printers, true); renderPrinterTable(); } };
+$("btnClosePrinters").onclick = () => { $("dlgPrinters").close(); printerIdx = Math.min(printerIdx, Math.max(0, printers.length - 1)); fillPrinterSel(); selectPrinter(printerIdx); };
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input, textarea, select")) return;
+  if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); undo(); }
+  else if ((e.key === "Delete" || e.key === "Backspace") && S.sel) { e.preventDefault(); removeWidget(S.sel); }
+});
+window.addEventListener("resize", () => renderGrid());
+$("btnClearMsgs").onclick = clearMsgs;
+// Another tool or tab changed the shared printer list: take it, keeping the selected printer.
+wsOnChange((list) => {
+  const cur = printers[printerIdx] && wsNorm(printers[printerIdx].url);
+  printers = hleMerge(list);
+  printerIdx = Math.max(0, printers.findIndex((p) => p.url === cur));
+  fillPrinterSel();
+  if ($("dlgPrinters").open) renderPrinterTable();
+});
+
+async function init() {
+  // Inside Pegboard the shared list is edited in its top bar; this dialog keeps the editor's own details.
+  if (document.documentElement.classList.contains("embed")) { $("btnPrinters").textContent = "Printer details…"; $("btnPrinters").title = "Screen size, platform and paths per printer (the printers themselves are under Printers… in the top bar)"; }
+  if (location.protocol === "https:") {
+    $("httpsNote").hidden = !!localStorage.getItem("workshop.httpsNoteClosed");  // closed once = closed in every tool; Printers… always shows it
+    $("httpsNote").innerHTML = `This page runs over HTTPS, so it reaches printers only in <b>Chrome or Edge 142 or newer</b>: allow <b>local network access</b> when the browser asks. Each printer's <code>moonraker.conf</code> also needs <code>${esc(location.origin)}</code> under <code>[authorization] cors_domains</code>. Other browsers: <a href="index.html" download="helixscreen-layout-editor.html" style="color:var(--accent)">download this page</a> and open it from a web server on your own network.`;
+    $("httpsNote").insertAdjacentHTML("beforeend", ' <button type="button" class="hn-close" title="Hide this note (it stays in Printers…)">✕</button>');
+    $("httpsNote").querySelector(".hn-close").onclick = () => { try { localStorage.setItem("workshop.httpsNoteClosed", "1"); } catch (e) {} $("httpsNote").hidden = true; if (typeof scheduleFit === "function" && typeof fitting === "function" && fitting()) scheduleFit(); };
+  }
+  try {
+    const r = await fetch("printers.json", { cache: "no-store" });
+    if (r.ok) {
+      const list = await r.json();
+      if (Array.isArray(list) && list.length) {
+        DEFAULT_PRINTERS = list;
+        if (!load("hle.printers", null) && !(wsRead() || []).length) { printers = structuredClone(list); printerIdx = Math.min(printerIdx, printers.length - 1); }
+        else {
+          // Shared printers this editor has no settings for yet: take screen, platform, ssh and paths
+          // from printers.json when it knows the printer (name and url stay the shared ones).
+          const own = load("hle.printers", []) || [];
+          printers = printers.map((p) => {
+            if (own.some((o) => o && wsNorm(o.url) === p.url)) return p;
+            const d = list.find((x) => x && wsNorm(x.url) === p.url);
+            if (!d) return p;
+            const { name, url, ...extra } = d;
+            return { ...p, ...extra };
+          });
+        }
+      }
+    }
+  } catch (e) { /* no printers.json: keep the built-in templates */ }
+  fillPrinterSel();
+  if (printers[printerIdx] && printers[printerIdx].screen) S.screen = SCREENS.find((s) => s.key === printers[printerIdx].screen) || SCREENS[0];
+  fillScreenSel();
+  S.pages = [{ id: "main", widgets: [] }];
+  render();
+}
+init();
+</script>
+</body>
+</html>

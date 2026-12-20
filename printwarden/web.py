@@ -37,9 +37,45 @@ def _page(name: str) -> web.Response:
 
 async def monitor(request: web.Request) -> web.Response:
     """The PrintWarden page: live cameras, screens, cards and spools, with the
-    detectors' boxes drawn over the video."""
+    detectors' boxes drawn over the video. Served at /monitor/ (Pegboard shows it
+    in a frame); its links and API calls are relative to the server root, so a
+    <base href="/"> goes in first."""
     learn_url(request)
-    return _page("monitor.html")
+    html = resources.files(__package__).joinpath("web/monitor.html").read_text(encoding="utf-8")
+    if request.path != "/":
+        html = html.replace("<head>", '<head>\n<base href="/">', 1)
+    return web.Response(text=html, content_type="text/html", headers={"Cache-Control": "no-cache"})
+
+
+# Pegboard (projects.die-hard.net/tools/pegboard/) is PrintWarden's front page:
+# the Workshop tools in one window, with the full PrintWarden as its first tool
+# (Pegboard asks /api/status and uses /monitor/ when it answers). The tool pages
+# are copies under web/tools/<name>/index.html, refreshed by tools/sync-pegboard.sh;
+# they keep their site paths so their links to each other work.
+TOOL_PAGES = ("pegboard", "printer-plugins", "helix-layout", "spool-rack")
+
+
+async def front(request: web.Request) -> web.Response:
+    """/ opens Pegboard (the hash, e.g. #spools, is kept by the browser)."""
+    learn_url(request)
+    raise web.HTTPFound("/tools/pegboard/" + (f"?{request.query_string}" if request.query_string else ""))
+
+
+async def tool_page(request: web.Request) -> web.Response:
+    name = request.match_info["tool"]
+    if name == "printwarden-lite":      # Pegboard on this server shows the full one
+        raise web.HTTPFound("/monitor/" + (f"?{request.query_string}" if request.query_string else ""))
+    if name not in TOOL_PAGES:
+        raise web.HTTPNotFound(text="no such tool")
+    if not request.path.endswith("/"):
+        raise web.HTTPFound(f"/tools/{name}/")
+    if name == "pegboard":
+        learn_url(request)
+    return _page(f"tools/{name}/index.html")
+
+
+async def to_monitor(request: web.Request) -> web.Response:
+    raise web.HTTPFound("/monitor/")
 
 
 def learn_url(request: web.Request) -> None:
@@ -357,7 +393,11 @@ async def start(sup) -> web.AppRunner:
     app = web.Application()
     app["sup"] = sup
     app.add_routes([
-        web.get("/", monitor),
+        web.get("/", front),
+        web.get("/monitor", to_monitor),
+        web.get("/monitor/", monitor),
+        web.get("/tools/{tool}", tool_page),
+        web.get("/tools/{tool}/", tool_page),
         web.get("/watch", to_main),
         web.get("/watch/", to_main),
         web.get("/api/status", status),

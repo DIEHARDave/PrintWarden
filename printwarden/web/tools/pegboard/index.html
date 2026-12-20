@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pegboard · DIEHARDave's Workshop</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjMwIDMwIDM0MCAzNDAiPgo8dGl0bGU+UGVnYm9hcmQ8L3RpdGxlPgo8c3R5bGU+LmR7ZGlzcGxheTpub25lfUBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspey5se2Rpc3BsYXk6bm9uZX0uZHtkaXNwbGF5OmlubGluZX19PC9zdHlsZT4KPGcgY2xhc3M9ImwiPjxnIGlkPSJwZWdib2FyZC1tYXJrLXNtYWxsIj4KPHJlY3QgeD0iNTYiIHk9IjU2IiB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgcng9IjMwIiBmaWxsPSIjMjQzMjQxIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTIiLz4KPHJlY3QgeD0iNDQiIHk9IjQ0IiB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgcng9IjMwIiBmaWxsPSIjM2E0ZTYzIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTIiLz4KPGNpcmNsZSBjeD0iNzQiIGN5PSI3NCIgcj0iOSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9Ijc0IiBjeT0iMTU0IiByPSI5IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iNzQiIGN5PSIyMzQiIHI9IjkiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSI3NCIgY3k9IjMxNCIgcj0iOSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjE1NCIgY3k9Ijc0IiByPSI5IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMTU0IiBjeT0iMTU0IiByPSI5IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMTU0IiBjeT0iMjM0IiByPSI5IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMTU0IiBjeT0iMzE0IiByPSI5IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMjM0IiBjeT0iNzQiIHI9IjkiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIyMzQiIGN5PSIxNTQiIHI9IjkiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIyMzQiIGN5PSIyMzQiIHI9IjkiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIyMzQiIGN5PSIzMTQiIHI9IjkiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIzMTQiIGN5PSI3NCIgcj0iOSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjMxNCIgY3k9IjE1NCIgcj0iOSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjMxNCIgY3k9IjIzNCIgcj0iOSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjMxNCIgY3k9IjMxNCIgcj0iOSIgZmlsbD0iIzI0MzI0MSIvPgo8cGF0aCBkPSJNMTEyIDE1MEgxNzAuNUEyNCAyNCAwIDEgMSAyMDMuNSAxNTBIMjYyVjIwOC41QTI0IDI0IDAgMSAxIDI2MiAyNDEuNVYzMDBIMTEyWiIgZmlsbD0iIzJmOGZlMCIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjwvZz48L2c+CjxnIGNsYXNzPSJkIj48ZyBpZD0icGVnYm9hcmQtbWFyay1zbWFsbCI+CjxyZWN0IHg9IjU2IiB5PSI1NiIgd2lkdGg9IjMwMCIgaGVpZ2h0PSIzMDAiIHJ4PSIzMCIgZmlsbD0iIzI0MzI0MSIgc3Ryb2tlPSIjNTM2OTdmIiBzdHJva2Utd2lkdGg9IjEyIi8+CjxyZWN0IHg9IjQ0IiB5PSI0NCIgd2lkdGg9IjMwMCIgaGVpZ2h0PSIzMDAiIHJ4PSIzMCIgZmlsbD0iIzNhNGU2MyIgc3Ryb2tlPSIjNTM2OTdmIiBzdHJva2Utd2lkdGg9IjEyIi8+CjxjaXJjbGUgY3g9Ijc0IiBjeT0iNzQiIHI9IjkiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSI3NCIgY3k9IjE1NCIgcj0iOSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9Ijc0IiBjeT0iMjM0IiByPSI5IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iNzQiIGN5PSIzMTQiIHI9IjkiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIxNTQiIGN5PSI3NCIgcj0iOSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjE1NCIgY3k9IjE1NCIgcj0iOSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjE1NCIgY3k9IjIzNCIgcj0iOSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjE1NCIgY3k9IjMxNCIgcj0iOSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjIzNCIgY3k9Ijc0IiByPSI5IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMjM0IiBjeT0iMTU0IiByPSI5IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMjM0IiBjeT0iMjM0IiByPSI5IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMjM0IiBjeT0iMzE0IiByPSI5IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMzE0IiBjeT0iNzQiIHI9IjkiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIzMTQiIGN5PSIxNTQiIHI9IjkiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIzMTQiIGN5PSIyMzQiIHI9IjkiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIzMTQiIGN5PSIzMTQiIHI9IjkiIGZpbGw9IiMyNDMyNDEiLz4KPHBhdGggZD0iTTExMiAxNTBIMTcwLjVBMjQgMjQgMCAxIDEgMjAzLjUgMTUwSDI2MlYyMDguNUEyNCAyNCAwIDEgMSAyNjIgMjQxLjVWMzAwSDExMloiIGZpbGw9IiMyZjhmZTAiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L2c+PC9nPgo8L3N2Zz4K">
+<meta name="description" content="Pegboard: all your printer tools, hung in one place. PrintWarden Lite, Printer Plugins Manager, the HelixScreen Layout Editor and Spool Rack for Klipper printers and Spoolman, in your browser, with one shared printer list.">
+<style>
+:root { --bg: #14161a; --panel: #1d2026; --panel2: #252932; --line: #343a46; --text: #e6e8ec; --dim: #9aa1ad; --accent: #4ea1ff; --warn: #f0b429; --bad: #ef5350; --ok: #4caf50; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; display: flex; flex-direction: column; }
+.topbar { flex: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 14px; background: #101216; border-bottom: 1px solid var(--line); }
+.topbar .home { display: block; line-height: 0; border-radius: 4px; overflow: hidden; }
+.topbar .home:hover { outline: 1px solid var(--accent); }
+.topbar h1 { font-size: 17px; margin: 0 10px 0 2px; letter-spacing: .02em; }
+.topbar h1.brand { line-height: 0; margin: 0 12px 0 4px; }
+.topbar h1.brand img { display: block; }
+.topbar .spacer { flex: 1; }
+nav.tools { display: flex; gap: 4px; }
+nav.tools a { color: var(--dim); text-decoration: none; padding: 6px 12px; border-radius: 6px; border: 1px solid transparent; font-weight: 600; }
+nav.tools a:hover { color: var(--text); border-color: var(--line); }
+nav.tools a { display: inline-flex; align-items: center; gap: 6px; }
+nav.tools a img { display: block; }
+nav.tools a.active { color: var(--text); background: #1f4f86; border-color: #2d6bb3; }
+button, input { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; }
+button { padding: 5px 10px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: #1f4f86; border-color: #2d6bb3; }
+/* No printers yet: Printers… is where to start */
+button.attention { background: #1f4f86; border-color: #6fb3f2; animation: glow 1.8s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(111,179,242,0); } 50% { box-shadow: 0 0 10px 2px rgba(111,179,242,.7); } }
+@media (prefers-reduced-motion: reduce) { button.attention { animation: none; } }
+input { padding: 4px 6px; }
+main { flex: 1; min-height: 0; position: relative; }
+main iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
+main iframe[hidden] { display: none; }
+.ws-strip { flex: none; padding: 3px 16px; font-size: 11px; color: var(--dim); background: #101216; border-top: 1px solid #2a2f39; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-strip a { color: var(--dim); } .ws-strip a:hover { color: var(--accent); }
+.small { font-size: 12px; color: var(--dim); }
+a { color: var(--accent); }
+dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; max-width: 780px; width: 92vw; }
+dialog::backdrop { background: rgba(0,0,0,.6); }
+.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+table.plist { width: 100%; border-collapse: collapse; }
+table.plist td { padding: 3px; }
+table.plist input { width: 100%; }
+.pal { display: flex; justify-content: space-between; align-items: flex-start; padding: 4px 6px; border-radius: 6px; margin: 2px 0; background: var(--panel2); gap: 8px; }
+code { font-size: 12px; }
+a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; background: #1f4f86; border: 1px solid #2d6bb3; color: var(--text); text-decoration: none; }
+
+#dlgHttps { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--warn); background: rgba(240,180,41,.08); border-radius: 6px; font-size: 13px; }
+#dlgHttps[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="home" href="https://projects.die-hard.net/" title="DIEHARDave's Workshop: more projects and tools"><img src="data:image/webp;base64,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" alt="DIEHARDave's Workshop" width="80" height="32"></a>
+  <h1 class="brand" title="Pegboard: all your printer tools, hung in one place"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4NTYuNjIgMjg4IiB3aWR0aD0iODU2LjYyIiBoZWlnaHQ9IjI4OCI+Cjx0aXRsZT5QZWdib2FyZDwvdGl0bGU+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuODIgMi44Mikgc2NhbGUoMC43MSkiPjxnIGlkPSJwZWdib2FyZC1tYXJrIj4KPHJlY3QgeD0iNTIiIHk9IjUyIiB3aWR0aD0iMzA0IiBoZWlnaHQ9IjMwNCIgcng9IjIyIiBmaWxsPSIjMjQzMjQxIiBzdHJva2U9IiM1MzY5N2YiIHN0cm9rZS13aWR0aD0iOCIvPgo8cmVjdCB4PSI0NCIgeT0iNDQiIHdpZHRoPSIzMDQiIGhlaWdodD0iMzA0IiByeD0iMjIiIGZpbGw9IiMzYTRlNjMiIHN0cm9rZT0iIzUzNjk3ZiIgc3Ryb2tlLXdpZHRoPSI4Ii8+CjxnIGlkPSJob2xlcyI+PGNpcmNsZSBjeD0iNzQiIGN5PSI3NCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iNzQiIGN5PSIxMTQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9Ijc0IiBjeT0iMTU0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSI3NCIgY3k9IjE5NCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iNzQiIGN5PSIyMzQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9Ijc0IiBjeT0iMjc0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSI3NCIgY3k9IjMxNCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMTE0IiBjeT0iNzQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjExNCIgY3k9IjExNCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMTE0IiBjeT0iMTU0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIxMTQiIGN5PSIxOTQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjExNCIgY3k9IjIzNCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMTE0IiBjeT0iMjc0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIxMTQiIGN5PSIzMTQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjE1NCIgY3k9Ijc0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIxNTQiIGN5PSIxMTQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjE1NCIgY3k9IjE1NCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMTU0IiBjeT0iMTk0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIxNTQiIGN5PSIyMzQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjE1NCIgY3k9IjI3NCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMTU0IiBjeT0iMzE0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIxOTQiIGN5PSI3NCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTE0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIxOTQiIGN5PSIxNTQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjE5NCIgY3k9IjE5NCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMjM0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIxOTQiIGN5PSIyNzQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjE5NCIgY3k9IjMxNCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMjM0IiBjeT0iNzQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjIzNCIgY3k9IjExNCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMjM0IiBjeT0iMTU0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIyMzQiIGN5PSIxOTQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjIzNCIgY3k9IjIzNCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMjM0IiBjeT0iMjc0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIyMzQiIGN5PSIzMTQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjI3NCIgY3k9Ijc0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIyNzQiIGN5PSIxMTQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjI3NCIgY3k9IjE1NCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMjc0IiBjeT0iMTk0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIyNzQiIGN5PSIyMzQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjI3NCIgY3k9IjI3NCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMjc0IiBjeT0iMzE0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIzMTQiIGN5PSI3NCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMzE0IiBjeT0iMTE0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIzMTQiIGN5PSIxNTQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjMxNCIgY3k9IjE5NCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PGNpcmNsZSBjeD0iMzE0IiBjeT0iMjM0IiByPSI1LjUiIGZpbGw9IiMyNDMyNDEiLz48Y2lyY2xlIGN4PSIzMTQiIGN5PSIyNzQiIHI9IjUuNSIgZmlsbD0iIzI0MzI0MSIvPjxjaXJjbGUgY3g9IjMxNCIgY3k9IjMxNCIgcj0iNS41IiBmaWxsPSIjMjQzMjQxIi8+PC9nPgo8cGF0aCBkPSJNODAuMTIgMTAwSDE3MS44OFExNzggMTAwIDE3OCAxMDYuMTJWMTQ1Ljg4UTE3OCAxODcuOTQgMTI2IDIxMC44OFE3NCAxODcuOTQgNzQgMTQ1Ljg4VjEwNi4xMlE3NCAxMDAgODAuMTIgMTAwWiIgZmlsbD0iI2YyYjYzMiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNODYuMjQgMTE2LjA2SDE2NS43NlYxNDYuNjVRMTY1Ljc2IDE4MC4yOSAxMjYgMTk5LjQxUTg2LjI0IDE4MC4yOSA4Ni4yNCAxNDYuNjVaIiBmaWxsPSIjM2E0ZTYzIiBzdHJva2U9IiM5YTY1MDgiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik04OS4yOSAxNDkuNzFRMTI2IDEwNi44OCAxNjIuNzEgMTQ5LjcxUTEyNiAxOTIuNTMgODkuMjkgMTQ5LjcxWiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIxMjYiIGN5PSIxNDkuNzEiIHI9IjEzLjc2IiBmaWxsPSIjZjVhNjIzIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNSIvPjxjaXJjbGUgY3g9IjEyNiIgY3k9IjE0OS43MSIgcj0iNS4zNSIgZmlsbD0iIzFiMjYzMiIvPjxjaXJjbGUgY3g9IjEyNiIgY3k9IjEwOCIgcj0iNiIgZmlsbD0iIzI0MzI0MSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNSIvPjxjaXJjbGUgY3g9IjEyNiIgY3k9Ijc0IiByPSI3IiBmaWxsPSIjMjQzMjQxIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0xMjYgNzRWMTA4cTAgOCAtNyA5IiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMjYgNzRWMTA4cTAgOCAtNyA5IiBmaWxsPSJub25lIiBzdHJva2U9IiNjOGQwZDgiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0yMDYgMTI4SDI0MS44OEExNC43MiAxNC43MiAwIDEgMSAyNjIuMTIgMTI4SDI5OFYxNjMuODhBMTQuNzIgMTQuNzIgMCAxIDEgMjk4IDE4NC4xMlYyMjBIMjA2WiIgZmlsbD0iIzJmOGZlMCIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjE2IDIwOFYxNDAiIHN0cm9rZT0iIzZmYjNmMiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIyNTIiIGN5PSIxMTYiIHI9IjYiIGZpbGw9IiMyNDMyNDEiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzLjUiLz48Y2lyY2xlIGN4PSIyNTIiIGN5PSI3NCIgcj0iNyIgZmlsbD0iIzI0MzI0MSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMjUyIDc0VjExNnEwIDggLTcgOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjUyIDc0VjExNnEwIDggLTcgOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzhkMGQ4IiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cmVjdCB4PSI3MiIgeT0iMjM2IiB3aWR0aD0iMTg0IiBoZWlnaHQ9IjEwNCIgcng9IjEyIiBmaWxsPSIjMjQzMjQxIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iOCIvPjxyZWN0IHg9Ijg0IiB5PSIyNjIiIHdpZHRoPSI3NiIgaGVpZ2h0PSIyOSIgcng9IjUiIGZpbGw9IiMyZjhmZTAiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHJlY3QgeD0iMTY4IiB5PSIyNjIiIHdpZHRoPSI3NiIgaGVpZ2h0PSIyOSIgcng9IjUiIGZpbGw9IiMyMWE2NjMiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHJlY3QgeD0iODQiIHk9IjI5OSIgd2lkdGg9Ijc2IiBoZWlnaHQ9IjI5IiByeD0iNSIgZmlsbD0iI2YyOGExZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMiLz48cmVjdCB4PSIxNjgiIHk9IjI5OSIgd2lkdGg9Ijc2IiBoZWlnaHQ9IjI5IiByeD0iNSIgZmlsbD0iI2YyYjYzMiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMiLz48Y2lyY2xlIGN4PSI5MiIgY3k9IjI0OSIgcj0iNiIgZmlsbD0iIzI0MzI0MSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNSIvPjxjaXJjbGUgY3g9IjIzNiIgY3k9IjI0OSIgcj0iNiIgZmlsbD0iIzI0MzI0MSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNSIvPjxjaXJjbGUgY3g9IjkyIiBjeT0iMjMwIiByPSI3IiBmaWxsPSIjMjQzMjQxIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik05MiAyMzBWMjQ5cTAgOCAtNyA5IiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik05MiAyMzBWMjQ5cTAgOCAtNyA5IiBmaWxsPSJub25lIiBzdHJva2U9IiNjOGQwZDgiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iMjM2IiBjeT0iMjMwIiByPSI3IiBmaWxsPSIjMjQzMjQxIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0yMzYgMjMwVjI0OXEwIDggLTcgOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjM2IDIzMFYyNDlxMCA4IC03IDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M4ZDBkOCIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPGNpcmNsZSBjeD0iMzAyIiBjeT0iMjkwIiByPSI0NSIgZmlsbD0iIzUzNjk3ZiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjYiLz48Y2xpcFBhdGggaWQ9InNwb29sLWQtdzAiPjxwYXRoIGQ9Ik0zMzYuMjQgMjc4Ljg4QTM2IDM2IDAgMCAwIDMxMy4xMiAyNTUuNzZMMzA3LjAxIDI3NC41OUExNi4yIDE2LjIgMCAwIDEgMzE3LjQxIDI4NC45OVoiLz48L2NsaXBQYXRoPjxwYXRoIGQ9Ik0zMzYuMjQgMjc4Ljg4QTM2IDM2IDAgMCAwIDMxMy4xMiAyNTUuNzZMMzA3LjAxIDI3NC41OUExNi4yIDE2LjIgMCAwIDEgMzE3LjQxIDI4NC45OVoiIGZpbGw9IiNmMjhhMWUiLz48ZyBjbGlwLXBhdGg9InVybCgjc3Bvb2wtZC13MCkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M5NjUwZiIgc3Ryb2tlLXdpZHRoPSIyLjUiPjxjaXJjbGUgY3g9IjMwMiIgY3k9IjI5MCIgcj0iMjIuNSIvPjxjaXJjbGUgY3g9IjMwMiIgY3k9IjI5MCIgcj0iMjguOCIvPjwvZz48cGF0aCBkPSJNMzM2LjI0IDI3OC44OEEzNiAzNiAwIDAgMCAzMTMuMTIgMjU1Ljc2TDMwNy4wMSAyNzQuNTlBMTYuMiAxNi4yIDAgMCAxIDMxNy40MSAyODQuOTlaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNsaXBQYXRoIGlkPSJzcG9vbC1kLXcxIj48cGF0aCBkPSJNMjkwLjg4IDI1NS43NkEzNiAzNiAwIDAgMCAyNjcuNzYgMjc4Ljg4TDI4Ni41OSAyODQuOTlBMTYuMiAxNi4yIDAgMCAxIDI5Ni45OSAyNzQuNTlaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMjkwLjg4IDI1NS43NkEzNiAzNiAwIDAgMCAyNjcuNzYgMjc4Ljg4TDI4Ni41OSAyODQuOTlBMTYuMiAxNi4yIDAgMCAxIDI5Ni45OSAyNzQuNTlaIiBmaWxsPSIjZjI4YTFlIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI3Nwb29sLWQtdzEpIiBmaWxsPSJub25lIiBzdHJva2U9IiNjOTY1MGYiIHN0cm9rZS13aWR0aD0iMi41Ij48Y2lyY2xlIGN4PSIzMDIiIGN5PSIyOTAiIHI9IjIyLjUiLz48Y2lyY2xlIGN4PSIzMDIiIGN5PSIyOTAiIHI9IjI4LjgiLz48L2c+PHBhdGggZD0iTTI5MC44OCAyNTUuNzZBMzYgMzYgMCAwIDAgMjY3Ljc2IDI3OC44OEwyODYuNTkgMjg0Ljk5QTE2LjIgMTYuMiAwIDAgMSAyOTYuOTkgMjc0LjU5WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjbGlwUGF0aCBpZD0ic3Bvb2wtZC13MiI+PHBhdGggZD0iTTI2Ny43NiAzMDEuMTJBMzYgMzYgMCAwIDAgMjkwLjg4IDMyNC4yNEwyOTYuOTkgMzA1LjQxQTE2LjIgMTYuMiAwIDAgMSAyODYuNTkgMjk1LjAxWiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTI2Ny43NiAzMDEuMTJBMzYgMzYgMCAwIDAgMjkwLjg4IDMyNC4yNEwyOTYuOTkgMzA1LjQxQTE2LjIgMTYuMiAwIDAgMSAyODYuNTkgMjk1LjAxWiIgZmlsbD0iI2YyOGExZSIvPjxnIGNsaXAtcGF0aD0idXJsKCNzcG9vbC1kLXcyKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzk2NTBmIiBzdHJva2Utd2lkdGg9IjIuNSI+PGNpcmNsZSBjeD0iMzAyIiBjeT0iMjkwIiByPSIyMi41Ii8+PGNpcmNsZSBjeD0iMzAyIiBjeT0iMjkwIiByPSIyOC44Ii8+PC9nPjxwYXRoIGQ9Ik0yNjcuNzYgMzAxLjEyQTM2IDM2IDAgMCAwIDI5MC44OCAzMjQuMjRMMjk2Ljk5IDMwNS40MUExNi4yIDE2LjIgMCAwIDEgMjg2LjU5IDI5NS4wMVoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2xpcFBhdGggaWQ9InNwb29sLWQtdzMiPjxwYXRoIGQ9Ik0zMTMuMTIgMzI0LjI0QTM2IDM2IDAgMCAwIDMzNi4yNCAzMDEuMTJMMzE3LjQxIDI5NS4wMUExNi4yIDE2LjIgMCAwIDEgMzA3LjAxIDMwNS40MVoiLz48L2NsaXBQYXRoPjxwYXRoIGQ9Ik0zMTMuMTIgMzI0LjI0QTM2IDM2IDAgMCAwIDMzNi4yNCAzMDEuMTJMMzE3LjQxIDI5NS4wMUExNi4yIDE2LjIgMCAwIDEgMzA3LjAxIDMwNS40MVoiIGZpbGw9IiNmMjhhMWUiLz48ZyBjbGlwLXBhdGg9InVybCgjc3Bvb2wtZC13MykiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M5NjUwZiIgc3Ryb2tlLXdpZHRoPSIyLjUiPjxjaXJjbGUgY3g9IjMwMiIgY3k9IjI5MCIgcj0iMjIuNSIvPjxjaXJjbGUgY3g9IjMwMiIgY3k9IjI5MCIgcj0iMjguOCIvPjwvZz48cGF0aCBkPSJNMzEzLjEyIDMyNC4yNEEzNiAzNiAwIDAgMCAzMzYuMjQgMzAxLjEyTDMxNy40MSAyOTUuMDFBMTYuMiAxNi4yIDAgMCAxIDMwNy4wMSAzMDUuNDFaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iMzAyIiBjeT0iMjkwIiByPSI5IiBmaWxsPSIjMTQxYzI1IiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMy41Ii8+PGNpcmNsZSBjeD0iMzAyIiBjeT0iMjMwIiByPSI3IiBmaWxsPSIjMjQzMjQxIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0zMDIgMjMwVjI4NnEwIDggLTcgOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMzAyIDIzMFYyODZxMCA4IC03IDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M4ZDBkOCIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9nPjwvZz4KPGcgaWQ9IndvcmRtYXJrIiBhcmlhLWxhYmVsPSJQZWdib2FyZCI+PHBhdGggaWQ9IndvcmQtcGVnIiBmaWxsPSIjZWVmMmY2IiBkPSJNMzIzLjAyIDE0MS44MkgzMTEuMTVWMTcwLjA0SDI5MlY5MS40MkgzMjMuMDJRMzMyLjQzIDkxLjQyIDMzOC45MyA5NC42NlEzNDUuNDIgOTcuOTEgMzQ4LjY3IDEwMy42MlEzNTEuOTIgMTA5LjM0IDM1MS45MiAxMTYuNzNRMzUxLjkyIDEyMy41NiAzNDguNzggMTI5LjIyUTM0NS42NSAxMzQuODcgMzM5LjE1IDEzOC4zNFEzMzIuNjYgMTQxLjgyIDMyMy4wMiAxNDEuODJaTTMzMi40MyAxMTYuNzNRMzMyLjQzIDExMi4wMiAzMjkuNzQgMTA5LjQ1UTMyNy4wNiAxMDYuODcgMzIxLjU3IDEwNi44N0gzMTEuMTVWMTI2LjU4SDMyMS41N1EzMjcuMDYgMTI2LjU4IDMyOS43NCAxMjQuMDFRMzMyLjQzIDEyMS40MyAzMzIuNDMgMTE2LjczWk00MTkuMzQgMTQzLjM4SDM3NlEzNzYuNDUgMTQ5LjIxIDM3OS43NSAxNTIuMjlRMzgzLjA2IDE1NS4zNyAzODcuODcgMTU1LjM3UTM5NS4wNCAxNTUuMzcgMzk3Ljg0IDE0OS4zMkg0MTguMjJRNDE2LjY2IDE1NS40OCA0MTIuNTcgMTYwLjQxUTQwOC40OCAxNjUuMzQgNDAyLjMyIDE2OC4xNFEzOTYuMTYgMTcwLjk0IDM4OC41NCAxNzAuOTRRMzc5LjM2IDE3MC45NCAzNzIuMTkgMTY3LjAyUTM2NS4wMiAxNjMuMSAzNjAuOTkgMTU1LjgyUTM1Ni45NiAxNDguNTQgMzU2Ljk2IDEzOC43OVEzNTYuOTYgMTI5LjA1IDM2MC45NCAxMjEuNzdRMzY0LjkxIDExNC40OSAzNzIuMDggMTEwLjU3UTM3OS4yNSAxMDYuNjUgMzg4LjU0IDEwNi42NVEzOTcuNjIgMTA2LjY1IDQwNC42NyAxMTAuNDZRNDExLjczIDExNC4yNiA0MTUuNyAxMjEuMzJRNDE5LjY4IDEyOC4zOCA0MTkuNjggMTM3Ljc4UTQxOS42OCAxNDAuNDcgNDE5LjM0IDE0My4zOFpNNDAwLjA4IDEzMi43NFE0MDAuMDggMTI3LjgyIDM5Ni43MiAxMjQuOVEzOTMuMzYgMTIxLjk5IDM4OC4zMiAxMjEuOTlRMzgzLjUgMTIxLjk5IDM4MC4yIDEyNC43OVEzNzYuOSAxMjcuNTkgMzc2LjExIDEzMi43NFpNNDcxLjY1IDExNi4zOVYxMDcuNTRINDkwLjhWMTY5LjkzUTQ5MC44IDE3OC41NSA0ODcuMzggMTg1LjU1UTQ4My45NyAxOTIuNTUgNDc2Ljk3IDE5Ni43UTQ2OS45NyAyMDAuODQgNDU5LjU1IDIwMC44NFE0NDUuNjYgMjAwLjg0IDQzNy4wNCAxOTQuMjlRNDI4LjQyIDE4Ny43NCA0MjcuMTggMTc2LjU0SDQ0Ni4xMVE0NDcuMDEgMTgwLjEyIDQ1MC4zNyAxODIuMTlRNDUzLjczIDE4NC4yNiA0NTguNjYgMTg0LjI2UTQ2NC41OSAxODQuMjYgNDY4LjEyIDE4MC44NVE0NzEuNjUgMTc3LjQzIDQ3MS42NSAxNjkuOTNWMTYxLjA4UTQ2OC44NSAxNjUuNDUgNDYzLjkyIDE2OC4xOVE0NTguOTkgMTcwLjk0IDQ1Mi4zOCAxNzAuOTRRNDQ0LjY2IDE3MC45NCA0MzguMzggMTY2Ljk2UTQzMi4xMSAxNjIuOTggNDI4LjQ3IDE1NS42NVE0MjQuODMgMTQ4LjMxIDQyNC44MyAxMzguNjhRNDI0LjgzIDEyOS4wNSA0MjguNDcgMTIxLjc3UTQzMi4xMSAxMTQuNDkgNDM4LjM4IDExMC41N1E0NDQuNjYgMTA2LjY1IDQ1Mi4zOCAxMDYuNjVRNDU4Ljk5IDEwNi42NSA0NjMuOTggMTA5LjM0UTQ2OC45NiAxMTIuMDIgNDcxLjY1IDExNi4zOVpNNDU3Ljk4IDEyMy4zNFE0NTIuMjcgMTIzLjM0IDQ0OC4zIDEyNy40MlE0NDQuMzIgMTMxLjUxIDQ0NC4zMiAxMzguNjhRNDQ0LjMyIDE0NS44NSA0NDguMyAxNTAuMDVRNDUyLjI3IDE1NC4yNSA0NTcuOTggMTU0LjI1UTQ2My43IDE1NC4yNSA0NjcuNjcgMTUwLjFRNDcxLjY1IDE0NS45NiA0NzEuNjUgMTM4Ljc5UTQ3MS42NSAxMzEuNjIgNDY3LjY3IDEyNy40OFE0NjMuNyAxMjMuMzQgNDU3Ljk4IDEyMy4zNFoiLz48cGF0aCBpZD0id29yZC1ib2FyZCIgZmlsbD0iIzZmYjNmMiIgZD0iTTU0MS45OCAxMDYuNjVRNTQ5LjcxIDEwNi42NSA1NTUuOTggMTEwLjU3UTU2Mi4yNiAxMTQuNDkgNTY1LjkgMTIxLjc3UTU2OS41NCAxMjkuMDUgNTY5LjU0IDEzOC42OFE1NjkuNTQgMTQ4LjMxIDU2NS45IDE1NS42NVE1NjIuMjYgMTYyLjk4IDU1NS45OCAxNjYuOTZRNTQ5LjcxIDE3MC45NCA1NDEuOTggMTcwLjk0UTUzNS4zOCAxNzAuOTQgNTMwLjQ1IDE2OC4zUTUyNS41MiAxNjUuNjcgNTIyLjcyIDE2MS4zVjE3MC4wNEg1MDMuNTdWODcuMTZINTIyLjcyVjExNi4zOVE1MjUuNDEgMTEyLjAyIDUzMC40NSAxMDkuMzRRNTM1LjQ5IDEwNi42NSA1NDEuOTggMTA2LjY1Wk01MzYuMjcgMTIzLjM0UTUzMC41NiAxMjMuMzQgNTI2LjU4IDEyNy40OFE1MjIuNjEgMTMxLjYyIDUyMi42MSAxMzguNzlRNTIyLjYxIDE0NS45NiA1MjYuNTggMTUwLjFRNTMwLjU2IDE1NC4yNSA1MzYuMjcgMTU0LjI1UTU0MS45OCAxNTQuMjUgNTQ2LjAyIDE1MC4wNVE1NTAuMDUgMTQ1Ljg1IDU1MC4wNSAxMzguNjhRNTUwLjA1IDEzMS41MSA1NDYuMDcgMTI3LjQyUTU0Mi4xIDEyMy4zNCA1MzYuMjcgMTIzLjM0Wk01NzQuNjkgMTM4Ljc5UTU3NC42OSAxMjkuMTYgNTc4Ljk0IDEyMS44MlE1ODMuMiAxMTQuNDkgNTkwLjU5IDExMC41N1E1OTcuOTggMTA2LjY1IDYwNy4xNyAxMDYuNjVRNjE2LjM1IDEwNi42NSA2MjMuNzQgMTEwLjU3UTYzMS4xNCAxMTQuNDkgNjM1LjM5IDEyMS44MlE2MzkuNjUgMTI5LjE2IDYzOS42NSAxMzguNzlRNjM5LjY1IDE0OC40MiA2MzUuMzQgMTU1Ljc2UTYzMS4wMiAxNjMuMSA2MjMuNTggMTY3LjAyUTYxNi4xMyAxNzAuOTQgNjA2Ljk0IDE3MC45NFE1OTcuNzYgMTcwLjk0IDU5MC40MiAxNjcuMDJRNTgzLjA5IDE2My4xIDU3OC44OSAxNTUuODJRNTc0LjY5IDE0OC41NCA1NzQuNjkgMTM4Ljc5Wk02MjAuMTYgMTM4Ljc5UTYyMC4xNiAxMzEuMjkgNjE2LjQxIDEyNy4yNlE2MTIuNjYgMTIzLjIyIDYwNy4xNyAxMjMuMjJRNjAxLjU3IDEyMy4yMiA1OTcuODcgMTI3LjJRNTk0LjE4IDEzMS4xOCA1OTQuMTggMTM4Ljc5UTU5NC4xOCAxNDYuMyA1OTcuODIgMTUwLjMzUTYwMS40NiAxNTQuMzYgNjA2Ljk0IDE1NC4zNlE2MTIuNDMgMTU0LjM2IDYxNi4zIDE1MC4zM1E2MjAuMTYgMTQ2LjMgNjIwLjE2IDEzOC43OVpNNjcyLjQ2IDEwNi42NVE2NzkuMDcgMTA2LjY1IDY4NC4wNiAxMDkuMzRRNjg5LjA0IDExMi4wMiA2OTEuNzMgMTE2LjM5VjEwNy41NEg3MTAuODhWMTcwLjA0SDY5MS43M1YxNjEuMTlRNjg4LjkzIDE2NS41NiA2ODMuOTQgMTY4LjI1UTY3OC45NiAxNzAuOTQgNjcyLjM1IDE3MC45NFE2NjQuNzQgMTcwLjk0IDY1OC40NiAxNjYuOTZRNjUyLjE5IDE2Mi45OCA2NDguNTUgMTU1LjY1UTY0NC45MSAxNDguMzEgNjQ0LjkxIDEzOC42OFE2NDQuOTEgMTI5LjA1IDY0OC41NSAxMjEuNzdRNjUyLjE5IDExNC40OSA2NTguNDYgMTEwLjU3UTY2NC43NCAxMDYuNjUgNjcyLjQ2IDEwNi42NVpNNjc4LjA2IDEyMy4zNFE2NzIuMzUgMTIzLjM0IDY2OC4zOCAxMjcuNDJRNjY0LjQgMTMxLjUxIDY2NC40IDEzOC42OFE2NjQuNCAxNDUuODUgNjY4LjM4IDE1MC4wNVE2NzIuMzUgMTU0LjI1IDY3OC4wNiAxNTQuMjVRNjgzLjc4IDE1NC4yNSA2ODcuNzUgMTUwLjFRNjkxLjczIDE0NS45NiA2OTEuNzMgMTM4Ljc5UTY5MS43MyAxMzEuNjIgNjg3Ljc1IDEyNy40OFE2ODMuNzggMTIzLjM0IDY3OC4wNiAxMjMuMzRaTTc2Mi40IDEwNi44N1YxMjcuMTRINzU3LjE0UTc0OS45NyAxMjcuMTQgNzQ2LjM4IDEzMC4yMlE3NDIuOCAxMzMuMyA3NDIuOCAxNDEuMDNWMTcwLjA0SDcyMy42NVYxMDcuNTRINzQyLjhWMTE3Ljk2UTc0Ni4xNiAxMTIuODEgNzUxLjIgMTA5Ljg0UTc1Ni4yNCAxMDYuODcgNzYyLjQgMTA2Ljg3Wk03OTQuMjEgMTA2LjY1UTgwMC4zNyAxMDYuNjUgODA1LjQ2IDEwOS4yMlE4MTAuNTYgMTExLjggODEzLjQ3IDExNi4xN1Y4Ny4xNkg4MzIuNjJWMTcwLjA0SDgxMy40N1YxNjEuMDhRODEwLjc4IDE2NS41NiA4MDUuOCAxNjguMjVRODAwLjgyIDE3MC45NCA3OTQuMjEgMTcwLjk0UTc4Ni40OCAxNzAuOTQgNzgwLjIxIDE2Ni45NlE3NzMuOTQgMTYyLjk4IDc3MC4zIDE1NS42NVE3NjYuNjYgMTQ4LjMxIDc2Ni42NiAxMzguNjhRNzY2LjY2IDEyOS4wNSA3NzAuMyAxMjEuNzdRNzczLjk0IDExNC40OSA3ODAuMjEgMTEwLjU3UTc4Ni40OCAxMDYuNjUgNzk0LjIxIDEwNi42NVpNNzk5LjgxIDEyMy4zNFE3OTQuMSAxMjMuMzQgNzkwLjEyIDEyNy40MlE3ODYuMTQgMTMxLjUxIDc4Ni4xNCAxMzguNjhRNzg2LjE0IDE0NS44NSA3OTAuMTIgMTUwLjA1UTc5NC4xIDE1NC4yNSA3OTkuODEgMTU0LjI1UTgwNS41MiAxNTQuMjUgODA5LjUgMTUwLjFRODEzLjQ3IDE0NS45NiA4MTMuNDcgMTM4Ljc5UTgxMy40NyAxMzEuNjIgODA5LjUgMTI3LjQ4UTgwNS41MiAxMjMuMzQgNzk5LjgxIDEyMy4zNFoiLz48L2c+Cjwvc3ZnPgo=" alt="Pegboard" height="40"></h1>
+  <nav class="tools" id="toolNav"></nav>
+  <span class="spacer"></span>
+  <button id="btnAbout" title="What these tools do, and how to get a plugin added">About · Add a plugin</button>
+  <button id="btnPrinters" title="The printers and the Spoolman the tools use">Printers…</button>
+</div>
+<main id="frames"></main>
+<div class="ws-strip">Part of <a href="https://projects.die-hard.net/" target="_blank" rel="noopener">DIEHARDave's Workshop</a> · <a href="https://projects.die-hard.net/tools" target="_blank" rel="noopener">More tools</a> · <a id="srcLink" href="https://github.com/DIEHARDave" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://projects.die-hard.net/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://ko-fi.com/DIEHARDave" target="_blank" rel="noopener">Support on Ko-fi ♥</a> · © 2026 DIEHARDave's Workshop</div>
+
+<dialog id="dlgPrinters">
+  <h3 style="margin-top:0">Printers</h3>
+  <p class="small">One list for all the tools, kept in this browser only. The URL is the printer's Moonraker, for example <code>http://192.168.1.50:7125</code>. Each tool keeps its own extra settings per printer (the Layout Editor's screen size, PrintWarden's cameras).</p>
+  <div id="dlgHttps" hidden></div>
+  <table class="plist"><tbody id="plistBody"></tbody></table>
+  <div class="row"><label class="small">Subnet <input id="scanNet" size="12" placeholder="192.168.1"></label><span class="small">.1 – .254, port</span><input id="scanPort" type="number" value="7125" style="width:70px"><button id="btnScanGo">Find printers</button><button id="btnScanAll" class="primary" hidden title="Add every printer found here that this page can read and that isn't in the list yet">Add all</button><span id="scanStatus" class="small"></span></div>
+  <div id="scanList" style="max-height:40vh;overflow-y:auto"></div>
+  <h4 style="margin:14px 0 4px">Spoolman</h4>
+  <p class="small" style="margin:0 0 4px">For Spool Rack and PrintWarden Lite's spools. Leave it empty if you don't use <a href="https://github.com/Donkie/Spoolman" target="_blank" rel="noopener">Spoolman</a>.</p>
+  <div class="row"><input id="smUrl" placeholder="http://192.168.1.20:7912" style="flex:1"><button id="btnSmTest">Test</button><span id="smStatus" class="small"></span></div>
+  <div class="row" style="justify-content:space-between;margin-top:10px"><button id="btnAddPrinter">Add printer</button><button id="btnClosePrinters" class="primary">Done</button></div>
+</dialog>
+
+<dialog id="dlgAbout">
+  <h3 style="margin-top:0">About Pegboard</h3>
+  <p><b>All your printer tools, hung in one place.</b> Tools for Klipper printers and Spoolman that run in your browser and talk to the printer's Moonraker (and your Spoolman) over your own network. Nothing is installed on the printer for them, and nothing changes until you press a button and confirm. They share one printer list and one Spoolman address (<b>Printers…</b>).</p>
+  <ul>
+    <li><b>PrintWarden Lite</b>: all your printers on one page: cameras, temperatures, progress, spools and console. It's the monitor from PrintWarden, without its server. <a href="https://github.com/DIEHARDave/PrintWarden#readme" target="_blank" rel="noopener"><b>The full PrintWarden</b></a> runs on a small server on your network and adds AI failure detection that can pause a print, timelapse videos rendered for you, a bed check before every print and Discord alerts. Free and open source.</li>
+    <li><b>Printer Plugins Manager</b>: install and update HelixScreen plugins from their GitHub releases, and turn the printer's own plugins on or off, update and install them (Zmod, DeltaKit, Kiln OS, Snapmaker U1).</li>
+    <li><b>HelixScreen Layout Editor</b>: arrange HelixScreen's home-screen widgets on a big screen and apply the layout on the printer.</li>
+    <li><b>Spool Rack</b>: your Spoolman spools by printer and lane. Drag a spool to another lane, tidy filament names and colors against the filament catalogs, and check for loose ends such as untagged spools. <a href="https://github.com/DIEHARDave/spool-rack#readme" target="_blank" rel="noopener">More</a></li>
+  </ul>
+  <h4 style="margin-bottom:4px">Get a plugin added</h4>
+  <p>Know a plugin that should be listed in Printer Plugins Manager, yours or someone else's? <a href="https://github.com/DIEHARDave/helix-plugin-manager/issues/new?template=plugin-request.yml" target="_blank" rel="noopener"><b>Send a request on GitHub</b></a> with its repository, what it does and which printers it works on. Each request is reviewed, then added as a HelixScreen plugin or a printer plugin. A printer plugin's install script runs as root on the printer, so its code is read before it's listed.</p>
+  <p class="small">Kiln OS installs printer plugins only from its own catalog: ask at <a href="https://github.com/djvalic/kiln-catalog" target="_blank" rel="noopener">djvalic/kiln-catalog</a>.</p>
+  <p class="small" id="httpsAbout" hidden>Over HTTPS these tools reach printers only in <b>Chrome or Edge 142 or newer</b>: allow <b>local network access</b> when the browser asks, and add this site's address to <code>[authorization] cors_domains</code> in each printer's Moonraker configuration.</p>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><a href="https://github.com/DIEHARDave/helix-plugin-manager/issues/new?template=plugin-request.yml" target="_blank" rel="noopener" class="btnlink">Request a plugin on GitHub</a><button id="btnAboutClose">Close</button></div>
+</dialog>
+
+<script>
+"use strict";
+// On an https page, Chrome (142+) reaches printers on the local network only after a
+// "local network access" prompt. targetAddressSpace keeps http://printer requests from
+// being blocked as mixed content; browsers that don't know the option ignore it.
+if (location.protocol === "https:") {
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = (input, init = {}) => {
+    const u = typeof input === "string" ? input : input.url;
+    if (/^http:\/\//i.test(u) && !init.targetAddressSpace) init = { ...init, targetAddressSpace: "local" };
+    return nativeFetch(input, init);
+  };
+}
+const $ = (id) => document.getElementById(id);
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+
+// --- Workshop printers -----------------------------------------------
+// One printer list for the online tools on this site (HelixScreen Layout
+// Editor, Printer Plugins Manager, PrintWarden Lite), kept in this browser:
+// localStorage "workshop.printers" = [{name, url}], url = the printer's
+// Moonraker. A printer added, renamed or removed in one tool is the same in
+// the others; each tool keeps its own extra settings per printer, matched by
+// url. The first time, the tools' own older lists are merged into it.
+const WS_KEY = "workshop.printers";
+function wsNorm(u) {
+  try { const x = new URL(u); return `${x.protocol}//${x.hostname}:${x.port || (x.protocol === "https:" ? "443" : "80")}`; }
+  catch (e) { return String(u || "").trim().replace(/\/+$/, ""); }
+}
+function wsRead() {
+  try { const v = JSON.parse(localStorage.getItem(WS_KEY)); return Array.isArray(v) ? v.filter((p) => p && typeof p.url === "string" && p.url) : null; }
+  catch (e) { return null; }
+}
+// Writes the list; an entry without a name keeps the name already saved for its url.
+// By default it only adds printers and updates names: a tool's copy may be out of
+// date (another tool or tab added a printer meanwhile), and must never drop those.
+// replace = true makes the list exactly this one, for the user removing a printer.
+function wsWrite(list, replace = false) {
+  const cur = wsRead() || [];
+  const old = new Map(cur.map((p) => [p.url, p.name]));
+  const seen = new Set(), out = [];
+  const given = new Map();
+  for (const p of list || []) {
+    const url = wsNorm(p.url);
+    if (!/^https?:\/\/[^/:]+:\d+$/.test(url) || given.has(url)) continue;  // half-typed addresses stay out
+    given.set(url, (p.name || "").trim());
+  }
+  if (!replace) for (const p of cur) { seen.add(p.url); out.push({ name: given.get(p.url) || p.name || "", url: p.url }); }
+  for (const [url, name] of given) {
+    if (seen.has(url)) continue;
+    seen.add(url);
+    out.push({ name: name || old.get(url) || "", url });
+  }
+  const text = JSON.stringify(out);
+  try { if (localStorage.getItem(WS_KEY) !== text) localStorage.setItem(WS_KEY, text); } catch (e) {}
+  return out;
+}
+// The shared list; the first time, made from the tools' own older lists.
+function wsShared() {
+  const cur = wsRead();
+  if (cur) return cur;
+  const get = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const all = [...get("hle.printers"), ...get("hpm.printers"),
+    ...get("printermonitor.printers").filter((p) => p && p.host).map((p) => ({ name: p.name, url: `http://${p.host}:7125` }))]
+    .filter((p) => p && typeof p.url === "string" && /^https?:\/\/[^/]+/.test(p.url));
+  return all.length ? wsWrite(all) : [];
+}
+// Another tab changed the list.
+function wsOnChange(cb) { window.addEventListener("storage", (e) => { if (e.key === WS_KEY) cb(wsRead() || []); }); }
+
+
+// ---------------------------------------------------------------------------
+// The tools: each is its own page next to this one, shown in a frame with
+// ?embed (it then leaves the logo, footer and shared buttons to this bar).
+// A tool's frame stays loaded when you switch away, except PrintWarden Lite,
+// whose camera streams stop until you come back.
+// ---------------------------------------------------------------------------
+const TOOLS = [
+  { id: "monitor", label: "PrintWarden Lite", title: "PrintWarden Lite", src: "../printwarden-lite/", repo: "DIEHARDave/PrintWarden", unload: true,
+    icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQwIDUxIDMyMCAzMjAiIHdpZHRoPSIzMjAiIGhlaWdodD0iMzIwIj4KPHRpdGxlPlByaW50V2FyZGVuIExpdGU8L3RpdGxlPgo8ZyBpZD0icHJpbnR3YXJkZW4tbWFyayI+CjxwYXRoIGlkPSJzaGllbGQiIGQ9Ik04MCA3MEgzMjBRMzM2IDcwIDMzNiA4NlYxOTBRMzM2IDMwMCAyMDAgMzYwUTY0IDMwMCA2NCAxOTBWODZRNjQgNzAgODAgNzBaIiBmaWxsPSIjYzNjZGQ4IiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggaWQ9InBhbmVsIiBkPSJNOTYgMTEySDMwNFYxOTJRMzA0IDI4MCAyMDAgMzMwUTk2IDI4MCA5NiAxOTJaIiBmaWxsPSIjM2E0ZTYzIiBzdHJva2U9IiM1YzZiN2QiIHN0cm9rZS13aWR0aD0iMTAuOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cmVjdCBpZD0iZ2FudHJ5IiB4PSI2NCIgeT0iNzAiIHdpZHRoPSIyNzIiIGhlaWdodD0iMzQiIHJ4PSIxMiIgZmlsbD0iIzVhNzE4OSIgc3Ryb2tlPSIjYzNjZGQ4IiBzdHJva2Utd2lkdGg9IjEyLjYiLz4KPGcgaWQ9ImV5ZSI+PHBhdGggZD0iTTc2IDIwMFEyMDAgNDggMzI0IDIwMFEyMDAgMzUyIDc2IDIwMFoiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8Y2xpcFBhdGggaWQ9InQtZXllIj48cGF0aCBkPSJNNzYgMjAwUTIwMCA0OCAzMjQgMjAwUTIwMCAzNTIgNzYgMjAwWiIvPjwvY2xpcFBhdGg+PGcgY2xpcC1wYXRoPSJ1cmwoI3QtZXllKSI+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iNTYiIGZpbGw9IiNmNWE2MjMiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIxNC40Ii8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMjMuNTIiIGZpbGw9IiMxYjI2MzIiLz4KPC9nPjwvZz4KPC9nPgo8L3N2Zz4K" },  // PrintWarden Lite's shield (docs/logo/printwarden-lite-mark-tiny-dark.svg)
+  { id: "plugins", label: "Printer Plugins", title: "Printer Plugins Manager", src: "../printer-plugins/", repo: "DIEHARDave/helix-plugin-manager",
+    icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQwIDQyIDMyMCAzMjAiIHdpZHRoPSIzMjAiIGhlaWdodD0iMzIwIj4KPHRpdGxlPlByaW50ZXIgUGx1Z2lucyBNYW5hZ2VyPC90aXRsZT4KPGcgaWQ9InByaW50ZXItcGx1Z2lucy1tYXJrIj4KPHJlY3QgaWQ9ImZyYW1lIiB4PSI1NiIgeT0iNjQiIHdpZHRoPSIyODgiIGhlaWdodD0iMjgyIiByeD0iMjIiIGZpbGw9IiMzYTRlNjMiIHN0cm9rZT0iIzc1OTBhZCIgc3Ryb2tlLXdpZHRoPSIxNyIvPgo8cmVjdCBpZD0idm9sdW1lIiB4PSI4MCIgeT0iMTA0IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE5NiIgcng9IjEwIiBmaWxsPSIjMTIyMDJlIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTAuMiIvPgo8cmVjdCBpZD0iZ2FudHJ5IiB4PSI1NiIgeT0iNjQiIHdpZHRoPSIyODgiIGhlaWdodD0iMzQiIHJ4PSIxNCIgZmlsbD0iIzI0MzI0MSIgc3Ryb2tlPSIjNzU5MGFkIiBzdHJva2Utd2lkdGg9IjE3Ii8+CjxwYXRoIGlkPSJwaWVjZSIgZD0iTTEwMCAxNDRIMTQ5LjVBMjUuNSAyNS41IDAgMSAxIDIwMC41IDE0NEgyNTBWMTkzLjVBMjUuNSAyNS41IDAgMSAxIDI1MCAyNDQuNVYyOTRIMTAwWiIgZmlsbD0iIzJiOGZlMCIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjEzLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPGcgaWQ9InRvZ2dsZSI+PHJlY3QgeD0iMTIzLjI1IiB5PSIxOTgiIHdpZHRoPSIxMDMuNSIgaGVpZ2h0PSI1MS43NSIgcng9IjI1Ljg3IiBmaWxsPSIjM2VjZjZlIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTEuOSIvPjxjaXJjbGUgY3g9IjIwMC44OCIgY3k9IjIyMy44OCIgcj0iMTAuNCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjkuNTIiLz48L2c+CjxyZWN0IGlkPSJjYXJyaWFnZSIgeD0iMTQ5IiB5PSI1OCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjQ2IiByeD0iOSIgZmlsbD0iIzJiOGZlMCIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjEzLjYiLz4KPC9nPgo8L3N2Zz4K" },  // docs/logo/web/printer-plugins-manager-mark-tiny-dark.svg
+  { id: "layout", label: "Helix Layout Editor", title: "HelixScreen Layout Editor", src: "../helix-layout/", repo: "DIEHARDave/helixscreen-layout-editor",
+    icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQyIDQwIDMyMCAzMjAiIHdpZHRoPSIzMjAiIGhlaWdodD0iMzIwIj4KPHRpdGxlPkhlbGl4U2NyZWVuIExheW91dCBFZGl0b3I8L3RpdGxlPgo8ZyBpZD0ibGF5b3V0LWVkaXRvci1tYXJrIj4KPHJlY3QgaWQ9ImJlemVsIiB4PSI1MiIgeT0iODQiIHdpZHRoPSIyOTYiIGhlaWdodD0iMjMwIiByeD0iMjIiIGZpbGw9IiMzYTRlNjMiIHN0cm9rZT0iIzc1OTBhZCIgc3Ryb2tlLXdpZHRoPSIxNyIvPgo8cmVjdCBpZD0iZGlzcGxheSIgeD0iNzAiIHk9IjEwMiIgd2lkdGg9IjI2MCIgaGVpZ2h0PSIxOTQiIHJ4PSI4IiBmaWxsPSIjMTIyMDJlIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iOC41Ii8+CjxyZWN0IHg9Ijg0IiB5PSIxMTYiIHdpZHRoPSIxMDQiIGhlaWdodD0iNzYiIHJ4PSI4IiBmaWxsPSIjNWE3MTg5Ii8+CjxyZWN0IHg9Ijg0IiB5PSIyMDIiIHdpZHRoPSI3MCIgaGVpZ2h0PSI4MCIgcng9IjgiIGZpbGw9IiM1YTcxODkiLz4KPHJlY3QgeD0iMTk2IiB5PSIyMTQiIHdpZHRoPSIxNTgiIGhlaWdodD0iOTYiIHJ4PSIxMCIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iMC4zNSIvPgo8cmVjdCBpZD0id2lkZ2V0IiB4PSIxODYiIHk9IjIwMCIgd2lkdGg9IjE1OCIgaGVpZ2h0PSI5NiIgcng9IjEwIiBmaWxsPSIjMjJiOGEwIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTMuNiIvPgo8cGF0aCBpZD0iY3Vyc29yIiBkPSJNMjk2IDI1MkwyOTYgMzI3TDMxNC43NSAzMDkuNUwzMjguNSAzMzkuNUwzNDMuNSAzMzJMMzI5Ljc1IDMwMy4yNUwzNTQuNzUgMzAzLjI1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjEwLjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9nPgo8L3N2Zz4K" },  // docs/logo/helixscreen-layout-editor-mark-tiny-dark.svg
+  { id: "spools", label: "Spool Rack", title: "Spool Rack", src: "../spool-rack/", repo: "DIEHARDave/spool-rack",
+    icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjMwIDMwIDM0MCAzNDAiIHdpZHRoPSIzNDAiIGhlaWdodD0iMzQwIj4KPHRpdGxlPlNwb29sIFJhY2s8L3RpdGxlPgo8ZyBpZD0ic3Bvb2wtcmFjay1tYXJrLXNtYWxsIj4KPHJlY3QgeD0iNTIiIHk9IjUyIiB3aWR0aD0iMjk2IiBoZWlnaHQ9IjMwMCIgcng9IjI0IiBmaWxsPSIjMjQzMjQxIiBzdHJva2U9IiM1MzY5N2YiIHN0cm9rZS13aWR0aD0iMTIiLz4KPHJlY3QgeD0iNTIiIHk9IjI2MiIgd2lkdGg9IjI5NiIgaGVpZ2h0PSIyNiIgZmlsbD0iIzUzNjk3ZiIgc3Ryb2tlPSIjNTM2OTdmIiBzdHJva2Utd2lkdGg9IjkuMCIvPgo8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNjIiIHI9Ijk2IiBmaWxsPSIjM2E0ZTYzIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTIiLz48Y2xpcFBhdGggaWQ9InNycy13MCI+PHBhdGggZD0iTTI3My4wNCAxMzguMjdBNzYuOCA3Ni44IDAgMCAwIDIyMy43MyA4OC45NkwyMTAuNjggMTI5LjEzQTM0LjU2IDM0LjU2IDAgMCAxIDIzMi44NyAxNTEuMzJaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMjczLjA0IDEzOC4yN0E3Ni44IDc2LjggMCAwIDAgMjIzLjczIDg4Ljk2TDIxMC42OCAxMjkuMTNBMzQuNTYgMzQuNTYgMCAwIDEgMjMyLjg3IDE1MS4zMloiIGZpbGw9IiNmMjhhMWUiLz48ZyBjbGlwLXBhdGg9InVybCgjc3JzLXcwKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzk2NTBmIiBzdHJva2Utd2lkdGg9IjMuMzYiPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE2MiIgcj0iNDgiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNjIiIHI9IjYxLjQ0Ii8+PC9nPjxwYXRoIGQ9Ik0yNzMuMDQgMTM4LjI3QTc2LjggNzYuOCAwIDAgMCAyMjMuNzMgODguOTZMMjEwLjY4IDEyOS4xM0EzNC41NiAzNC41NiAwIDAgMSAyMzIuODcgMTUxLjMyWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjcuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjbGlwUGF0aCBpZD0ic3JzLXcxIj48cGF0aCBkPSJNMTc2LjI3IDg4Ljk2QTc2LjggNzYuOCAwIDAgMCAxMjYuOTYgMTM4LjI3TDE2Ny4xMyAxNTEuMzJBMzQuNTYgMzQuNTYgMCAwIDEgMTg5LjMyIDEyOS4xM1oiLz48L2NsaXBQYXRoPjxwYXRoIGQ9Ik0xNzYuMjcgODguOTZBNzYuOCA3Ni44IDAgMCAwIDEyNi45NiAxMzguMjdMMTY3LjEzIDE1MS4zMkEzNC41NiAzNC41NiAwIDAgMSAxODkuMzIgMTI5LjEzWiIgZmlsbD0iI2YyOGExZSIvPjxnIGNsaXAtcGF0aD0idXJsKCNzcnMtdzEpIiBmaWxsPSJub25lIiBzdHJva2U9IiNjOTY1MGYiIHN0cm9rZS13aWR0aD0iMy4zNiI+PGNpcmNsZSBjeD0iMjAwIiBjeT0iMTYyIiByPSI0OCIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE2MiIgcj0iNjEuNDQiLz48L2c+PHBhdGggZD0iTTE3Ni4yNyA4OC45NkE3Ni44IDc2LjggMCAwIDAgMTI2Ljk2IDEzOC4yN0wxNjcuMTMgMTUxLjMyQTM0LjU2IDM0LjU2IDAgMCAxIDE4OS4zMiAxMjkuMTNaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNy4yIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNsaXBQYXRoIGlkPSJzcnMtdzIiPjxwYXRoIGQ9Ik0xMjYuOTYgMTg1LjczQTc2LjggNzYuOCAwIDAgMCAxNzYuMjcgMjM1LjA0TDE4OS4zMiAxOTQuODdBMzQuNTYgMzQuNTYgMCAwIDEgMTY3LjEzIDE3Mi42OFoiLz48L2NsaXBQYXRoPjxwYXRoIGQ9Ik0xMjYuOTYgMTg1LjczQTc2LjggNzYuOCAwIDAgMCAxNzYuMjcgMjM1LjA0TDE4OS4zMiAxOTQuODdBMzQuNTYgMzQuNTYgMCAwIDEgMTY3LjEzIDE3Mi42OFoiIGZpbGw9IiNmMjhhMWUiLz48ZyBjbGlwLXBhdGg9InVybCgjc3JzLXcyKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzk2NTBmIiBzdHJva2Utd2lkdGg9IjMuMzYiPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE2MiIgcj0iNDgiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNjIiIHI9IjYxLjQ0Ii8+PC9nPjxwYXRoIGQ9Ik0xMjYuOTYgMTg1LjczQTc2LjggNzYuOCAwIDAgMCAxNzYuMjcgMjM1LjA0TDE4OS4zMiAxOTQuODdBMzQuNTYgMzQuNTYgMCAwIDEgMTY3LjEzIDE3Mi42OFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI3LjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2xpcFBhdGggaWQ9InNycy13MyI+PHBhdGggZD0iTTIyMy43MyAyMzUuMDRBNzYuOCA3Ni44IDAgMCAwIDI3My4wNCAxODUuNzNMMjMyLjg3IDE3Mi42OEEzNC41NiAzNC41NiAwIDAgMSAyMTAuNjggMTk0Ljg3WiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTIyMy43MyAyMzUuMDRBNzYuOCA3Ni44IDAgMCAwIDI3My4wNCAxODUuNzNMMjMyLjg3IDE3Mi42OEEzNC41NiAzNC41NiAwIDAgMSAyMTAuNjggMTk0Ljg3WiIgZmlsbD0iI2YyOGExZSIvPjxnIGNsaXAtcGF0aD0idXJsKCNzcnMtdzMpIiBmaWxsPSJub25lIiBzdHJva2U9IiNjOTY1MGYiIHN0cm9rZS13aWR0aD0iMy4zNiI+PGNpcmNsZSBjeD0iMjAwIiBjeT0iMTYyIiByPSI0OCIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE2MiIgcj0iNjEuNDQiLz48L2c+PHBhdGggZD0iTTIyMy43MyAyMzUuMDRBNzYuOCA3Ni44IDAgMCAwIDI3My4wNCAxODUuNzNMMjMyLjg3IDE3Mi42OEEzNC41NiAzNC41NiAwIDAgMSAyMTAuNjggMTk0Ljg3WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjcuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE2MiIgcj0iMTkuMiIgZmlsbD0iIzE0MWMyNSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjcuMiIvPgo8L2c+Cjwvc3ZnPgo=" },
+];
+// Served by a PrintWarden server (it answers /api/status on this address):
+// the first tool is the full PrintWarden instead of Lite. It is the same page,
+// at /monitor/ there, and turns full when its server answers.
+const PW_FULL = { id: "monitor", label: "PrintWarden", title: "PrintWarden", src: "/monitor/", repo: "DIEHARDave/PrintWarden", unload: true,
+  icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQwIDUxIDMyMCAzMjAiIHdpZHRoPSIzMjAiIGhlaWdodD0iMzIwIj4KPHRpdGxlPlByaW50V2FyZGVuPC90aXRsZT4KPGcgaWQ9InByaW50d2FyZGVuLW1hcmsiPgo8cGF0aCBpZD0ic2hpZWxkIiBkPSJNODAgNzBIMzIwUTMzNiA3MCAzMzYgODZWMTkwUTMzNiAzMDAgMjAwIDM2MFE2NCAzMDAgNjQgMTkwVjg2UTY0IDcwIDgwIDcwWiIgZmlsbD0iI2YyYjYzMiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGlkPSJwYW5lbCIgZD0iTTk2IDExMkgzMDRWMTkyUTMwNCAyODAgMjAwIDMzMFE5NiAyODAgOTYgMTkyWiIgZmlsbD0iIzNhNGU2MyIgc3Ryb2tlPSIjOWE2NTA4IiBzdHJva2Utd2lkdGg9IjEwLjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHJlY3QgaWQ9ImdhbnRyeSIgeD0iNjQiIHk9IjcwIiB3aWR0aD0iMjcyIiBoZWlnaHQ9IjM0IiByeD0iMTIiIGZpbGw9IiMyNDMyNDEiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIxOCIvPgo8ZyBpZD0iZXllIj48cGF0aCBkPSJNNzYgMjAwUTIwMCA0OCAzMjQgMjAwUTIwMCAzNTIgNzYgMjAwWiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxjbGlwUGF0aCBpZD0idC1leWUiPjxwYXRoIGQ9Ik03NiAyMDBRMjAwIDQ4IDMyNCAyMDBRMjAwIDM1MiA3NiAyMDBaIi8+PC9jbGlwUGF0aD48ZyBjbGlwLXBhdGg9InVybCgjdC1leWUpIj4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSI1NiIgZmlsbD0iI2Y1YTYyMyIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjE0LjQiLz4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIyMy41MiIgZmlsbD0iIzFiMjYzMiIvPgo8L2c+PC9nPgo8L2c+Cjwvc3ZnPgo=" };
+async function onPrintWarden() {
+  if (!/^https?:$/.test(location.protocol)) return false;
+  try {
+    const r = await fetch("/api/status", { cache: "no-store", signal: AbortSignal.timeout(2500) });
+    if (!r.ok || !/json/.test(r.headers.get("content-type") || "")) return false;
+    const j = await r.json();
+    return !!j && Array.isArray(j.printers);
+  } catch (e) { return false; }
+}
+const frames = {};
+function show(id) {
+  const t = TOOLS.find((x) => x.id === id) || TOOLS[0];
+  for (const x of TOOLS) {
+    const f = frames[x.id];
+    if (x.id === t.id) continue;
+    if (f && x.unload) { f.remove(); delete frames[x.id]; }
+    else if (f) f.hidden = true;
+  }
+  if (!frames[t.id]) {
+    const f = document.createElement("iframe");
+    f.src = t.src + "?embed"; f.title = t.title;
+    $("frames").appendChild(f); frames[t.id] = f;
+  }
+  frames[t.id].hidden = false;
+  document.querySelectorAll("#toolNav a").forEach((a) => a.classList.toggle("active", a.dataset.id === t.id));
+  document.title = `${t.title} · Pegboard`;
+  $("srcLink").href = "https://github.com/" + t.repo;
+  store("pt.tool", t.id);
+  if (location.hash !== "#" + t.id) history.replaceState(null, "", "#" + t.id);
+}
+function drawNav() { $("toolNav").innerHTML = TOOLS.map((t) => `<a href="#${t.id}" data-id="${t.id}" title="${esc(t.title)}">${t.icon ? `<img src="${t.icon}" alt="" width="18" height="18">` : ""}${esc(t.label)}</a>`).join(""); }
+drawNav();
+$("toolNav").onclick = (e) => { const a = e.target.closest("a[data-id]"); if (!a) return; e.preventDefault(); show(a.dataset.id); };
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+// ---------------------------------------------------------------------------
+// Printers: the shared list (the tools in the frames follow it at once)
+// ---------------------------------------------------------------------------
+let printers = wsShared().map((p) => ({ ...p }));
+wsOnChange((list) => { printers = list.map((p) => ({ ...p })); markEmpty(); if ($("dlgPrinters").open) renderPrinterTable(); });
+function savePrinters(replace = false) { wsWrite(printers, replace); markEmpty(); }
+function markEmpty() {
+  const none = !(wsRead() || []).length;
+  $("btnPrinters").classList.toggle("attention", none);
+  $("btnPrinters").title = none ? "Start here: add your printers (Find printers scans your network)" : "The printers and the Spoolman the tools use";
+}
+function renderPrinterTable() {
+  const tb = $("plistBody"); tb.innerHTML = "";
+  if (!printers.length) tb.innerHTML = '<tr><td class="small">No printers yet: Find printers below, or Add printer.</td></tr>';
+  printers.forEach((p, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td style="width:35%"><input data-k="name" value="${esc(p.name || "")}" placeholder="Name"></td><td><input data-k="url" value="${esc(p.url || "")}" placeholder="http://192.168.1.50:7125"></td><td style="width:1%"><button data-del title="Remove from all three tools">✕</button></td>`;
+    // A changed address or a removed printer replaces the list; anything else only adds or renames.
+    tr.querySelectorAll("[data-k]").forEach((inp) => inp.onchange = () => { p[inp.dataset.k] = inp.value.trim(); savePrinters(inp.dataset.k === "url"); });
+    tr.querySelector("[data-del]").onclick = () => { printers.splice(i, 1); savePrinters(true); renderPrinterTable(); };
+    tb.appendChild(tr);
+  });
+}
+function addPrinter(name, url) {
+  url = wsNorm(url);
+  const i = printers.findIndex((x) => wsNorm(x.url) === url);
+  if (i >= 0) printers[i].name = printers[i].name || name; else printers.push({ name, url });
+  savePrinters(); renderPrinterTable();
+}
+async function mrJson(base, path, ms = 5000) {
+  const r = await fetch(base + path, { cache: "no-store", signal: AbortSignal.timeout(ms) });
+  if (!r.ok) throw new Error(r.status + " " + r.statusText);
+  return (await r.json()).result;
+}
+const soft = (p) => p.catch(() => null);
+// The name the owner gave the printer in Fluidd, else in Mainsail; else none
+// (the name is then typed in Printers…).
+async function friendlyName(base) {
+  const fl = await soft(mrJson(base, "/server/database/item?namespace=fluidd&key=uiSettings.general.instanceName"));
+  if (fl && typeof fl.value === "string" && fl.value.trim()) return fl.value.trim();
+  const ms = await soft(mrJson(base, "/server/database/item?namespace=mainsail&key=general.printername"));
+  if (ms && typeof ms.value === "string" && ms.value.trim()) return ms.value.trim();
+  return "";
+}
+// A Moonraker that blocks this page's origin still answers a no-cors request,
+// so it shows up as "found, blocked" instead of disappearing.
+// Is Moonraker at ip:port? Only a timeout means nobody is there: a quick
+// failure is often a Moonraker that doesn't allow this page (CORS), which a
+// no-cors request still reaches. (Judging by how long the first try took
+// missed printers on HTTPS, where empty addresses slow the whole scan down.)
+async function probe(ip, port) {
+  const url = `http://${ip}:${port}`;
+  try {
+    const r = await fetch(url + "/server/info", { cache: "no-store", signal: AbortSignal.timeout(2500) });
+    if (r.ok) return { url, ok: true };
+  } catch (e) {
+    if (e.name === "TimeoutError") return null;
+  }
+  try { await fetch(url + "/server/info", { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(2500) }); return { url, ok: false }; }
+  catch (e) { return null; }
+}
+function guessSubnet() {
+  const ip4 = /^(\d+)\.(\d+)\.(\d+)\.\d+$/;
+  const m = location.hostname.match(ip4) || printers.map((p) => { try { return new URL(p.url).hostname.match(ip4); } catch (e) { return null; } }).find(Boolean);
+  return m ? `${m[1]}.${m[2]}.${m[3]}` : "192.168.1";
+}
+// Add all: every printer this scan could read that isn't in the list yet.
+let scanAddable = [];
+function showScanAll() {
+  const left = scanAddable.filter((x) => !x.b.disabled);
+  $("btnScanAll").hidden = !left.length;
+  $("btnScanAll").textContent = `Add all (${left.length})`;
+}
+$("btnScanAll").onclick = () => {
+  for (const x of scanAddable) {
+    if (x.b.disabled) continue;
+    addPrinter(x.name, x.url);
+    x.b.disabled = true; x.b.textContent = "Added";
+  }
+  showScanAll();
+};
+async function runScan() {
+  const net = $("scanNet").value.trim().replace(/\.$/, ""), port = parseInt($("scanPort").value, 10) || 7125;
+  if (!/^\d+\.\d+\.\d+$/.test(net)) { $("scanStatus").textContent = "Subnet must look like 192.168.1"; return; }
+  store("pt.scanNet", net);
+  $("btnScanGo").disabled = true; $("scanList").innerHTML = "";
+  scanAddable = []; showScanAll();
+  const ips = Array.from({ length: 254 }, (_, i) => `${net}.${i + 1}`);
+  let done = 0, next = 0, found = 0;
+  async function worker() {
+    while (next < ips.length) {
+      const ip = ips[next++];
+      const hit = await probe(ip, port);
+      $("scanStatus").textContent = `${++done}/254…`;
+      if (!hit) continue;
+      found++;
+      const row = document.createElement("div"); row.className = "pal";
+      if (!hit.ok) {
+        // Found, but its Moonraker doesn't allow this page yet: say exactly what to add,
+        // and let it go in the list now (the name comes once Moonraker allows the page).
+        row.innerHTML = `<span><b>${esc(hit.url)}</b><br><span class="small">Moonraker is there but doesn't allow this page yet. In the printer's Moonraker settings (Mainsail or Fluidd: Machine › <code>moonraker.conf</code>; on Zmod: <code>mod_data/user.moonraker.conf</code>), add this page's address under <code>[authorization]</code>, keep the lines already there, restart Moonraker and scan again:</span><pre style="margin:4px 0;padding:6px 8px;background:#101216;border-radius:6px;font-size:12px">[authorization]\ncors_domains:\n    ${esc(location.origin)}</pre></span>`;
+        const add = document.createElement("button");
+        const listed = printers.some((p) => wsNorm(p.url) === wsNorm(hit.url));
+        add.textContent = listed ? "In the list" : "Add anyway"; add.disabled = listed;
+        add.title = "Put it in the printer list now; it works once Moonraker allows this page";
+        add.onclick = () => { addPrinter("", hit.url); add.disabled = true; add.textContent = "Added"; };
+        row.appendChild(add);
+      } else {
+        const name = await friendlyName(hit.url);  // "" = type it in the list
+        row.innerHTML = `<span><b>${esc(name || "(no name in Fluidd or Mainsail)")}</b> <span class="small">${esc(hit.url)}</span></span>`;
+        const known = printers.find((p) => wsNorm(p.url) === wsNorm(hit.url));
+        const rename = known && name && name !== known.name;
+        if (rename) row.innerHTML += `<span class="small" style="flex:none">now “${esc(known.name || "no name")}” in the list</span>`;
+        const b = document.createElement("button");
+        b.textContent = rename ? "Update name" : known ? "In the list" : "Add";
+        b.disabled = !!known && !rename;
+        if (rename) b.title = `Rename “${known.name || "no name"}” to “${name}”, as in Fluidd or Mainsail`;
+        b.onclick = () => {
+          if (rename) { known.name = name; savePrinters(); renderPrinterTable(); b.textContent = "Renamed"; }
+          else { addPrinter(name, hit.url); b.textContent = "Added"; }
+          b.disabled = true;
+          showScanAll();
+        };
+        row.appendChild(b);
+        if (!known) { scanAddable.push({ name, url: hit.url, b }); showScanAll(); }
+      }
+      $("scanList").appendChild(row);
+    }
+  }
+  await Promise.all(Array.from({ length: 16 }, worker));
+  $("scanStatus").textContent = `Done: ${found} Moonraker found.`;
+  $("btnScanGo").disabled = false;
+}
+$("btnPrinters").onclick = () => { printers = (wsRead() || []).map((p) => ({ ...p })); renderPrinterTable(); $("smUrl").value = localStorage.getItem(WS_SPOOLMAN) || ""; $("smStatus").textContent = ""; $("scanNet").value = load("pt.scanNet", "") || guessSubnet(); $("dlgPrinters").showModal(); };
+$("btnAddPrinter").onclick = () => { printers.push({ name: "", url: "http://" }); renderPrinterTable(); };
+$("btnScanGo").onclick = runScan;
+$("btnClosePrinters").onclick = () => { savePrinters(); saveSpoolman(); $("dlgPrinters").close(); };
+// Spoolman: one address for every tool, localStorage "workshop.spoolman"
+const WS_SPOOLMAN = "workshop.spoolman";
+function smNorm(u) { u = (u || "").trim().replace(/\/+$/, ""); if (u && !/^https?:\/\//i.test(u)) u = "http://" + u; return u; }
+function saveSpoolman() {
+  const u = smNorm($("smUrl").value);
+  try { if ((localStorage.getItem(WS_SPOOLMAN) || "") !== u) { if (u) localStorage.setItem(WS_SPOOLMAN, u); else localStorage.removeItem(WS_SPOOLMAN); } } catch (e) {}
+  // tools in frames don't get "storage" events from their own parent's writes in every browser: tell them
+  for (const f of Object.values(frames)) try { f.contentWindow.dispatchEvent(new StorageEvent("storage", { key: WS_SPOOLMAN })); } catch (e) {}
+}
+$("smUrl").onchange = saveSpoolman;
+$("btnSmTest").onclick = async () => {
+  const u = smNorm($("smUrl").value);
+  if (!u) { $("smStatus").textContent = "Enter Spoolman's address first."; return; }
+  $("smStatus").textContent = "Checking…";
+  try {
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 5000);
+    const r = await fetch(u + "/api/v1/info", { signal: ctrl.signal }); clearTimeout(t);
+    const j = await r.json();
+    $("smStatus").textContent = `✓ Spoolman ${j.version || ""}`;
+    saveSpoolman();
+  } catch (e) {
+    $("smStatus").textContent = location.protocol === "https:" ? "✗ Not reached: is SPOOLMAN_CORS_ORIGIN set (see the note above)?" : "✗ Not reached: check the address, and SPOOLMAN_CORS_ORIGIN in Spoolman's settings.";
+  }
+};
+$("btnAbout").onclick = () => $("dlgAbout").showModal();
+$("btnAboutClose").onclick = () => $("dlgAbout").close();
+$("httpsAbout").hidden = location.protocol !== "https:";
+markEmpty();
+
+onPrintWarden().then((pw) => {
+  if (pw) { TOOLS[0] = PW_FULL; drawNav(); document.documentElement.classList.add("on-printwarden"); }
+  show(location.hash.slice(1) || load("pt.tool", TOOLS[0].id));
+});
+
+// The HTTPS requirements always show in Printers…, even after the banner was closed.
+if (location.protocol === "https:") {
+  $("dlgHttps").hidden = false;
+  $("dlgHttps").innerHTML = `<b>This page is HTTPS.</b> It reaches printers only in <b>Chrome or Edge 142 or newer</b> (allow <b>local network access</b> when the browser asks), and each printer's Moonraker must allow it: in Mainsail or Fluidd, Machine › <code>moonraker.conf</code> (on Zmod <code>mod_data/user.moonraker.conf</code>), add this under <code>[authorization]</code>, keep the lines already there, and restart Moonraker:<pre style="margin:6px 0 0;padding:6px 8px;background:#101216;border-radius:6px;font-size:12px">[authorization]\ncors_domains:\n    ${location.origin}</pre><div style="margin-top:6px">Spoolman needs <code>SPOOLMAN_CORS_ORIGIN=${location.origin}</code> (or <code>*</code>) in its environment (<code>.env</code> or docker-compose), then a restart.</div>`;
+}
+</script>
+</body>
+</html>

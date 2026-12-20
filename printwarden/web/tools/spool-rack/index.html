@@ -1,0 +1,1862 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spool Rack</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjMwIDMwIDM0MCAzNDAiPgo8dGl0bGU+U3Bvb2wgUmFjazwvdGl0bGU+CjxzdHlsZT4uZHtkaXNwbGF5Om5vbmV9QG1lZGlhIChwcmVmZXJzLWNvbG9yLXNjaGVtZTogZGFyayl7Lmx7ZGlzcGxheTpub25lfS5ke2Rpc3BsYXk6aW5saW5lfX08L3N0eWxlPgo8ZyBjbGFzcz0ibCI+PGcgaWQ9InNwb29sLXJhY2stbWFyay1zbWFsbCI+CjxyZWN0IHg9IjUyIiB5PSI1MiIgd2lkdGg9IjI5NiIgaGVpZ2h0PSIzMDAiIHJ4PSIyNCIgZmlsbD0iIzI0MzI0MSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjEyIi8+CjxyZWN0IHg9IjUyIiB5PSIyNjIiIHdpZHRoPSIyOTYiIGhlaWdodD0iMjYiIGZpbGw9IiM1MzY5N2YiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI5LjAiLz4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMTYyIiByPSI5NiIgZmlsbD0iIzNhNGU2MyIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjEyIi8+PGNsaXBQYXRoIGlkPSJmbC13MCI+PHBhdGggZD0iTTI3My4wNCAxMzguMjdBNzYuOCA3Ni44IDAgMCAwIDIyMy43MyA4OC45NkwyMTAuNjggMTI5LjEzQTM0LjU2IDM0LjU2IDAgMCAxIDIzMi44NyAxNTEuMzJaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMjczLjA0IDEzOC4yN0E3Ni44IDc2LjggMCAwIDAgMjIzLjczIDg4Ljk2TDIxMC42OCAxMjkuMTNBMzQuNTYgMzQuNTYgMCAwIDEgMjMyLjg3IDE1MS4zMloiIGZpbGw9IiNmMjhhMWUiLz48ZyBjbGlwLXBhdGg9InVybCgjZmwtdzApIiBmaWxsPSJub25lIiBzdHJva2U9IiNjOTY1MGYiIHN0cm9rZS13aWR0aD0iMy4zNiI+PGNpcmNsZSBjeD0iMjAwIiBjeT0iMTYyIiByPSI0OCIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE2MiIgcj0iNjEuNDQiLz48L2c+PHBhdGggZD0iTTI3My4wNCAxMzguMjdBNzYuOCA3Ni44IDAgMCAwIDIyMy43MyA4OC45NkwyMTAuNjggMTI5LjEzQTM0LjU2IDM0LjU2IDAgMCAxIDIzMi44NyAxNTEuMzJaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNy4yIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNsaXBQYXRoIGlkPSJmbC13MSI+PHBhdGggZD0iTTE3Ni4yNyA4OC45NkE3Ni44IDc2LjggMCAwIDAgMTI2Ljk2IDEzOC4yN0wxNjcuMTMgMTUxLjMyQTM0LjU2IDM0LjU2IDAgMCAxIDE4OS4zMiAxMjkuMTNaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMTc2LjI3IDg4Ljk2QTc2LjggNzYuOCAwIDAgMCAxMjYuOTYgMTM4LjI3TDE2Ny4xMyAxNTEuMzJBMzQuNTYgMzQuNTYgMCAwIDEgMTg5LjMyIDEyOS4xM1oiIGZpbGw9IiNmMjhhMWUiLz48ZyBjbGlwLXBhdGg9InVybCgjZmwtdzEpIiBmaWxsPSJub25lIiBzdHJva2U9IiNjOTY1MGYiIHN0cm9rZS13aWR0aD0iMy4zNiI+PGNpcmNsZSBjeD0iMjAwIiBjeT0iMTYyIiByPSI0OCIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE2MiIgcj0iNjEuNDQiLz48L2c+PHBhdGggZD0iTTE3Ni4yNyA4OC45NkE3Ni44IDc2LjggMCAwIDAgMTI2Ljk2IDEzOC4yN0wxNjcuMTMgMTUxLjMyQTM0LjU2IDM0LjU2IDAgMCAxIDE4OS4zMiAxMjkuMTNaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNy4yIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNsaXBQYXRoIGlkPSJmbC13MiI+PHBhdGggZD0iTTEyNi45NiAxODUuNzNBNzYuOCA3Ni44IDAgMCAwIDE3Ni4yNyAyMzUuMDRMMTg5LjMyIDE5NC44N0EzNC41NiAzNC41NiAwIDAgMSAxNjcuMTMgMTcyLjY4WiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTEyNi45NiAxODUuNzNBNzYuOCA3Ni44IDAgMCAwIDE3Ni4yNyAyMzUuMDRMMTg5LjMyIDE5NC44N0EzNC41NiAzNC41NiAwIDAgMSAxNjcuMTMgMTcyLjY4WiIgZmlsbD0iI2YyOGExZSIvPjxnIGNsaXAtcGF0aD0idXJsKCNmbC13MikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M5NjUwZiIgc3Ryb2tlLXdpZHRoPSIzLjM2Ij48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNjIiIHI9IjQ4Ii8+PGNpcmNsZSBjeD0iMjAwIiBjeT0iMTYyIiByPSI2MS40NCIvPjwvZz48cGF0aCBkPSJNMTI2Ljk2IDE4NS43M0E3Ni44IDc2LjggMCAwIDAgMTc2LjI3IDIzNS4wNEwxODkuMzIgMTk0Ljg3QTM0LjU2IDM0LjU2IDAgMCAxIDE2Ny4xMyAxNzIuNjhaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNy4yIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNsaXBQYXRoIGlkPSJmbC13MyI+PHBhdGggZD0iTTIyMy43MyAyMzUuMDRBNzYuOCA3Ni44IDAgMCAwIDI3My4wNCAxODUuNzNMMjMyLjg3IDE3Mi42OEEzNC41NiAzNC41NiAwIDAgMSAyMTAuNjggMTk0Ljg3WiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTIyMy43MyAyMzUuMDRBNzYuOCA3Ni44IDAgMCAwIDI3My4wNCAxODUuNzNMMjMyLjg3IDE3Mi42OEEzNC41NiAzNC41NiAwIDAgMSAyMTAuNjggMTk0Ljg3WiIgZmlsbD0iI2YyOGExZSIvPjxnIGNsaXAtcGF0aD0idXJsKCNmbC13MykiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M5NjUwZiIgc3Ryb2tlLXdpZHRoPSIzLjM2Ij48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNjIiIHI9IjQ4Ii8+PGNpcmNsZSBjeD0iMjAwIiBjeT0iMTYyIiByPSI2MS40NCIvPjwvZz48cGF0aCBkPSJNMjIzLjczIDIzNS4wNEE3Ni44IDc2LjggMCAwIDAgMjczLjA0IDE4NS43M0wyMzIuODcgMTcyLjY4QTM0LjU2IDM0LjU2IDAgMCAxIDIxMC42OCAxOTQuODdaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNy4yIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iMjAwIiBjeT0iMTYyIiByPSIxOS4yIiBmaWxsPSIjMTQxYzI1IiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNy4yIi8+CjwvZz48L2c+CjxnIGNsYXNzPSJkIj48ZyBpZD0ic3Bvb2wtcmFjay1tYXJrLXNtYWxsIj4KPHJlY3QgeD0iNTIiIHk9IjUyIiB3aWR0aD0iMjk2IiBoZWlnaHQ9IjMwMCIgcng9IjI0IiBmaWxsPSIjMjQzMjQxIiBzdHJva2U9IiM1MzY5N2YiIHN0cm9rZS13aWR0aD0iMTIiLz4KPHJlY3QgeD0iNTIiIHk9IjI2MiIgd2lkdGg9IjI5NiIgaGVpZ2h0PSIyNiIgZmlsbD0iIzUzNjk3ZiIgc3Ryb2tlPSIjNTM2OTdmIiBzdHJva2Utd2lkdGg9IjkuMCIvPgo8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNjIiIHI9Ijk2IiBmaWxsPSIjM2E0ZTYzIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTIiLz48Y2xpcFBhdGggaWQ9ImZkLXcwIj48cGF0aCBkPSJNMjczLjA0IDEzOC4yN0E3Ni44IDc2LjggMCAwIDAgMjIzLjczIDg4Ljk2TDIxMC42OCAxMjkuMTNBMzQuNTYgMzQuNTYgMCAwIDEgMjMyLjg3IDE1MS4zMloiLz48L2NsaXBQYXRoPjxwYXRoIGQ9Ik0yNzMuMDQgMTM4LjI3QTc2LjggNzYuOCAwIDAgMCAyMjMuNzMgODguOTZMMjEwLjY4IDEyOS4xM0EzNC41NiAzNC41NiAwIDAgMSAyMzIuODcgMTUxLjMyWiIgZmlsbD0iI2YyOGExZSIvPjxnIGNsaXAtcGF0aD0idXJsKCNmZC13MCkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M5NjUwZiIgc3Ryb2tlLXdpZHRoPSIzLjM2Ij48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNjIiIHI9IjQ4Ii8+PGNpcmNsZSBjeD0iMjAwIiBjeT0iMTYyIiByPSI2MS40NCIvPjwvZz48cGF0aCBkPSJNMjczLjA0IDEzOC4yN0E3Ni44IDc2LjggMCAwIDAgMjIzLjczIDg4Ljk2TDIxMC42OCAxMjkuMTNBMzQuNTYgMzQuNTYgMCAwIDEgMjMyLjg3IDE1MS4zMloiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI3LjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2xpcFBhdGggaWQ9ImZkLXcxIj48cGF0aCBkPSJNMTc2LjI3IDg4Ljk2QTc2LjggNzYuOCAwIDAgMCAxMjYuOTYgMTM4LjI3TDE2Ny4xMyAxNTEuMzJBMzQuNTYgMzQuNTYgMCAwIDEgMTg5LjMyIDEyOS4xM1oiLz48L2NsaXBQYXRoPjxwYXRoIGQ9Ik0xNzYuMjcgODguOTZBNzYuOCA3Ni44IDAgMCAwIDEyNi45NiAxMzguMjdMMTY3LjEzIDE1MS4zMkEzNC41NiAzNC41NiAwIDAgMSAxODkuMzIgMTI5LjEzWiIgZmlsbD0iI2YyOGExZSIvPjxnIGNsaXAtcGF0aD0idXJsKCNmZC13MSkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M5NjUwZiIgc3Ryb2tlLXdpZHRoPSIzLjM2Ij48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNjIiIHI9IjQ4Ii8+PGNpcmNsZSBjeD0iMjAwIiBjeT0iMTYyIiByPSI2MS40NCIvPjwvZz48cGF0aCBkPSJNMTc2LjI3IDg4Ljk2QTc2LjggNzYuOCAwIDAgMCAxMjYuOTYgMTM4LjI3TDE2Ny4xMyAxNTEuMzJBMzQuNTYgMzQuNTYgMCAwIDEgMTg5LjMyIDEyOS4xM1oiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI3LjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2xpcFBhdGggaWQ9ImZkLXcyIj48cGF0aCBkPSJNMTI2Ljk2IDE4NS43M0E3Ni44IDc2LjggMCAwIDAgMTc2LjI3IDIzNS4wNEwxODkuMzIgMTk0Ljg3QTM0LjU2IDM0LjU2IDAgMCAxIDE2Ny4xMyAxNzIuNjhaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMTI2Ljk2IDE4NS43M0E3Ni44IDc2LjggMCAwIDAgMTc2LjI3IDIzNS4wNEwxODkuMzIgMTk0Ljg3QTM0LjU2IDM0LjU2IDAgMCAxIDE2Ny4xMyAxNzIuNjhaIiBmaWxsPSIjZjI4YTFlIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI2ZkLXcyKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzk2NTBmIiBzdHJva2Utd2lkdGg9IjMuMzYiPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE2MiIgcj0iNDgiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNjIiIHI9IjYxLjQ0Ii8+PC9nPjxwYXRoIGQ9Ik0xMjYuOTYgMTg1LjczQTc2LjggNzYuOCAwIDAgMCAxNzYuMjcgMjM1LjA0TDE4OS4zMiAxOTQuODdBMzQuNTYgMzQuNTYgMCAwIDEgMTY3LjEzIDE3Mi42OFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI3LjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2xpcFBhdGggaWQ9ImZkLXczIj48cGF0aCBkPSJNMjIzLjczIDIzNS4wNEE3Ni44IDc2LjggMCAwIDAgMjczLjA0IDE4NS43M0wyMzIuODcgMTcyLjY4QTM0LjU2IDM0LjU2IDAgMCAxIDIxMC42OCAxOTQuODdaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMjIzLjczIDIzNS4wNEE3Ni44IDc2LjggMCAwIDAgMjczLjA0IDE4NS43M0wyMzIuODcgMTcyLjY4QTM0LjU2IDM0LjU2IDAgMCAxIDIxMC42OCAxOTQuODdaIiBmaWxsPSIjZjI4YTFlIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI2ZkLXczKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzk2NTBmIiBzdHJva2Utd2lkdGg9IjMuMzYiPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE2MiIgcj0iNDgiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNjIiIHI9IjYxLjQ0Ii8+PC9nPjxwYXRoIGQ9Ik0yMjMuNzMgMjM1LjA0QTc2LjggNzYuOCAwIDAgMCAyNzMuMDQgMTg1LjczTDIzMi44NyAxNzIuNjhBMzQuNTYgMzQuNTYgMCAwIDEgMjEwLjY4IDE5NC44N1oiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI3LjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNjIiIHI9IjE5LjIiIGZpbGw9IiMxNDFjMjUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI3LjIiLz4KPC9nPjwvZz4KPC9zdmc+Cg==">
+<meta name="description" content="Spool Rack: your Spoolman spools by printer and lane. Drag spools between lanes, tidy filament names and colors, and find loose ends. Runs in your browser.">
+<script>/* Inside Pegboard (?embed): its top bar has the logo, footer and the Spoolman address. */ if (/[?&]embed(=|&|$)/.test(location.search)) document.documentElement.classList.add("embed");</script>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --panel: #ffffff;
+    --border: #d9dce1;
+    --text: #1d2026;
+    --muted: #6b7280;
+    --accent: #2f7de1;
+    --ok: #2e9d57;
+    --warn: #d08a12;
+    --err: #d23f3f;
+    --idle: #8a909a;
+    --chg: #fff1b8;
+    --hover: #f0f2f5;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #121316; --panel: #1d1f24; --border: #2e3138; --text: #e6e8ec; --muted: #9aa0aa;
+      --accent: #5aa2ff; --ok: #4ade80; --warn: #fbbf24; --err: #f87171; --chg: #3d3512; --hover: #25282e;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #121316; --panel: #1d1f24; --border: #2e3138; --text: #e6e8ec; --muted: #9aa0aa;
+    --accent: #5aa2ff; --ok: #4ade80; --warn: #fbbf24; --err: #f87171; --chg: #3d3512; --hover: #25282e;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  button, input, select {
+    font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--border); border-radius: 6px; padding: 4px 9px;
+  }
+  button { cursor: pointer; background: var(--panel); }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.danger { color: var(--err); }
+
+  /* Toolbar */
+  .bar {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+    padding: 6px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar h1 { font-size: 15px; margin: 0 8px 0 0; white-space: nowrap; }
+  .bar a.home { display: block; line-height: 0; border-radius: 4px; overflow: hidden; }
+  .bar a.home img { display: block; height: 26px; width: auto; }
+  .bar a.home:hover { outline: 1px solid var(--accent); }
+  .bar h1.logo { line-height: 0; }
+  .bar h1.logo img { display: block; height: 30px; width: auto; }
+  .bar h1.logo .lg-dark { display: none; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bar h1.logo .lg-light { display: none; } :root:not([data-theme="light"]) .bar h1.logo .lg-dark { display: block; } }
+  :root[data-theme="dark"] .bar h1.logo .lg-light { display: none; } :root[data-theme="dark"] .bar h1.logo .lg-dark { display: block; }
+  .embed .bar a.home, .embed .bar h1.logo, .embed .site-footer { display: none !important; }
+  /* the HTTPS note and the no-Spoolman-yet welcome */
+  .note { margin: 8px 12px; padding: 8px 34px 8px 12px; border-radius: 6px; background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--warn); font-size: 13px; position: relative; }
+  .note[hidden] { display: none; }
+  .note .hn-close { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: inherit; cursor: pointer; font-size: 14px; padding: 2px 6px; }
+  .note code, .welcome code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+  .welcome { max-width: 680px; margin: 40px auto; padding: 18px 22px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; line-height: 1.55; }
+  .welcome h2 { margin-top: 0; font-size: 17px; }
+  .welcome .row { display: flex; gap: 8px; margin: 10px 0; }
+  .welcome .row input { flex: 1; }
+  /* footer, as on the other Workshop tools */
+  .site-footer { position: relative; max-width: 1100px; margin: 28px 18px 18px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  .site-footer p { margin: 6px 0; }
+  .site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0; }
+  .site-footer a { color: var(--accent); }
+  .site-footer .kofi img { display: block; margin: 8px 0; }
+  .site-footer .fold { position: absolute; top: -1px; right: 0; transform: translateY(-100%); padding: 0 12px; font-size: 14px; line-height: 15px; border-radius: 6px 6px 0 0; border-bottom: 0; color: var(--muted); }
+  .site-footer .fold:hover { color: var(--accent); }
+  .site-footer .line { display: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+  .site-footer.small { margin-top: 18px; padding-top: 6px; }
+  .site-footer.small .full { display: none; }
+  .site-footer.small .line { display: block; }
+  .bar .sep { width: 1px; align-self: stretch; background: var(--border); }
+  .bar .grow { flex: 1; }
+  .status { color: var(--muted); font-size: 12px; }
+  .status.err { color: var(--err); }
+
+  .filters {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+    padding: 6px 12px; border-bottom: 1px solid var(--border); background: var(--bg);
+    position: sticky; top: var(--barh, 41px); z-index: 4;
+  }
+  .filters input[type=search] { flex: 1 1 220px; }
+  .filters label { font-size: 12px; color: var(--muted); display: flex; gap: 4px; align-items: center; }
+  .chip { border-radius: 999px; padding: 2px 10px; font-size: 12px; }
+  .chip[aria-pressed=true] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+  main { padding: 8px 12px 60px; }
+  .empty-state { max-width: 640px; margin: 48px auto; color: var(--muted); line-height: 1.6; }
+  .empty-state h2 { color: var(--text); font-size: 16px; }
+  .empty-state code { background: var(--panel); padding: 1px 5px; border-radius: 4px; }
+
+  table { border-collapse: collapse; width: 100%; background: var(--panel); border: 1px solid var(--border); }
+  th, td { padding: 5px 7px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+  th {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
+    position: sticky; top: var(--headh, 82px); z-index: 3; background: var(--panel); white-space: nowrap; cursor: pointer;
+  }
+  th.nosort { cursor: default; }
+  tr.row:hover { background: var(--hover); }
+  td.num { font-variant-numeric: tabular-nums; text-align: right; }
+  td.toggle { cursor: pointer; color: var(--muted); width: 18px; user-select: none; }
+  .sw { display: inline-block; width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--border); vertical-align: middle; margin-right: 6px; flex: none; }
+  .hex { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--muted); }
+  .chg { background: var(--chg); border-radius: 4px; padding: 0 3px; }
+  .cell { display: flex; align-items: center; }
+  .cell > div { min-width: 0; }
+  .ed { display: flex; align-items: center; gap: 4px; }
+  .ed input.name { width: 100%; min-width: 180px; padding: 2px 6px; }
+  .ed input.hexin { width: 140px; padding: 2px 6px; font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+  .ed input.var { width: 100%; min-width: 120px; padding: 2px 6px; }
+  .ed input.changed { background: var(--chg); }
+  .badge { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .high { color: var(--ok); } .medium { color: var(--warn); } .low { color: var(--err); } .none { color: var(--idle); }
+  .src { font-size: 11px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+  .dup { font-size: 11px; color: var(--warn); }
+  .rs { font-size: 11px; }
+  .rs.ok { color: var(--ok); } .rs.err { color: var(--err); }
+  tr.detail > td { background: var(--bg); padding: 8px 12px 12px 36px; }
+  .cands { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+  .cands h4 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; color: var(--muted); }
+  .cand { display: flex; align-items: center; gap: 4px; padding: 3px 4px; border-radius: 5px; cursor: pointer; }
+  .cand:hover { background: var(--hover); }
+  .cand.picked { outline: 1px solid var(--accent); }
+  .cand .s { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 11px; white-space: nowrap; padding-left: 8px; }
+  .patch { margin-top: 8px; }
+  td.acts { white-space: nowrap; text-align: right; }
+  button.mini { font-size: 11px; padding: 1px 7px; }
+  .opts label { display: flex; gap: 6px; align-items: baseline; padding: 3px 0; }
+  .muted { color: var(--muted); }
+
+  dialog { border: 1px solid var(--border); border-radius: 10px; background: var(--panel); color: var(--text); padding: 16px 18px; max-width: 560px; width: calc(100% - 32px); }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog h3 { margin: 0 0 10px; font-size: 15px; }
+  .form { display: grid; grid-template-columns: max-content 1fr; gap: 8px 10px; align-items: center; }
+  .form input, .form select { width: 100%; }
+  .form .hint { grid-column: 2; font-size: 11px; color: var(--muted); margin-top: -4px; }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .list { max-height: 50vh; overflow: auto; font-size: 12px; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; background: var(--bg); }
+  .list div { padding: 2px 0; }
+  .menu { position: relative; display: inline-block; }
+  .menu .items { display: none; position: absolute; top: 100%; left: 0; margin-top: 4px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 4px; min-width: 240px; z-index: 10; box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+  .menu.open .items { display: block; }
+  .menu .items button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 6px 10px; }
+  .menu .items button:hover { background: var(--hover); }
+  .menu .items a { display: block; padding: 6px 10px; color: var(--accent); text-decoration: none; }
+  input[type=file] { display: none; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 2px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+  .tabs button { border: 0; background: none; padding: 3px 12px; border-radius: 6px; color: var(--muted); font-weight: 600; }
+  .tabs button[aria-selected=true] { background: var(--panel); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  body:not([data-tab=std]) .std-only { display: none !important; }
+  body:not([data-tab=status]) .status-only { display: none !important; }
+  body:not([data-tab=dash]) .dash-only { display: none !important; }
+
+  /* Dashboard tab */
+  #viewDash { padding: 10px 12px 60px; display: flex; gap: 12px; align-items: flex-start; }
+  .dash-printers { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; align-items: start; }
+  .dash-col { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+  .dash-col > h2 { font-size: 14px; margin: 2px 4px 8px; display: flex; gap: 8px; align-items: baseline; }
+  .dash-col > h2[draggable] { cursor: grab; }
+  .dash-col > h2 .grip { color: var(--muted); font-weight: 400; margin-right: -2px; }
+  .dash-col.dragging { opacity: .4; }
+  .dash-col.before { box-shadow: -4px 0 0 var(--accent); }
+  .dash-col.after { box-shadow: 4px 0 0 var(--accent); }
+  .dash-col > h2 .c { margin-left: auto; color: var(--muted); font-weight: 500; font-size: 12px; }
+  .dash-col > h2 .off { color: var(--err); font-weight: 500; font-size: 11px; }
+  .dash-col > h2 .fixnames { font-size: 11px; padding: 1px 6px; }
+  .lane.stale { border-color: var(--warn); }
+  .lane.stale > .ln .loc { color: var(--warn); opacity: 1; }
+  .dash-side { width: 300px; flex: none; position: sticky; top: calc(var(--barh, 41px) + 10px); max-height: calc(100vh - var(--barh, 41px) - 20px); overflow: auto; }
+  .dash-side.collapsed { width: 34px; overflow: visible; }
+  .dash-side .unq { width: 100%; margin: 0 0 6px; }
+  .side-tog { border: 0; background: none; padding: 0 4px; color: var(--muted); font-size: 14px; line-height: 1; }
+  .side-tog:hover { color: var(--accent); }
+  .side-strip { cursor: pointer; background: var(--panel); border-style: solid; border-radius: 10px; padding: 8px 0; display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 220px; }
+  .side-strip .vt { writing-mode: vertical-rl; font-weight: 700; font-size: 13px; white-space: nowrap; }
+  .side-strip .vt .c { color: var(--muted); font-weight: 500; }
+  .lane { border: 1px dashed var(--border); border-radius: 8px; padding: 4px; margin-bottom: 6px; min-height: 52px; }
+  .lane > .ln { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 0 2px 3px; display: flex; }
+  .lane > .ln .loc { margin-left: auto; font-weight: 400; text-transform: none; letter-spacing: 0; opacity: .7; }
+  .lane.over { border-color: var(--accent); background: var(--hover); }
+  /* An empty lane is as tall as a loaded one, so printers with the same lane count line up. */
+  .lane .none { color: var(--muted); font-size: 12px; height: 52px; padding: 0 6px; display: flex; align-items: center; border: 1px dashed transparent; border-radius: 7px; }
+  .sp { height: 52px; overflow: hidden; display: flex; gap: 8px; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 5px 7px; margin-bottom: 4px; cursor: grab; }
+  .sp:last-child { margin-bottom: 0; }
+  .sp.dragging { opacity: .4; }
+  .sp .sw { width: 26px; height: 26px; border-radius: 6px; flex: none; border: 1px solid rgba(128,128,128,.35); }
+  .sp .tx { min-width: 0; flex: 1; }
+  .sp .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sp .nm .id { color: var(--muted); font-weight: 500; font-size: 11px; }
+  .sp .mt { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sp .bar2 { height: 3px; background: var(--border); border-radius: 2px; margin-top: 3px; overflow: hidden; }
+  .sp .bar2 > i { display: block; height: 100%; background: var(--ok); }
+  .sp .bar2 > i.low { background: var(--warn); }
+
+  /* Status tab */
+  #viewStatus { padding: 10px 12px 60px; max-width: 1200px; }
+  .st-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 10px; }
+  .st-opts label { font-size: 12px; color: var(--muted); display: flex; gap: 5px; align-items: center; }
+  .st-opts input[type=number] { width: 70px; padding: 2px 6px; }
+  .st-sum { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .st-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; cursor: pointer; text-align: left; }
+  .st-card .n { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .st-card .t { font-size: 12px; color: var(--muted); }
+  .st-card.bad .n { color: var(--warn); } .st-card.good .n { color: var(--ok); } .st-card.info .n { color: var(--accent); }
+  details.st { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; }
+  details.st > summary { cursor: pointer; padding: 8px 12px; font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+  details.st > summary .c { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 500; }
+  details.st > summary .d { color: var(--muted); font-weight: 400; font-size: 12px; }
+  details.st > .body { padding: 0 12px 10px; }
+  details.st table { border: 0; }
+  details.st th { position: static; cursor: default; }
+  details.st td a { color: var(--accent); text-decoration: none; }
+  .uid { font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="bar" id="bar">
+  <a class="home" href="https://projects.die-hard.net/" title="DIEHARDave's Workshop: more projects and tools"><img alt="DIEHARDave&#39;s Workshop" src="data:image/webp;base64,UklGRnAIAABXRUJQVlA4IGQIAABQJQCdASqgAEAAPmEqkUYkIqGhqBgMAIAMCUAY/Ep779CKRZ/Eg3s6xs+rnbT8876S/OZ6lLebq9S/F+F/hd84e33L4iL/KfvH+j4f/Ud6gXsD/I723mfmF+1Xzr/h8Yn1l81D/g8f35R7Af3gemV/s/4Lzv/SX/o/yfwD/zP+u/8r+7+2R66f259nX9wmOntcuEfb7rYa5Dc6u8pKXQNWZU0SiUNXB6tV/f5MWqjbnzNk3kFAu//Yi65KDyvGIdDgar67fkTM7Nx9+ndc0qsdCx5cDVuJno3hciHEjsmEyl/UnkPNPfPW+jxPS3M+IFFU5AT7pJdv36U2frconJ+PfaSBfyUdx2NSwMErnG0yJnZSHcl2BV5EW3Yf225z3GqS77lbKayL8+j6cWJdofKTR2wAAP7/Ow/qsDCzj5vPQqRxE/NQ0aKi17t/4gh/NDn9fhloePbQSzSFwhYd2XGGwhMHID8c3fBiGOV5hrNFLA8XnNROTGCAGENOtotksyULPKV7t3jxLrhAf0blJsXytDwwfpKDsZyHE+lmQdmVx63fuSEkcUwBiXC7kSjnNHJlvxp8gLZfajrjpH+bJPIFHyZmifYTr3x8avQ2854YsH5/d5uByWd9OfnrN3HFaLb/6HfquZBehKx2r5xhtT/kpmgs4Qfnl00gXNWxH688eznMGjMtYLpX8PU94dr5Kl0n0xrRSe38XfcEIH2chLP+9aboZ7loin7RBEGjOki5RJKzG+jovQR5aNrWqDedtIUwW1UwM/W1KqYVssRZNNxazJjzwria8fS30v331Q3uPmLuBWkGIrldnPqdAM+Kd8sVy/knB4+YWVrRT/+t1dljLrnuQLvSJz0qot4S+pEt+LX3qErBOfDEsZkGXx6e0XBLd2j26T8+YTkERVS+TyFfsWyIeetYmFUaq+j9aeXy55MEJCxzRWGZwE/hs+nndx4Qo75h0GuDEay3Ndd2Gq5VmX8Q2mLxdaTdQJeU0Sde9vqVcaVrusnnMr9TK03yu/48lXs+HPp8lcfdmOQfHd/DOuYxkuXVX69s5/X4IiMLopFI18RoHZtuaw2V09pEAqYI/mWg8fTDWancNGH2eI66hfzGpq0km5ZI4R8HqeyuoSkmYP80dPmlZDnSR3FkHe5IZ7A18BSkE87+LnTCRfGMNluMX/4mDnpSY4LhjE+suk+grpCyStJYf3Kw/PIO0N6ETNF8DpfkTzip6kEIOgxAfRHRsf3QvqVTMYQN/9b0hID2+2QD8cD/6awltWvBbfKM0LsKNwY8Ec2LHG9R4zi7/1WnDXZF+ijxl8HVEth1hFKHrXeWoa7l/rRySOPVyiOhn3GBuhT59zb9KvKObgfpXL6dTrIv2/qx/e9BQMrtEqMPORwUjX4EsMHT4bFaHEWMKbo2W8P0NQWDkXEtJXa4EVD/bjOrpNLYvcNSsxA5MhKDm6/t9bM0mLJObhLm+anGhoKhJQwEkOZ9qsiviVvfyunkG7JmWuOpG6B2pasbnO5wHMtevdWKU1DB2BYitbyA6fjk3GBF11T2xE+BRk1lvXOtvNmPt4AwcZufnQbQeQ3XipgW7ZyeekYO/T/s5r5nzSTLIapTBiUB4coIsDef2wSFYLoAxIXpx2OfPNwHa8G+l+WvYCoywfTH8hmufVgku2LgTcRkVWyvolRb9WDQ/55GLRHtS309ho5taeIFzdPye6fUxz1ebixDbx9/oEckO0y50bvcLJgtEK/022GvmpCBvetdGfN3m3hiHeYDTDlKNGSHAepc7UlVKtt3LAG6bSl1tq2J/5IXZ32oJKLkbWXkkEiJP1hxH7vWvH8boYDNB4AsDjzkNxFJAoOqtH0qWp/Hgg2L2wRekSydykW3dGq4a7X1Rpf2Wamrb8FBegNBQYDVJuJ1RFZ+Uib28iiRiWQUwlZmol/X+h0ecqhL4upenizgq89+54rkU412JxgUJG7CILi/AWqHi98gzvIsMIvPZA/ussGGciNxk3FeVdBuLBykTlT4uoZGbfnSKThQL/TO1viLtIXHRIsoKM0O8BkFqyl1YcnQ3ZaY/5dP5WBu+3Zx2B80CAeUVR2Z0niSCjUE6Tbg6H/PtQwFbz2jOS4REH33+PAsHHNkEZf1npXrCBZWVrWdX9ezFjGmixqoqrVeF/5D76xBqceo5CZj6CsrMfJoajC3oZBgLXkx8tmUYqucWOHlq+G6mkLUKe0QkOOAWJVU/v5BmBUEu8HQzfBhYTvjT90ewyF4C0gMyg2+nVhC0QO/DjMxnQrQ2irbIQ1dQOGu7BiA0Vo++p2h8nbi+xfi3PvbMO/fy4oiDuk3qTRLl5VmNlTfL4f6nbxfT4OsZn4N0dTb/upAJJjVOsayI399n5KvgF9v4C0txaAOs3KEZ9eHL6JRGxS2SGhHAdIjszkhKB7Myj3iZFDaKo6ihWK0+/DLKYcl4zFEySG4C3h5vezrR/ODrGiUeUMz1CGmgPapUrcQ4pJX/wVwt/PdaJMd1UqsHTlmF8HKMbq1Yozdhk2ZjoWGSl8GHAS4DlEd1Ddl88tLimI4uAs0viAueNsUgMtCuEAeqs4yMjnVe29i50F1wu/80Sxsmx3f44IR12xj/+luIgy5HnTt/uTDtlR2SrkXhOYiPv50EZqVdvFXnp/pBm9Urdxe6gJYhnvCF3r6jMFlX+BXV3R/8euKfpnrcm5GxNAcb6o8zHrDmZNp0pcX1HQiL/Y8Ti9Ui2AaPMQHePotJOsMemkCLuhAPZJ58mWEI3gPrr6IyoJuzzfisDpysB60AZrnf5ip3PvxE/xZHgy/DTe4LnPw++bE17hEdc+wiTqBj+iix57iICSPPxnxLO4Vu7YqG7z4AAA=" alt="DIEHARDave's Workshop" width="80" height="32"></a>
+  <h1 class="logo" title="Spool Rack"><img class="lg-light" alt="Spool Rack" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzMuMzQgMjg4IiB3aWR0aD0iOTMzLjM0IiBoZWlnaHQ9IjI4OCI+Cjx0aXRsZT5TcG9vbCBSYWNrPC90aXRsZT4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi44MiAyLjgyKSBzY2FsZSgwLjcxKSI+PGcgaWQ9InNwb29sLXJhY2stbWFyayI+CjxyZWN0IHg9IjUyIiB5PSI1MiIgd2lkdGg9IjI5NiIgaGVpZ2h0PSIzMDAiIHJ4PSIyMCIgZmlsbD0iIzI0MzI0MSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjgiLz4KPHJlY3QgeD0iNTIiIHk9IjE4NiIgd2lkdGg9IjI5NiIgaGVpZ2h0PSIyMCIgZmlsbD0iIzUzNjk3ZiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjYiLz4KPHJlY3QgeD0iNTIiIHk9IjMzMCIgd2lkdGg9IjI5NiIgaGVpZ2h0PSIyMCIgZmlsbD0iIzUzNjk3ZiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjYiLz4KPHBhdGggZD0iTTIwMCA2MFYxODZNMjAwIDIwNlYzMzAiIHN0cm9rZT0iIzNhNGU2MyIgc3Ryb2tlLXdpZHRoPSIxMCIvPgo8Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjQiIHI9IjYwIiBmaWxsPSIjM2E0ZTYzIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNiIvPjxjbGlwUGF0aCBpZD0ic3IwLXcwIj48cGF0aCBkPSJNMTczLjY1IDEwOS4xN0E0OCA0OCAwIDAgMCAxNDIuODMgNzguMzVMMTM0LjY3IDEwMy40NkEyMS42IDIxLjYgMCAwIDEgMTQ4LjU0IDExNy4zM1oiLz48L2NsaXBQYXRoPjxwYXRoIGQ9Ik0xNzMuNjUgMTA5LjE3QTQ4IDQ4IDAgMCAwIDE0Mi44MyA3OC4zNUwxMzQuNjcgMTAzLjQ2QTIxLjYgMjEuNiAwIDAgMSAxNDguNTQgMTE3LjMzWiIgZmlsbD0iI2YyOGExZSIvPjxnIGNsaXAtcGF0aD0idXJsKCNzcjAtdzApIiBmaWxsPSJub25lIiBzdHJva2U9IiNjOTY1MGYiIHN0cm9rZS13aWR0aD0iMi4xIj48Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjQiIHI9IjMwIi8+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI0IiByPSIzOC40Ii8+PC9nPjxwYXRoIGQ9Ik0xNzMuNjUgMTA5LjE3QTQ4IDQ4IDAgMCAwIDE0Mi44MyA3OC4zNUwxMzQuNjcgMTAzLjQ2QTIxLjYgMjEuNiAwIDAgMSAxNDguNTQgMTE3LjMzWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjbGlwUGF0aCBpZD0ic3IwLXcxIj48cGF0aCBkPSJNMTEzLjE3IDc4LjM1QTQ4IDQ4IDAgMCAwIDgyLjM1IDEwOS4xN0wxMDcuNDYgMTE3LjMzQTIxLjYgMjEuNiAwIDAgMSAxMjEuMzMgMTAzLjQ2WiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTExMy4xNyA3OC4zNUE0OCA0OCAwIDAgMCA4Mi4zNSAxMDkuMTdMMTA3LjQ2IDExNy4zM0EyMS42IDIxLjYgMCAwIDEgMTIxLjMzIDEwMy40NloiIGZpbGw9IiNmMjhhMWUiLz48ZyBjbGlwLXBhdGg9InVybCgjc3IwLXcxKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzk2NTBmIiBzdHJva2Utd2lkdGg9IjIuMSI+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI0IiByPSIzMCIvPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyNCIgcj0iMzguNCIvPjwvZz48cGF0aCBkPSJNMTEzLjE3IDc4LjM1QTQ4IDQ4IDAgMCAwIDgyLjM1IDEwOS4xN0wxMDcuNDYgMTE3LjMzQTIxLjYgMjEuNiAwIDAgMSAxMjEuMzMgMTAzLjQ2WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjbGlwUGF0aCBpZD0ic3IwLXcyIj48cGF0aCBkPSJNODIuMzUgMTM4LjgzQTQ4IDQ4IDAgMCAwIDExMy4xNyAxNjkuNjVMMTIxLjMzIDE0NC41NEEyMS42IDIxLjYgMCAwIDEgMTA3LjQ2IDEzMC42N1oiLz48L2NsaXBQYXRoPjxwYXRoIGQ9Ik04Mi4zNSAxMzguODNBNDggNDggMCAwIDAgMTEzLjE3IDE2OS42NUwxMjEuMzMgMTQ0LjU0QTIxLjYgMjEuNiAwIDAgMSAxMDcuNDYgMTMwLjY3WiIgZmlsbD0iI2YyOGExZSIvPjxnIGNsaXAtcGF0aD0idXJsKCNzcjAtdzIpIiBmaWxsPSJub25lIiBzdHJva2U9IiNjOTY1MGYiIHN0cm9rZS13aWR0aD0iMi4xIj48Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjQiIHI9IjMwIi8+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI0IiByPSIzOC40Ii8+PC9nPjxwYXRoIGQ9Ik04Mi4zNSAxMzguODNBNDggNDggMCAwIDAgMTEzLjE3IDE2OS42NUwxMjEuMzMgMTQ0LjU0QTIxLjYgMjEuNiAwIDAgMSAxMDcuNDYgMTMwLjY3WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjbGlwUGF0aCBpZD0ic3IwLXczIj48cGF0aCBkPSJNMTQyLjgzIDE2OS42NUE0OCA0OCAwIDAgMCAxNzMuNjUgMTM4LjgzTDE0OC41NCAxMzAuNjdBMjEuNiAyMS42IDAgMCAxIDEzNC42NyAxNDQuNTRaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMTQyLjgzIDE2OS42NUE0OCA0OCAwIDAgMCAxNzMuNjUgMTM4LjgzTDE0OC41NCAxMzAuNjdBMjEuNiAyMS42IDAgMCAxIDEzNC42NyAxNDQuNTRaIiBmaWxsPSIjZjI4YTFlIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI3NyMC13MykiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M5NjUwZiIgc3Ryb2tlLXdpZHRoPSIyLjEiPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyNCIgcj0iMzAiLz48Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjQiIHI9IjM4LjQiLz48L2c+PHBhdGggZD0iTTE0Mi44MyAxNjkuNjVBNDggNDggMCAwIDAgMTczLjY1IDEzOC44M0wxNDguNTQgMTMwLjY3QTIxLjYgMjEuNiAwIDAgMSAxMzQuNjcgMTQ0LjU0WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyNCIgcj0iMTIiIGZpbGw9IiMxNDFjMjUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzLjYiLz4KPGNpcmNsZSBjeD0iMjcyIiBjeT0iMTI0IiByPSI2MCIgZmlsbD0iIzNhNGU2MyIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjYiLz48Y2xpcFBhdGggaWQ9InNyMS13MCI+PHBhdGggZD0iTTMxNy42NSAxMDkuMTdBNDggNDggMCAwIDAgMjg2LjgzIDc4LjM1TDI3OC42NyAxMDMuNDZBMjEuNiAyMS42IDAgMCAxIDI5Mi41NCAxMTcuMzNaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMzE3LjY1IDEwOS4xN0E0OCA0OCAwIDAgMCAyODYuODMgNzguMzVMMjc4LjY3IDEwMy40NkEyMS42IDIxLjYgMCAwIDEgMjkyLjU0IDExNy4zM1oiIGZpbGw9IiMyZjhmZTAiLz48ZyBjbGlwLXBhdGg9InVybCgjc3IxLXcwKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWQ2ZmI4IiBzdHJva2Utd2lkdGg9IjIuMSI+PGNpcmNsZSBjeD0iMjcyIiBjeT0iMTI0IiByPSIzMCIvPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjEyNCIgcj0iMzguNCIvPjwvZz48cGF0aCBkPSJNMzE3LjY1IDEwOS4xN0E0OCA0OCAwIDAgMCAyODYuODMgNzguMzVMMjc4LjY3IDEwMy40NkEyMS42IDIxLjYgMCAwIDEgMjkyLjU0IDExNy4zM1oiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2xpcFBhdGggaWQ9InNyMS13MSI+PHBhdGggZD0iTTI1Ny4xNyA3OC4zNUE0OCA0OCAwIDAgMCAyMjYuMzUgMTA5LjE3TDI1MS40NiAxMTcuMzNBMjEuNiAyMS42IDAgMCAxIDI2NS4zMyAxMDMuNDZaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMjU3LjE3IDc4LjM1QTQ4IDQ4IDAgMCAwIDIyNi4zNSAxMDkuMTdMMjUxLjQ2IDExNy4zM0EyMS42IDIxLjYgMCAwIDEgMjY1LjMzIDEwMy40NloiIGZpbGw9IiMyZjhmZTAiLz48ZyBjbGlwLXBhdGg9InVybCgjc3IxLXcxKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWQ2ZmI4IiBzdHJva2Utd2lkdGg9IjIuMSI+PGNpcmNsZSBjeD0iMjcyIiBjeT0iMTI0IiByPSIzMCIvPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjEyNCIgcj0iMzguNCIvPjwvZz48cGF0aCBkPSJNMjU3LjE3IDc4LjM1QTQ4IDQ4IDAgMCAwIDIyNi4zNSAxMDkuMTdMMjUxLjQ2IDExNy4zM0EyMS42IDIxLjYgMCAwIDEgMjY1LjMzIDEwMy40NloiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2xpcFBhdGggaWQ9InNyMS13MiI+PHBhdGggZD0iTTIyNi4zNSAxMzguODNBNDggNDggMCAwIDAgMjU3LjE3IDE2OS42NUwyNjUuMzMgMTQ0LjU0QTIxLjYgMjEuNiAwIDAgMSAyNTEuNDYgMTMwLjY3WiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTIyNi4zNSAxMzguODNBNDggNDggMCAwIDAgMjU3LjE3IDE2OS42NUwyNjUuMzMgMTQ0LjU0QTIxLjYgMjEuNiAwIDAgMSAyNTEuNDYgMTMwLjY3WiIgZmlsbD0iIzJmOGZlMCIvPjxnIGNsaXAtcGF0aD0idXJsKCNzcjEtdzIpIiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDZmYjgiIHN0cm9rZS13aWR0aD0iMi4xIj48Y2lyY2xlIGN4PSIyNzIiIGN5PSIxMjQiIHI9IjMwIi8+PGNpcmNsZSBjeD0iMjcyIiBjeT0iMTI0IiByPSIzOC40Ii8+PC9nPjxwYXRoIGQ9Ik0yMjYuMzUgMTM4LjgzQTQ4IDQ4IDAgMCAwIDI1Ny4xNyAxNjkuNjVMMjY1LjMzIDE0NC41NEEyMS42IDIxLjYgMCAwIDEgMjUxLjQ2IDEzMC42N1oiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2xpcFBhdGggaWQ9InNyMS13MyI+PHBhdGggZD0iTTI4Ni44MyAxNjkuNjVBNDggNDggMCAwIDAgMzE3LjY1IDEzOC44M0wyOTIuNTQgMTMwLjY3QTIxLjYgMjEuNiAwIDAgMSAyNzguNjcgMTQ0LjU0WiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTI4Ni44MyAxNjkuNjVBNDggNDggMCAwIDAgMzE3LjY1IDEzOC44M0wyOTIuNTQgMTMwLjY3QTIxLjYgMjEuNiAwIDAgMSAyNzguNjcgMTQ0LjU0WiIgZmlsbD0iIzJmOGZlMCIvPjxnIGNsaXAtcGF0aD0idXJsKCNzcjEtdzMpIiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDZmYjgiIHN0cm9rZS13aWR0aD0iMi4xIj48Y2lyY2xlIGN4PSIyNzIiIGN5PSIxMjQiIHI9IjMwIi8+PGNpcmNsZSBjeD0iMjcyIiBjeT0iMTI0IiByPSIzOC40Ii8+PC9nPjxwYXRoIGQ9Ik0yODYuODMgMTY5LjY1QTQ4IDQ4IDAgMCAwIDMxNy42NSAxMzguODNMMjkyLjU0IDEzMC42N0EyMS42IDIxLjYgMCAwIDEgMjc4LjY3IDE0NC41NFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIyNzIiIGN5PSIxMjQiIHI9IjEyIiBmaWxsPSIjMTQxYzI1IiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMy42Ii8+CjxjaXJjbGUgY3g9IjEyOCIgY3k9IjI2OCIgcj0iNjAiIGZpbGw9IiMzYTRlNjMiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI2Ii8+PGNsaXBQYXRoIGlkPSJzcjItdzAiPjxwYXRoIGQ9Ik0xNzMuNjUgMjUzLjE3QTQ4IDQ4IDAgMCAwIDE0Mi44MyAyMjIuMzVMMTM0LjY3IDI0Ny40NkEyMS42IDIxLjYgMCAwIDEgMTQ4LjU0IDI2MS4zM1oiLz48L2NsaXBQYXRoPjxwYXRoIGQ9Ik0xNzMuNjUgMjUzLjE3QTQ4IDQ4IDAgMCAwIDE0Mi44MyAyMjIuMzVMMTM0LjY3IDI0Ny40NkEyMS42IDIxLjYgMCAwIDEgMTQ4LjU0IDI2MS4zM1oiIGZpbGw9IiMyMWE2NjMiLz48ZyBjbGlwLXBhdGg9InVybCgjc3IyLXcwKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTY4MDRiIiBzdHJva2Utd2lkdGg9IjIuMSI+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMjY4IiByPSIzMCIvPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjI2OCIgcj0iMzguNCIvPjwvZz48cGF0aCBkPSJNMTczLjY1IDI1My4xN0E0OCA0OCAwIDAgMCAxNDIuODMgMjIyLjM1TDEzNC42NyAyNDcuNDZBMjEuNiAyMS42IDAgMCAxIDE0OC41NCAyNjEuMzNaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNsaXBQYXRoIGlkPSJzcjItdzEiPjxwYXRoIGQ9Ik0xMTMuMTcgMjIyLjM1QTQ4IDQ4IDAgMCAwIDgyLjM1IDI1My4xN0wxMDcuNDYgMjYxLjMzQTIxLjYgMjEuNiAwIDAgMSAxMjEuMzMgMjQ3LjQ2WiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTExMy4xNyAyMjIuMzVBNDggNDggMCAwIDAgODIuMzUgMjUzLjE3TDEwNy40NiAyNjEuMzNBMjEuNiAyMS42IDAgMCAxIDEyMS4zMyAyNDcuNDZaIiBmaWxsPSIjMjFhNjYzIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI3NyMi13MSkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE2ODA0YiIgc3Ryb2tlLXdpZHRoPSIyLjEiPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjI2OCIgcj0iMzAiLz48Y2lyY2xlIGN4PSIxMjgiIGN5PSIyNjgiIHI9IjM4LjQiLz48L2c+PHBhdGggZD0iTTExMy4xNyAyMjIuMzVBNDggNDggMCAwIDAgODIuMzUgMjUzLjE3TDEwNy40NiAyNjEuMzNBMjEuNiAyMS42IDAgMCAxIDEyMS4zMyAyNDcuNDZaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNsaXBQYXRoIGlkPSJzcjItdzIiPjxwYXRoIGQ9Ik04Mi4zNSAyODIuODNBNDggNDggMCAwIDAgMTEzLjE3IDMxMy42NUwxMjEuMzMgMjg4LjU0QTIxLjYgMjEuNiAwIDAgMSAxMDcuNDYgMjc0LjY3WiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTgyLjM1IDI4Mi44M0E0OCA0OCAwIDAgMCAxMTMuMTcgMzEzLjY1TDEyMS4zMyAyODguNTRBMjEuNiAyMS42IDAgMCAxIDEwNy40NiAyNzQuNjdaIiBmaWxsPSIjMjFhNjYzIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI3NyMi13MikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE2ODA0YiIgc3Ryb2tlLXdpZHRoPSIyLjEiPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjI2OCIgcj0iMzAiLz48Y2lyY2xlIGN4PSIxMjgiIGN5PSIyNjgiIHI9IjM4LjQiLz48L2c+PHBhdGggZD0iTTgyLjM1IDI4Mi44M0E0OCA0OCAwIDAgMCAxMTMuMTcgMzEzLjY1TDEyMS4zMyAyODguNTRBMjEuNiAyMS42IDAgMCAxIDEwNy40NiAyNzQuNjdaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNsaXBQYXRoIGlkPSJzcjItdzMiPjxwYXRoIGQ9Ik0xNDIuODMgMzEzLjY1QTQ4IDQ4IDAgMCAwIDE3My42NSAyODIuODNMMTQ4LjU0IDI3NC42N0EyMS42IDIxLjYgMCAwIDEgMTM0LjY3IDI4OC41NFoiLz48L2NsaXBQYXRoPjxwYXRoIGQ9Ik0xNDIuODMgMzEzLjY1QTQ4IDQ4IDAgMCAwIDE3My42NSAyODIuODNMMTQ4LjU0IDI3NC42N0EyMS42IDIxLjYgMCAwIDEgMTM0LjY3IDI4OC41NFoiIGZpbGw9IiMyMWE2NjMiLz48ZyBjbGlwLXBhdGg9InVybCgjc3IyLXczKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTY4MDRiIiBzdHJva2Utd2lkdGg9IjIuMSI+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMjY4IiByPSIzMCIvPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjI2OCIgcj0iMzguNCIvPjwvZz48cGF0aCBkPSJNMTQyLjgzIDMxMy42NUE0OCA0OCAwIDAgMCAxNzMuNjUgMjgyLjgzTDE0OC41NCAyNzQuNjdBMjEuNiAyMS42IDAgMCAxIDEzNC42NyAyODguNTRaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMjY4IiByPSIxMiIgZmlsbD0iIzE0MWMyNSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIvPgo8Y2lyY2xlIGN4PSIyNzIiIGN5PSIyNjgiIHI9IjYwIiBmaWxsPSIjM2E0ZTYzIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNiIvPjxjbGlwUGF0aCBpZD0ic3IzLXcwIj48cGF0aCBkPSJNMzE3LjY1IDI1My4xN0E0OCA0OCAwIDAgMCAyODYuODMgMjIyLjM1TDI3OC42NyAyNDcuNDZBMjEuNiAyMS42IDAgMCAxIDI5Mi41NCAyNjEuMzNaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMzE3LjY1IDI1My4xN0E0OCA0OCAwIDAgMCAyODYuODMgMjIyLjM1TDI3OC42NyAyNDcuNDZBMjEuNiAyMS42IDAgMCAxIDI5Mi41NCAyNjEuMzNaIiBmaWxsPSIjOGU1YmQ4Ii8+PGcgY2xpcC1wYXRoPSJ1cmwoI3NyMy13MCkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZhM2ZiMCIgc3Ryb2tlLXdpZHRoPSIyLjEiPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjI2OCIgcj0iMzAiLz48Y2lyY2xlIGN4PSIyNzIiIGN5PSIyNjgiIHI9IjM4LjQiLz48L2c+PHBhdGggZD0iTTMxNy42NSAyNTMuMTdBNDggNDggMCAwIDAgMjg2LjgzIDIyMi4zNUwyNzguNjcgMjQ3LjQ2QTIxLjYgMjEuNiAwIDAgMSAyOTIuNTQgMjYxLjMzWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjbGlwUGF0aCBpZD0ic3IzLXcxIj48cGF0aCBkPSJNMjU3LjE3IDIyMi4zNUE0OCA0OCAwIDAgMCAyMjYuMzUgMjUzLjE3TDI1MS40NiAyNjEuMzNBMjEuNiAyMS42IDAgMCAxIDI2NS4zMyAyNDcuNDZaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMjU3LjE3IDIyMi4zNUE0OCA0OCAwIDAgMCAyMjYuMzUgMjUzLjE3TDI1MS40NiAyNjEuMzNBMjEuNiAyMS42IDAgMCAxIDI2NS4zMyAyNDcuNDZaIiBmaWxsPSIjOGU1YmQ4Ii8+PGcgY2xpcC1wYXRoPSJ1cmwoI3NyMy13MSkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZhM2ZiMCIgc3Ryb2tlLXdpZHRoPSIyLjEiPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjI2OCIgcj0iMzAiLz48Y2lyY2xlIGN4PSIyNzIiIGN5PSIyNjgiIHI9IjM4LjQiLz48L2c+PHBhdGggZD0iTTI1Ny4xNyAyMjIuMzVBNDggNDggMCAwIDAgMjI2LjM1IDI1My4xN0wyNTEuNDYgMjYxLjMzQTIxLjYgMjEuNiAwIDAgMSAyNjUuMzMgMjQ3LjQ2WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjbGlwUGF0aCBpZD0ic3IzLXcyIj48cGF0aCBkPSJNMjI2LjM1IDI4Mi44M0E0OCA0OCAwIDAgMCAyNTcuMTcgMzEzLjY1TDI2NS4zMyAyODguNTRBMjEuNiAyMS42IDAgMCAxIDI1MS40NiAyNzQuNjdaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMjI2LjM1IDI4Mi44M0E0OCA0OCAwIDAgMCAyNTcuMTcgMzEzLjY1TDI2NS4zMyAyODguNTRBMjEuNiAyMS42IDAgMCAxIDI1MS40NiAyNzQuNjdaIiBmaWxsPSIjOGU1YmQ4Ii8+PGcgY2xpcC1wYXRoPSJ1cmwoI3NyMy13MikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZhM2ZiMCIgc3Ryb2tlLXdpZHRoPSIyLjEiPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjI2OCIgcj0iMzAiLz48Y2lyY2xlIGN4PSIyNzIiIGN5PSIyNjgiIHI9IjM4LjQiLz48L2c+PHBhdGggZD0iTTIyNi4zNSAyODIuODNBNDggNDggMCAwIDAgMjU3LjE3IDMxMy42NUwyNjUuMzMgMjg4LjU0QTIxLjYgMjEuNiAwIDAgMSAyNTEuNDYgMjc0LjY3WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjbGlwUGF0aCBpZD0ic3IzLXczIj48cGF0aCBkPSJNMjg2LjgzIDMxMy42NUE0OCA0OCAwIDAgMCAzMTcuNjUgMjgyLjgzTDI5Mi41NCAyNzQuNjdBMjEuNiAyMS42IDAgMCAxIDI3OC42NyAyODguNTRaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMjg2LjgzIDMxMy42NUE0OCA0OCAwIDAgMCAzMTcuNjUgMjgyLjgzTDI5Mi41NCAyNzQuNjdBMjEuNiAyMS42IDAgMCAxIDI3OC42NyAyODguNTRaIiBmaWxsPSIjOGU1YmQ4Ii8+PGcgY2xpcC1wYXRoPSJ1cmwoI3NyMy13MykiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZhM2ZiMCIgc3Ryb2tlLXdpZHRoPSIyLjEiPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjI2OCIgcj0iMzAiLz48Y2lyY2xlIGN4PSIyNzIiIGN5PSIyNjgiIHI9IjM4LjQiLz48L2c+PHBhdGggZD0iTTI4Ni44MyAzMTMuNjVBNDggNDggMCAwIDAgMzE3LjY1IDI4Mi44M0wyOTIuNTQgMjc0LjY3QTIxLjYgMjEuNiAwIDAgMSAyNzguNjcgMjg4LjU0WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjI2OCIgcj0iMTIiIGZpbGw9IiMxNDFjMjUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzLjYiLz4KPC9nPjwvZz4KPGcgaWQ9IndvcmRtYXJrIiBhcmlhLWxhYmVsPSJTcG9vbCBSYWNrIj48cGF0aCBpZD0id29yZC1zcG9vbCIgZmlsbD0iIzI0MzI0MSIgZD0iTTI5MiAxNDcuMDJIMzEyLjM4UTMxMi44MyAxNTEuMzkgMzE1LjQxIDE1My42OVEzMTcuOTggMTU1Ljk4IDMyMi4xMyAxNTUuOThRMzI2LjM4IDE1NS45OCAzMjguODUgMTU0LjAyUTMzMS4zMSAxNTIuMDYgMzMxLjMxIDE0OC41OVEzMzEuMzEgMTQ1LjY4IDMyOS4zNSAxNDMuNzhRMzI3LjM5IDE0MS44NyAzMjQuNTQgMTQwLjY0UTMyMS42OCAxMzkuNDEgMzE2LjQyIDEzNy44NFEzMDguOCAxMzUuNDkgMzAzLjk4IDEzMy4xNFEyOTkuMTcgMTMwLjc4IDI5NS43IDEyNi4xOVEyOTIuMjIgMTIxLjYgMjkyLjIyIDExNC4yMVEyOTIuMjIgMTAzLjIzIDMwMC4xOCA5Ny4wMlEzMDguMTMgOTAuOCAzMjAuOSA5MC44UTMzMy44OSA5MC44IDM0MS44NCA5Ny4wMlEzNDkuNzkgMTAzLjIzIDM1MC4zNSAxMTQuMzJIMzI5LjYzUTMyOS40MSAxMTAuNTEgMzI2LjgzIDEwOC4zM1EzMjQuMjYgMTA2LjE0IDMyMC4yMiAxMDYuMTRRMzE2Ljc1IDEwNi4xNCAzMTQuNjIgMTA3Ljk5UTMxMi41IDEwOS44NCAzMTIuNSAxMTMuMzFRMzEyLjUgMTE3LjEyIDMxNi4wOCAxMTkuMjVRMzE5LjY2IDEyMS4zOCAzMjcuMjggMTIzLjg0UTMzNC45IDEyNi40MiAzMzkuNjYgMTI4Ljc3UTM0NC40MiAxMzEuMTIgMzQ3Ljg5IDEzNS42UTM1MS4zNiAxNDAuMDggMzUxLjM2IDE0Ny4xNFEzNTEuMzYgMTUzLjg2IDM0Ny45NCAxNTkuMzRRMzQ0LjUzIDE2NC44MyAzMzguMDMgMTY4LjA4UTMzMS41NCAxNzEuMzMgMzIyLjY5IDE3MS4zM1EzMTQuMDYgMTcxLjMzIDMwNy4yMyAxNjguNTNRMzAwLjQgMTY1LjczIDI5Ni4zMSAxNjAuMjRRMjkyLjIyIDE1NC43NSAyOTIgMTQ3LjAyWk00MDAuNDIgMTA3LjE1UTQwOC4xNCAxMDcuMTUgNDE0LjQyIDExMS4wN1E0MjAuNjkgMTE0Ljk5IDQyNC4zMyAxMjIuMjdRNDI3Ljk3IDEyOS41NSA0MjcuOTcgMTM5LjE4UTQyNy45NyAxNDguODIgNDI0LjMzIDE1Ni4xNVE0MjAuNjkgMTYzLjQ5IDQxNC40MiAxNjcuNDZRNDA4LjE0IDE3MS40NCA0MDAuNDIgMTcxLjQ0UTM5My45MiAxNzEuNDQgMzg4Ljk0IDE2OC43NVEzODMuOTUgMTY2LjA2IDM4MS4xNSAxNjEuODFWMjAwLjM0SDM2MlYxMDguMDVIMzgxLjE1VjExNi45UTM4My45NSAxMTIuNTMgMzg4Ljg4IDEwOS44NFEzOTMuODEgMTA3LjE1IDQwMC40MiAxMDcuMTVaTTM5NC43IDEyMy44NFEzODguOTkgMTIzLjg0IDM4NS4wMiAxMjcuOThRMzgxLjA0IDEzMi4xMyAzODEuMDQgMTM5LjNRMzgxLjA0IDE0Ni40NiAzODUuMDIgMTUwLjYxUTM4OC45OSAxNTQuNzUgMzk0LjcgMTU0Ljc1UTQwMC40MiAxNTQuNzUgNDA0LjQ1IDE1MC41NVE0MDguNDggMTQ2LjM1IDQwOC40OCAxMzkuMThRNDA4LjQ4IDEzMi4wMiA0MDQuNSAxMjcuOTNRNDAwLjUzIDEyMy44NCAzOTQuNyAxMjMuODRaTTQzMy4xMiAxMzkuM1E0MzMuMTIgMTI5LjY2IDQzNy4zOCAxMjIuMzNRNDQxLjYzIDExNC45OSA0NDkuMDIgMTExLjA3UTQ1Ni40MiAxMDcuMTUgNDY1LjYgMTA3LjE1UTQ3NC43OCAxMDcuMTUgNDgyLjE4IDExMS4wN1E0ODkuNTcgMTE0Ljk5IDQ5My44MiAxMjIuMzNRNDk4LjA4IDEyOS42NiA0OTguMDggMTM5LjNRNDk4LjA4IDE0OC45MyA0OTMuNzcgMTU2LjI2UTQ4OS40NiAxNjMuNiA0ODIuMDEgMTY3LjUyUTQ3NC41NiAxNzEuNDQgNDY1LjM4IDE3MS40NFE0NTYuMTkgMTcxLjQ0IDQ0OC44NiAxNjcuNTJRNDQxLjUyIDE2My42IDQzNy4zMiAxNTYuMzJRNDMzLjEyIDE0OS4wNCA0MzMuMTIgMTM5LjNaTTQ3OC41OSAxMzkuM1E0NzguNTkgMTMxLjc5IDQ3NC44NCAxMjcuNzZRNDcxLjA5IDEyMy43MyA0NjUuNiAxMjMuNzNRNDYwIDEyMy43MyA0NTYuMyAxMjcuN1E0NTIuNjEgMTMxLjY4IDQ1Mi42MSAxMzkuM1E0NTIuNjEgMTQ2LjggNDU2LjI1IDE1MC44M1E0NTkuODkgMTU0Ljg2IDQ2NS4zOCAxNTQuODZRNDcwLjg2IDE1NC44NiA0NzQuNzMgMTUwLjgzUTQ3OC41OSAxNDYuOCA0NzguNTkgMTM5LjNaTTUwMy4zNCAxMzkuM1E1MDMuMzQgMTI5LjY2IDUwNy42IDEyMi4zM1E1MTEuODYgMTE0Ljk5IDUxOS4yNSAxMTEuMDdRNTI2LjY0IDEwNy4xNSA1MzUuODIgMTA3LjE1UTU0NS4wMSAxMDcuMTUgNTUyLjQgMTExLjA3UTU1OS43OSAxMTQuOTkgNTY0LjA1IDEyMi4zM1E1NjguMyAxMjkuNjYgNTY4LjMgMTM5LjNRNTY4LjMgMTQ4LjkzIDU2My45OSAxNTYuMjZRNTU5LjY4IDE2My42IDU1Mi4yMyAxNjcuNTJRNTQ0Ljc4IDE3MS40NCA1MzUuNiAxNzEuNDRRNTI2LjQyIDE3MS40NCA1MTkuMDggMTY3LjUyUTUxMS43NCAxNjMuNiA1MDcuNTQgMTU2LjMyUTUwMy4zNCAxNDkuMDQgNTAzLjM0IDEzOS4zWk01NDguODIgMTM5LjNRNTQ4LjgyIDEzMS43OSA1NDUuMDYgMTI3Ljc2UTU0MS4zMSAxMjMuNzMgNTM1LjgyIDEyMy43M1E1MzAuMjIgMTIzLjczIDUyNi41MyAxMjcuN1E1MjIuODMgMTMxLjY4IDUyMi44MyAxMzkuM1E1MjIuODMgMTQ2LjggNTI2LjQ3IDE1MC44M1E1MzAuMTEgMTU0Ljg2IDUzNS42IDE1NC44NlE1NDEuMDkgMTU0Ljg2IDU0NC45NSAxNTAuODNRNTQ4LjgyIDE0Ni44IDU0OC44MiAxMzkuM1pNNTk2LjUzIDg3LjY2VjE3MC41NEg1NzcuMzhWODcuNjZaIi8+PHBhdGggaWQ9IndvcmQtcmFjayIgZmlsbD0iI2YyOGExZSIgZD0iTTY3NC4wMyAxNzAuNTQgNjU3LjY4IDE0MC44Nkg2NTMuMDlWMTcwLjU0SDYzMy45NFY5MS45Mkg2NjYuMDhRNjc1LjM4IDkxLjkyIDY4MS45MyA5NS4xN1E2ODguNDggOTguNDIgNjkxLjczIDEwNC4wN1E2OTQuOTggMTA5LjczIDY5NC45OCAxMTYuNjdRNjk0Ljk4IDEyNC41MSA2OTAuNTUgMTMwLjY3UTY4Ni4xMyAxMzYuODMgNjc3LjUgMTM5LjQxTDY5NS42NSAxNzAuNTRaTTY1My4wOSAxMjcuMzFINjY0Ljk2UTY3MC4yMiAxMjcuMzEgNjcyLjg2IDEyNC43NFE2NzUuNDkgMTIyLjE2IDY3NS40OSAxMTcuNDZRNjc1LjQ5IDExMi45OCA2NzIuODYgMTEwLjRRNjcwLjIyIDEwNy44MiA2NjQuOTYgMTA3LjgySDY1My4wOVpNNzI5LjU4IDEwNy4xNVE3MzYuMTkgMTA3LjE1IDc0MS4xOCAxMDkuODRRNzQ2LjE2IDExMi41MyA3NDguODUgMTE2LjlWMTA4LjA1SDc2OFYxNzAuNTRINzQ4Ljg1VjE2MS43UTc0Ni4wNSAxNjYuMDYgNzQxLjA2IDE2OC43NVE3MzYuMDggMTcxLjQ0IDcyOS40NyAxNzEuNDRRNzIxLjg2IDE3MS40NCA3MTUuNTggMTY3LjQ2UTcwOS4zMSAxNjMuNDkgNzA1LjY3IDE1Ni4xNVE3MDIuMDMgMTQ4LjgyIDcwMi4wMyAxMzkuMThRNzAyLjAzIDEyOS41NSA3MDUuNjcgMTIyLjI3UTcwOS4zMSAxMTQuOTkgNzE1LjU4IDExMS4wN1E3MjEuODYgMTA3LjE1IDcyOS41OCAxMDcuMTVaTTczNS4xOCAxMjMuODRRNzI5LjQ3IDEyMy44NCA3MjUuNSAxMjcuOTNRNzIxLjUyIDEzMi4wMiA3MjEuNTIgMTM5LjE4UTcyMS41MiAxNDYuMzUgNzI1LjUgMTUwLjU1UTcyOS40NyAxNTQuNzUgNzM1LjE4IDE1NC43NVE3NDAuOSAxNTQuNzUgNzQ0Ljg3IDE1MC42MVE3NDguODUgMTQ2LjQ2IDc0OC44NSAxMzkuM1E3NDguODUgMTMyLjEzIDc0NC44NyAxMjcuOThRNzQwLjkgMTIzLjg0IDczNS4xOCAxMjMuODRaTTgwOC4zMiAxMDcuMTVRODIwLjA4IDEwNy4xNSA4MjcuOTggMTEzLjMxUTgzNS44NyAxMTkuNDcgODM4LjM0IDEzMC42N0g4MTcuOTVRODE1LjM4IDEyMy41IDgwNy45OCAxMjMuNVE4MDIuNzIgMTIzLjUgNzk5LjU4IDEyNy41OVE3OTYuNDUgMTMxLjY4IDc5Ni40NSAxMzkuM1E3OTYuNDUgMTQ2LjkxIDc5OS41OCAxNTFRODAyLjcyIDE1NS4wOSA4MDcuOTggMTU1LjA5UTgxNS4zOCAxNTUuMDkgODE3Ljk1IDE0Ny45Mkg4MzguMzRRODM1Ljg3IDE1OC45IDgyNy45MiAxNjUuMTdRODE5Ljk3IDE3MS40NCA4MDguMzIgMTcxLjQ0UTc5OS4xNCAxNzEuNDQgNzkyLjAyIDE2Ny41MlE3ODQuOTEgMTYzLjYgNzgwLjk0IDE1Ni4zMlE3NzYuOTYgMTQ5LjA0IDc3Ni45NiAxMzkuM1E3NzYuOTYgMTI5LjU1IDc4MC45NCAxMjIuMjdRNzg0LjkxIDExNC45OSA3OTIuMDIgMTExLjA3UTc5OS4xNCAxMDcuMTUgODA4LjMyIDEwNy4xNVpNODg1LjYgMTcwLjU0IDg2Ni41NiAxNDQuMzRWMTcwLjU0SDg0Ny40MVY4Ny42Nkg4NjYuNTZWMTMzLjQ3TDg4NS40OSAxMDguMDVIOTA5LjEyTDg4My4xNCAxMzkuNDFMOTA5LjM0IDE3MC41NFoiLz48L2c+Cjwvc3ZnPgo="><img class="lg-dark" alt="Spool Rack" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzMuMzQgMjg4IiB3aWR0aD0iOTMzLjM0IiBoZWlnaHQ9IjI4OCI+Cjx0aXRsZT5TcG9vbCBSYWNrPC90aXRsZT4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi44MiAyLjgyKSBzY2FsZSgwLjcxKSI+PGcgaWQ9InNwb29sLXJhY2stbWFyayI+CjxyZWN0IHg9IjUyIiB5PSI1MiIgd2lkdGg9IjI5NiIgaGVpZ2h0PSIzMDAiIHJ4PSIyMCIgZmlsbD0iIzI0MzI0MSIgc3Ryb2tlPSIjNTM2OTdmIiBzdHJva2Utd2lkdGg9IjgiLz4KPHJlY3QgeD0iNTIiIHk9IjE4NiIgd2lkdGg9IjI5NiIgaGVpZ2h0PSIyMCIgZmlsbD0iIzUzNjk3ZiIgc3Ryb2tlPSIjNTM2OTdmIiBzdHJva2Utd2lkdGg9IjYiLz4KPHJlY3QgeD0iNTIiIHk9IjMzMCIgd2lkdGg9IjI5NiIgaGVpZ2h0PSIyMCIgZmlsbD0iIzUzNjk3ZiIgc3Ryb2tlPSIjNTM2OTdmIiBzdHJva2Utd2lkdGg9IjYiLz4KPHBhdGggZD0iTTIwMCA2MFYxODZNMjAwIDIwNlYzMzAiIHN0cm9rZT0iIzNhNGU2MyIgc3Ryb2tlLXdpZHRoPSIxMCIvPgo8Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjQiIHI9IjYwIiBmaWxsPSIjM2E0ZTYzIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNiIvPjxjbGlwUGF0aCBpZD0ic3IwLXcwIj48cGF0aCBkPSJNMTczLjY1IDEwOS4xN0E0OCA0OCAwIDAgMCAxNDIuODMgNzguMzVMMTM0LjY3IDEwMy40NkEyMS42IDIxLjYgMCAwIDEgMTQ4LjU0IDExNy4zM1oiLz48L2NsaXBQYXRoPjxwYXRoIGQ9Ik0xNzMuNjUgMTA5LjE3QTQ4IDQ4IDAgMCAwIDE0Mi44MyA3OC4zNUwxMzQuNjcgMTAzLjQ2QTIxLjYgMjEuNiAwIDAgMSAxNDguNTQgMTE3LjMzWiIgZmlsbD0iI2YyOGExZSIvPjxnIGNsaXAtcGF0aD0idXJsKCNzcjAtdzApIiBmaWxsPSJub25lIiBzdHJva2U9IiNjOTY1MGYiIHN0cm9rZS13aWR0aD0iMi4xIj48Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjQiIHI9IjMwIi8+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI0IiByPSIzOC40Ii8+PC9nPjxwYXRoIGQ9Ik0xNzMuNjUgMTA5LjE3QTQ4IDQ4IDAgMCAwIDE0Mi44MyA3OC4zNUwxMzQuNjcgMTAzLjQ2QTIxLjYgMjEuNiAwIDAgMSAxNDguNTQgMTE3LjMzWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjbGlwUGF0aCBpZD0ic3IwLXcxIj48cGF0aCBkPSJNMTEzLjE3IDc4LjM1QTQ4IDQ4IDAgMCAwIDgyLjM1IDEwOS4xN0wxMDcuNDYgMTE3LjMzQTIxLjYgMjEuNiAwIDAgMSAxMjEuMzMgMTAzLjQ2WiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTExMy4xNyA3OC4zNUE0OCA0OCAwIDAgMCA4Mi4zNSAxMDkuMTdMMTA3LjQ2IDExNy4zM0EyMS42IDIxLjYgMCAwIDEgMTIxLjMzIDEwMy40NloiIGZpbGw9IiNmMjhhMWUiLz48ZyBjbGlwLXBhdGg9InVybCgjc3IwLXcxKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzk2NTBmIiBzdHJva2Utd2lkdGg9IjIuMSI+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI0IiByPSIzMCIvPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyNCIgcj0iMzguNCIvPjwvZz48cGF0aCBkPSJNMTEzLjE3IDc4LjM1QTQ4IDQ4IDAgMCAwIDgyLjM1IDEwOS4xN0wxMDcuNDYgMTE3LjMzQTIxLjYgMjEuNiAwIDAgMSAxMjEuMzMgMTAzLjQ2WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjbGlwUGF0aCBpZD0ic3IwLXcyIj48cGF0aCBkPSJNODIuMzUgMTM4LjgzQTQ4IDQ4IDAgMCAwIDExMy4xNyAxNjkuNjVMMTIxLjMzIDE0NC41NEEyMS42IDIxLjYgMCAwIDEgMTA3LjQ2IDEzMC42N1oiLz48L2NsaXBQYXRoPjxwYXRoIGQ9Ik04Mi4zNSAxMzguODNBNDggNDggMCAwIDAgMTEzLjE3IDE2OS42NUwxMjEuMzMgMTQ0LjU0QTIxLjYgMjEuNiAwIDAgMSAxMDcuNDYgMTMwLjY3WiIgZmlsbD0iI2YyOGExZSIvPjxnIGNsaXAtcGF0aD0idXJsKCNzcjAtdzIpIiBmaWxsPSJub25lIiBzdHJva2U9IiNjOTY1MGYiIHN0cm9rZS13aWR0aD0iMi4xIj48Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjQiIHI9IjMwIi8+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI0IiByPSIzOC40Ii8+PC9nPjxwYXRoIGQ9Ik04Mi4zNSAxMzguODNBNDggNDggMCAwIDAgMTEzLjE3IDE2OS42NUwxMjEuMzMgMTQ0LjU0QTIxLjYgMjEuNiAwIDAgMSAxMDcuNDYgMTMwLjY3WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjbGlwUGF0aCBpZD0ic3IwLXczIj48cGF0aCBkPSJNMTQyLjgzIDE2OS42NUE0OCA0OCAwIDAgMCAxNzMuNjUgMTM4LjgzTDE0OC41NCAxMzAuNjdBMjEuNiAyMS42IDAgMCAxIDEzNC42NyAxNDQuNTRaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMTQyLjgzIDE2OS42NUE0OCA0OCAwIDAgMCAxNzMuNjUgMTM4LjgzTDE0OC41NCAxMzAuNjdBMjEuNiAyMS42IDAgMCAxIDEzNC42NyAxNDQuNTRaIiBmaWxsPSIjZjI4YTFlIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI3NyMC13MykiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M5NjUwZiIgc3Ryb2tlLXdpZHRoPSIyLjEiPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyNCIgcj0iMzAiLz48Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjQiIHI9IjM4LjQiLz48L2c+PHBhdGggZD0iTTE0Mi44MyAxNjkuNjVBNDggNDggMCAwIDAgMTczLjY1IDEzOC44M0wxNDguNTQgMTMwLjY3QTIxLjYgMjEuNiAwIDAgMSAxMzQuNjcgMTQ0LjU0WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyNCIgcj0iMTIiIGZpbGw9IiMxNDFjMjUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzLjYiLz4KPGNpcmNsZSBjeD0iMjcyIiBjeT0iMTI0IiByPSI2MCIgZmlsbD0iIzNhNGU2MyIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjYiLz48Y2xpcFBhdGggaWQ9InNyMS13MCI+PHBhdGggZD0iTTMxNy42NSAxMDkuMTdBNDggNDggMCAwIDAgMjg2LjgzIDc4LjM1TDI3OC42NyAxMDMuNDZBMjEuNiAyMS42IDAgMCAxIDI5Mi41NCAxMTcuMzNaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMzE3LjY1IDEwOS4xN0E0OCA0OCAwIDAgMCAyODYuODMgNzguMzVMMjc4LjY3IDEwMy40NkEyMS42IDIxLjYgMCAwIDEgMjkyLjU0IDExNy4zM1oiIGZpbGw9IiMyZjhmZTAiLz48ZyBjbGlwLXBhdGg9InVybCgjc3IxLXcwKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWQ2ZmI4IiBzdHJva2Utd2lkdGg9IjIuMSI+PGNpcmNsZSBjeD0iMjcyIiBjeT0iMTI0IiByPSIzMCIvPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjEyNCIgcj0iMzguNCIvPjwvZz48cGF0aCBkPSJNMzE3LjY1IDEwOS4xN0E0OCA0OCAwIDAgMCAyODYuODMgNzguMzVMMjc4LjY3IDEwMy40NkEyMS42IDIxLjYgMCAwIDEgMjkyLjU0IDExNy4zM1oiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2xpcFBhdGggaWQ9InNyMS13MSI+PHBhdGggZD0iTTI1Ny4xNyA3OC4zNUE0OCA0OCAwIDAgMCAyMjYuMzUgMTA5LjE3TDI1MS40NiAxMTcuMzNBMjEuNiAyMS42IDAgMCAxIDI2NS4zMyAxMDMuNDZaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMjU3LjE3IDc4LjM1QTQ4IDQ4IDAgMCAwIDIyNi4zNSAxMDkuMTdMMjUxLjQ2IDExNy4zM0EyMS42IDIxLjYgMCAwIDEgMjY1LjMzIDEwMy40NloiIGZpbGw9IiMyZjhmZTAiLz48ZyBjbGlwLXBhdGg9InVybCgjc3IxLXcxKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWQ2ZmI4IiBzdHJva2Utd2lkdGg9IjIuMSI+PGNpcmNsZSBjeD0iMjcyIiBjeT0iMTI0IiByPSIzMCIvPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjEyNCIgcj0iMzguNCIvPjwvZz48cGF0aCBkPSJNMjU3LjE3IDc4LjM1QTQ4IDQ4IDAgMCAwIDIyNi4zNSAxMDkuMTdMMjUxLjQ2IDExNy4zM0EyMS42IDIxLjYgMCAwIDEgMjY1LjMzIDEwMy40NloiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2xpcFBhdGggaWQ9InNyMS13MiI+PHBhdGggZD0iTTIyNi4zNSAxMzguODNBNDggNDggMCAwIDAgMjU3LjE3IDE2OS42NUwyNjUuMzMgMTQ0LjU0QTIxLjYgMjEuNiAwIDAgMSAyNTEuNDYgMTMwLjY3WiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTIyNi4zNSAxMzguODNBNDggNDggMCAwIDAgMjU3LjE3IDE2OS42NUwyNjUuMzMgMTQ0LjU0QTIxLjYgMjEuNiAwIDAgMSAyNTEuNDYgMTMwLjY3WiIgZmlsbD0iIzJmOGZlMCIvPjxnIGNsaXAtcGF0aD0idXJsKCNzcjEtdzIpIiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDZmYjgiIHN0cm9rZS13aWR0aD0iMi4xIj48Y2lyY2xlIGN4PSIyNzIiIGN5PSIxMjQiIHI9IjMwIi8+PGNpcmNsZSBjeD0iMjcyIiBjeT0iMTI0IiByPSIzOC40Ii8+PC9nPjxwYXRoIGQ9Ik0yMjYuMzUgMTM4LjgzQTQ4IDQ4IDAgMCAwIDI1Ny4xNyAxNjkuNjVMMjY1LjMzIDE0NC41NEEyMS42IDIxLjYgMCAwIDEgMjUxLjQ2IDEzMC42N1oiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2xpcFBhdGggaWQ9InNyMS13MyI+PHBhdGggZD0iTTI4Ni44MyAxNjkuNjVBNDggNDggMCAwIDAgMzE3LjY1IDEzOC44M0wyOTIuNTQgMTMwLjY3QTIxLjYgMjEuNiAwIDAgMSAyNzguNjcgMTQ0LjU0WiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTI4Ni44MyAxNjkuNjVBNDggNDggMCAwIDAgMzE3LjY1IDEzOC44M0wyOTIuNTQgMTMwLjY3QTIxLjYgMjEuNiAwIDAgMSAyNzguNjcgMTQ0LjU0WiIgZmlsbD0iIzJmOGZlMCIvPjxnIGNsaXAtcGF0aD0idXJsKCNzcjEtdzMpIiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDZmYjgiIHN0cm9rZS13aWR0aD0iMi4xIj48Y2lyY2xlIGN4PSIyNzIiIGN5PSIxMjQiIHI9IjMwIi8+PGNpcmNsZSBjeD0iMjcyIiBjeT0iMTI0IiByPSIzOC40Ii8+PC9nPjxwYXRoIGQ9Ik0yODYuODMgMTY5LjY1QTQ4IDQ4IDAgMCAwIDMxNy42NSAxMzguODNMMjkyLjU0IDEzMC42N0EyMS42IDIxLjYgMCAwIDEgMjc4LjY3IDE0NC41NFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIyNzIiIGN5PSIxMjQiIHI9IjEyIiBmaWxsPSIjMTQxYzI1IiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMy42Ii8+CjxjaXJjbGUgY3g9IjEyOCIgY3k9IjI2OCIgcj0iNjAiIGZpbGw9IiMzYTRlNjMiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI2Ii8+PGNsaXBQYXRoIGlkPSJzcjItdzAiPjxwYXRoIGQ9Ik0xNzMuNjUgMjUzLjE3QTQ4IDQ4IDAgMCAwIDE0Mi44MyAyMjIuMzVMMTM0LjY3IDI0Ny40NkEyMS42IDIxLjYgMCAwIDEgMTQ4LjU0IDI2MS4zM1oiLz48L2NsaXBQYXRoPjxwYXRoIGQ9Ik0xNzMuNjUgMjUzLjE3QTQ4IDQ4IDAgMCAwIDE0Mi44MyAyMjIuMzVMMTM0LjY3IDI0Ny40NkEyMS42IDIxLjYgMCAwIDEgMTQ4LjU0IDI2MS4zM1oiIGZpbGw9IiMyMWE2NjMiLz48ZyBjbGlwLXBhdGg9InVybCgjc3IyLXcwKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTY4MDRiIiBzdHJva2Utd2lkdGg9IjIuMSI+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMjY4IiByPSIzMCIvPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjI2OCIgcj0iMzguNCIvPjwvZz48cGF0aCBkPSJNMTczLjY1IDI1My4xN0E0OCA0OCAwIDAgMCAxNDIuODMgMjIyLjM1TDEzNC42NyAyNDcuNDZBMjEuNiAyMS42IDAgMCAxIDE0OC41NCAyNjEuMzNaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNsaXBQYXRoIGlkPSJzcjItdzEiPjxwYXRoIGQ9Ik0xMTMuMTcgMjIyLjM1QTQ4IDQ4IDAgMCAwIDgyLjM1IDI1My4xN0wxMDcuNDYgMjYxLjMzQTIxLjYgMjEuNiAwIDAgMSAxMjEuMzMgMjQ3LjQ2WiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTExMy4xNyAyMjIuMzVBNDggNDggMCAwIDAgODIuMzUgMjUzLjE3TDEwNy40NiAyNjEuMzNBMjEuNiAyMS42IDAgMCAxIDEyMS4zMyAyNDcuNDZaIiBmaWxsPSIjMjFhNjYzIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI3NyMi13MSkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE2ODA0YiIgc3Ryb2tlLXdpZHRoPSIyLjEiPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjI2OCIgcj0iMzAiLz48Y2lyY2xlIGN4PSIxMjgiIGN5PSIyNjgiIHI9IjM4LjQiLz48L2c+PHBhdGggZD0iTTExMy4xNyAyMjIuMzVBNDggNDggMCAwIDAgODIuMzUgMjUzLjE3TDEwNy40NiAyNjEuMzNBMjEuNiAyMS42IDAgMCAxIDEyMS4zMyAyNDcuNDZaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNsaXBQYXRoIGlkPSJzcjItdzIiPjxwYXRoIGQ9Ik04Mi4zNSAyODIuODNBNDggNDggMCAwIDAgMTEzLjE3IDMxMy42NUwxMjEuMzMgMjg4LjU0QTIxLjYgMjEuNiAwIDAgMSAxMDcuNDYgMjc0LjY3WiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTgyLjM1IDI4Mi44M0E0OCA0OCAwIDAgMCAxMTMuMTcgMzEzLjY1TDEyMS4zMyAyODguNTRBMjEuNiAyMS42IDAgMCAxIDEwNy40NiAyNzQuNjdaIiBmaWxsPSIjMjFhNjYzIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI3NyMi13MikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE2ODA0YiIgc3Ryb2tlLXdpZHRoPSIyLjEiPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjI2OCIgcj0iMzAiLz48Y2lyY2xlIGN4PSIxMjgiIGN5PSIyNjgiIHI9IjM4LjQiLz48L2c+PHBhdGggZD0iTTgyLjM1IDI4Mi44M0E0OCA0OCAwIDAgMCAxMTMuMTcgMzEzLjY1TDEyMS4zMyAyODguNTRBMjEuNiAyMS42IDAgMCAxIDEwNy40NiAyNzQuNjdaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNsaXBQYXRoIGlkPSJzcjItdzMiPjxwYXRoIGQ9Ik0xNDIuODMgMzEzLjY1QTQ4IDQ4IDAgMCAwIDE3My42NSAyODIuODNMMTQ4LjU0IDI3NC42N0EyMS42IDIxLjYgMCAwIDEgMTM0LjY3IDI4OC41NFoiLz48L2NsaXBQYXRoPjxwYXRoIGQ9Ik0xNDIuODMgMzEzLjY1QTQ4IDQ4IDAgMCAwIDE3My42NSAyODIuODNMMTQ4LjU0IDI3NC42N0EyMS42IDIxLjYgMCAwIDEgMTM0LjY3IDI4OC41NFoiIGZpbGw9IiMyMWE2NjMiLz48ZyBjbGlwLXBhdGg9InVybCgjc3IyLXczKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTY4MDRiIiBzdHJva2Utd2lkdGg9IjIuMSI+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMjY4IiByPSIzMCIvPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjI2OCIgcj0iMzguNCIvPjwvZz48cGF0aCBkPSJNMTQyLjgzIDMxMy42NUE0OCA0OCAwIDAgMCAxNzMuNjUgMjgyLjgzTDE0OC41NCAyNzQuNjdBMjEuNiAyMS42IDAgMCAxIDEzNC42NyAyODguNTRaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMjY4IiByPSIxMiIgZmlsbD0iIzE0MWMyNSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIvPgo8Y2lyY2xlIGN4PSIyNzIiIGN5PSIyNjgiIHI9IjYwIiBmaWxsPSIjM2E0ZTYzIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNiIvPjxjbGlwUGF0aCBpZD0ic3IzLXcwIj48cGF0aCBkPSJNMzE3LjY1IDI1My4xN0E0OCA0OCAwIDAgMCAyODYuODMgMjIyLjM1TDI3OC42NyAyNDcuNDZBMjEuNiAyMS42IDAgMCAxIDI5Mi41NCAyNjEuMzNaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMzE3LjY1IDI1My4xN0E0OCA0OCAwIDAgMCAyODYuODMgMjIyLjM1TDI3OC42NyAyNDcuNDZBMjEuNiAyMS42IDAgMCAxIDI5Mi41NCAyNjEuMzNaIiBmaWxsPSIjOGU1YmQ4Ii8+PGcgY2xpcC1wYXRoPSJ1cmwoI3NyMy13MCkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZhM2ZiMCIgc3Ryb2tlLXdpZHRoPSIyLjEiPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjI2OCIgcj0iMzAiLz48Y2lyY2xlIGN4PSIyNzIiIGN5PSIyNjgiIHI9IjM4LjQiLz48L2c+PHBhdGggZD0iTTMxNy42NSAyNTMuMTdBNDggNDggMCAwIDAgMjg2LjgzIDIyMi4zNUwyNzguNjcgMjQ3LjQ2QTIxLjYgMjEuNiAwIDAgMSAyOTIuNTQgMjYxLjMzWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjbGlwUGF0aCBpZD0ic3IzLXcxIj48cGF0aCBkPSJNMjU3LjE3IDIyMi4zNUE0OCA0OCAwIDAgMCAyMjYuMzUgMjUzLjE3TDI1MS40NiAyNjEuMzNBMjEuNiAyMS42IDAgMCAxIDI2NS4zMyAyNDcuNDZaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMjU3LjE3IDIyMi4zNUE0OCA0OCAwIDAgMCAyMjYuMzUgMjUzLjE3TDI1MS40NiAyNjEuMzNBMjEuNiAyMS42IDAgMCAxIDI2NS4zMyAyNDcuNDZaIiBmaWxsPSIjOGU1YmQ4Ii8+PGcgY2xpcC1wYXRoPSJ1cmwoI3NyMy13MSkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZhM2ZiMCIgc3Ryb2tlLXdpZHRoPSIyLjEiPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjI2OCIgcj0iMzAiLz48Y2lyY2xlIGN4PSIyNzIiIGN5PSIyNjgiIHI9IjM4LjQiLz48L2c+PHBhdGggZD0iTTI1Ny4xNyAyMjIuMzVBNDggNDggMCAwIDAgMjI2LjM1IDI1My4xN0wyNTEuNDYgMjYxLjMzQTIxLjYgMjEuNiAwIDAgMSAyNjUuMzMgMjQ3LjQ2WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjbGlwUGF0aCBpZD0ic3IzLXcyIj48cGF0aCBkPSJNMjI2LjM1IDI4Mi44M0E0OCA0OCAwIDAgMCAyNTcuMTcgMzEzLjY1TDI2NS4zMyAyODguNTRBMjEuNiAyMS42IDAgMCAxIDI1MS40NiAyNzQuNjdaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMjI2LjM1IDI4Mi44M0E0OCA0OCAwIDAgMCAyNTcuMTcgMzEzLjY1TDI2NS4zMyAyODguNTRBMjEuNiAyMS42IDAgMCAxIDI1MS40NiAyNzQuNjdaIiBmaWxsPSIjOGU1YmQ4Ii8+PGcgY2xpcC1wYXRoPSJ1cmwoI3NyMy13MikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZhM2ZiMCIgc3Ryb2tlLXdpZHRoPSIyLjEiPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjI2OCIgcj0iMzAiLz48Y2lyY2xlIGN4PSIyNzIiIGN5PSIyNjgiIHI9IjM4LjQiLz48L2c+PHBhdGggZD0iTTIyNi4zNSAyODIuODNBNDggNDggMCAwIDAgMjU3LjE3IDMxMy42NUwyNjUuMzMgMjg4LjU0QTIxLjYgMjEuNiAwIDAgMSAyNTEuNDYgMjc0LjY3WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjbGlwUGF0aCBpZD0ic3IzLXczIj48cGF0aCBkPSJNMjg2LjgzIDMxMy42NUE0OCA0OCAwIDAgMCAzMTcuNjUgMjgyLjgzTDI5Mi41NCAyNzQuNjdBMjEuNiAyMS42IDAgMCAxIDI3OC42NyAyODguNTRaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNMjg2LjgzIDMxMy42NUE0OCA0OCAwIDAgMCAzMTcuNjUgMjgyLjgzTDI5Mi41NCAyNzQuNjdBMjEuNiAyMS42IDAgMCAxIDI3OC42NyAyODguNTRaIiBmaWxsPSIjOGU1YmQ4Ii8+PGcgY2xpcC1wYXRoPSJ1cmwoI3NyMy13MykiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZhM2ZiMCIgc3Ryb2tlLXdpZHRoPSIyLjEiPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjI2OCIgcj0iMzAiLz48Y2lyY2xlIGN4PSIyNzIiIGN5PSIyNjgiIHI9IjM4LjQiLz48L2c+PHBhdGggZD0iTTI4Ni44MyAzMTMuNjVBNDggNDggMCAwIDAgMzE3LjY1IDI4Mi44M0wyOTIuNTQgMjc0LjY3QTIxLjYgMjEuNiAwIDAgMSAyNzguNjcgMjg4LjU0WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjI2OCIgcj0iMTIiIGZpbGw9IiMxNDFjMjUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzLjYiLz4KPC9nPjwvZz4KPGcgaWQ9IndvcmRtYXJrIiBhcmlhLWxhYmVsPSJTcG9vbCBSYWNrIj48cGF0aCBpZD0id29yZC1zcG9vbCIgZmlsbD0iI2VlZjJmNiIgZD0iTTI5MiAxNDcuMDJIMzEyLjM4UTMxMi44MyAxNTEuMzkgMzE1LjQxIDE1My42OVEzMTcuOTggMTU1Ljk4IDMyMi4xMyAxNTUuOThRMzI2LjM4IDE1NS45OCAzMjguODUgMTU0LjAyUTMzMS4zMSAxNTIuMDYgMzMxLjMxIDE0OC41OVEzMzEuMzEgMTQ1LjY4IDMyOS4zNSAxNDMuNzhRMzI3LjM5IDE0MS44NyAzMjQuNTQgMTQwLjY0UTMyMS42OCAxMzkuNDEgMzE2LjQyIDEzNy44NFEzMDguOCAxMzUuNDkgMzAzLjk4IDEzMy4xNFEyOTkuMTcgMTMwLjc4IDI5NS43IDEyNi4xOVEyOTIuMjIgMTIxLjYgMjkyLjIyIDExNC4yMVEyOTIuMjIgMTAzLjIzIDMwMC4xOCA5Ny4wMlEzMDguMTMgOTAuOCAzMjAuOSA5MC44UTMzMy44OSA5MC44IDM0MS44NCA5Ny4wMlEzNDkuNzkgMTAzLjIzIDM1MC4zNSAxMTQuMzJIMzI5LjYzUTMyOS40MSAxMTAuNTEgMzI2LjgzIDEwOC4zM1EzMjQuMjYgMTA2LjE0IDMyMC4yMiAxMDYuMTRRMzE2Ljc1IDEwNi4xNCAzMTQuNjIgMTA3Ljk5UTMxMi41IDEwOS44NCAzMTIuNSAxMTMuMzFRMzEyLjUgMTE3LjEyIDMxNi4wOCAxMTkuMjVRMzE5LjY2IDEyMS4zOCAzMjcuMjggMTIzLjg0UTMzNC45IDEyNi40MiAzMzkuNjYgMTI4Ljc3UTM0NC40MiAxMzEuMTIgMzQ3Ljg5IDEzNS42UTM1MS4zNiAxNDAuMDggMzUxLjM2IDE0Ny4xNFEzNTEuMzYgMTUzLjg2IDM0Ny45NCAxNTkuMzRRMzQ0LjUzIDE2NC44MyAzMzguMDMgMTY4LjA4UTMzMS41NCAxNzEuMzMgMzIyLjY5IDE3MS4zM1EzMTQuMDYgMTcxLjMzIDMwNy4yMyAxNjguNTNRMzAwLjQgMTY1LjczIDI5Ni4zMSAxNjAuMjRRMjkyLjIyIDE1NC43NSAyOTIgMTQ3LjAyWk00MDAuNDIgMTA3LjE1UTQwOC4xNCAxMDcuMTUgNDE0LjQyIDExMS4wN1E0MjAuNjkgMTE0Ljk5IDQyNC4zMyAxMjIuMjdRNDI3Ljk3IDEyOS41NSA0MjcuOTcgMTM5LjE4UTQyNy45NyAxNDguODIgNDI0LjMzIDE1Ni4xNVE0MjAuNjkgMTYzLjQ5IDQxNC40MiAxNjcuNDZRNDA4LjE0IDE3MS40NCA0MDAuNDIgMTcxLjQ0UTM5My45MiAxNzEuNDQgMzg4Ljk0IDE2OC43NVEzODMuOTUgMTY2LjA2IDM4MS4xNSAxNjEuODFWMjAwLjM0SDM2MlYxMDguMDVIMzgxLjE1VjExNi45UTM4My45NSAxMTIuNTMgMzg4Ljg4IDEwOS44NFEzOTMuODEgMTA3LjE1IDQwMC40MiAxMDcuMTVaTTM5NC43IDEyMy44NFEzODguOTkgMTIzLjg0IDM4NS4wMiAxMjcuOThRMzgxLjA0IDEzMi4xMyAzODEuMDQgMTM5LjNRMzgxLjA0IDE0Ni40NiAzODUuMDIgMTUwLjYxUTM4OC45OSAxNTQuNzUgMzk0LjcgMTU0Ljc1UTQwMC40MiAxNTQuNzUgNDA0LjQ1IDE1MC41NVE0MDguNDggMTQ2LjM1IDQwOC40OCAxMzkuMThRNDA4LjQ4IDEzMi4wMiA0MDQuNSAxMjcuOTNRNDAwLjUzIDEyMy44NCAzOTQuNyAxMjMuODRaTTQzMy4xMiAxMzkuM1E0MzMuMTIgMTI5LjY2IDQzNy4zOCAxMjIuMzNRNDQxLjYzIDExNC45OSA0NDkuMDIgMTExLjA3UTQ1Ni40MiAxMDcuMTUgNDY1LjYgMTA3LjE1UTQ3NC43OCAxMDcuMTUgNDgyLjE4IDExMS4wN1E0ODkuNTcgMTE0Ljk5IDQ5My44MiAxMjIuMzNRNDk4LjA4IDEyOS42NiA0OTguMDggMTM5LjNRNDk4LjA4IDE0OC45MyA0OTMuNzcgMTU2LjI2UTQ4OS40NiAxNjMuNiA0ODIuMDEgMTY3LjUyUTQ3NC41NiAxNzEuNDQgNDY1LjM4IDE3MS40NFE0NTYuMTkgMTcxLjQ0IDQ0OC44NiAxNjcuNTJRNDQxLjUyIDE2My42IDQzNy4zMiAxNTYuMzJRNDMzLjEyIDE0OS4wNCA0MzMuMTIgMTM5LjNaTTQ3OC41OSAxMzkuM1E0NzguNTkgMTMxLjc5IDQ3NC44NCAxMjcuNzZRNDcxLjA5IDEyMy43MyA0NjUuNiAxMjMuNzNRNDYwIDEyMy43MyA0NTYuMyAxMjcuN1E0NTIuNjEgMTMxLjY4IDQ1Mi42MSAxMzkuM1E0NTIuNjEgMTQ2LjggNDU2LjI1IDE1MC44M1E0NTkuODkgMTU0Ljg2IDQ2NS4zOCAxNTQuODZRNDcwLjg2IDE1NC44NiA0NzQuNzMgMTUwLjgzUTQ3OC41OSAxNDYuOCA0NzguNTkgMTM5LjNaTTUwMy4zNCAxMzkuM1E1MDMuMzQgMTI5LjY2IDUwNy42IDEyMi4zM1E1MTEuODYgMTE0Ljk5IDUxOS4yNSAxMTEuMDdRNTI2LjY0IDEwNy4xNSA1MzUuODIgMTA3LjE1UTU0NS4wMSAxMDcuMTUgNTUyLjQgMTExLjA3UTU1OS43OSAxMTQuOTkgNTY0LjA1IDEyMi4zM1E1NjguMyAxMjkuNjYgNTY4LjMgMTM5LjNRNTY4LjMgMTQ4LjkzIDU2My45OSAxNTYuMjZRNTU5LjY4IDE2My42IDU1Mi4yMyAxNjcuNTJRNTQ0Ljc4IDE3MS40NCA1MzUuNiAxNzEuNDRRNTI2LjQyIDE3MS40NCA1MTkuMDggMTY3LjUyUTUxMS43NCAxNjMuNiA1MDcuNTQgMTU2LjMyUTUwMy4zNCAxNDkuMDQgNTAzLjM0IDEzOS4zWk01NDguODIgMTM5LjNRNTQ4LjgyIDEzMS43OSA1NDUuMDYgMTI3Ljc2UTU0MS4zMSAxMjMuNzMgNTM1LjgyIDEyMy43M1E1MzAuMjIgMTIzLjczIDUyNi41MyAxMjcuN1E1MjIuODMgMTMxLjY4IDUyMi44MyAxMzkuM1E1MjIuODMgMTQ2LjggNTI2LjQ3IDE1MC44M1E1MzAuMTEgMTU0Ljg2IDUzNS42IDE1NC44NlE1NDEuMDkgMTU0Ljg2IDU0NC45NSAxNTAuODNRNTQ4LjgyIDE0Ni44IDU0OC44MiAxMzkuM1pNNTk2LjUzIDg3LjY2VjE3MC41NEg1NzcuMzhWODcuNjZaIi8+PHBhdGggaWQ9IndvcmQtcmFjayIgZmlsbD0iI2Y3YjI2NyIgZD0iTTY3NC4wMyAxNzAuNTQgNjU3LjY4IDE0MC44Nkg2NTMuMDlWMTcwLjU0SDYzMy45NFY5MS45Mkg2NjYuMDhRNjc1LjM4IDkxLjkyIDY4MS45MyA5NS4xN1E2ODguNDggOTguNDIgNjkxLjczIDEwNC4wN1E2OTQuOTggMTA5LjczIDY5NC45OCAxMTYuNjdRNjk0Ljk4IDEyNC41MSA2OTAuNTUgMTMwLjY3UTY4Ni4xMyAxMzYuODMgNjc3LjUgMTM5LjQxTDY5NS42NSAxNzAuNTRaTTY1My4wOSAxMjcuMzFINjY0Ljk2UTY3MC4yMiAxMjcuMzEgNjcyLjg2IDEyNC43NFE2NzUuNDkgMTIyLjE2IDY3NS40OSAxMTcuNDZRNjc1LjQ5IDExMi45OCA2NzIuODYgMTEwLjRRNjcwLjIyIDEwNy44MiA2NjQuOTYgMTA3LjgySDY1My4wOVpNNzI5LjU4IDEwNy4xNVE3MzYuMTkgMTA3LjE1IDc0MS4xOCAxMDkuODRRNzQ2LjE2IDExMi41MyA3NDguODUgMTE2LjlWMTA4LjA1SDc2OFYxNzAuNTRINzQ4Ljg1VjE2MS43UTc0Ni4wNSAxNjYuMDYgNzQxLjA2IDE2OC43NVE3MzYuMDggMTcxLjQ0IDcyOS40NyAxNzEuNDRRNzIxLjg2IDE3MS40NCA3MTUuNTggMTY3LjQ2UTcwOS4zMSAxNjMuNDkgNzA1LjY3IDE1Ni4xNVE3MDIuMDMgMTQ4LjgyIDcwMi4wMyAxMzkuMThRNzAyLjAzIDEyOS41NSA3MDUuNjcgMTIyLjI3UTcwOS4zMSAxMTQuOTkgNzE1LjU4IDExMS4wN1E3MjEuODYgMTA3LjE1IDcyOS41OCAxMDcuMTVaTTczNS4xOCAxMjMuODRRNzI5LjQ3IDEyMy44NCA3MjUuNSAxMjcuOTNRNzIxLjUyIDEzMi4wMiA3MjEuNTIgMTM5LjE4UTcyMS41MiAxNDYuMzUgNzI1LjUgMTUwLjU1UTcyOS40NyAxNTQuNzUgNzM1LjE4IDE1NC43NVE3NDAuOSAxNTQuNzUgNzQ0Ljg3IDE1MC42MVE3NDguODUgMTQ2LjQ2IDc0OC44NSAxMzkuM1E3NDguODUgMTMyLjEzIDc0NC44NyAxMjcuOThRNzQwLjkgMTIzLjg0IDczNS4xOCAxMjMuODRaTTgwOC4zMiAxMDcuMTVRODIwLjA4IDEwNy4xNSA4MjcuOTggMTEzLjMxUTgzNS44NyAxMTkuNDcgODM4LjM0IDEzMC42N0g4MTcuOTVRODE1LjM4IDEyMy41IDgwNy45OCAxMjMuNVE4MDIuNzIgMTIzLjUgNzk5LjU4IDEyNy41OVE3OTYuNDUgMTMxLjY4IDc5Ni40NSAxMzkuM1E3OTYuNDUgMTQ2LjkxIDc5OS41OCAxNTFRODAyLjcyIDE1NS4wOSA4MDcuOTggMTU1LjA5UTgxNS4zOCAxNTUuMDkgODE3Ljk1IDE0Ny45Mkg4MzguMzRRODM1Ljg3IDE1OC45IDgyNy45MiAxNjUuMTdRODE5Ljk3IDE3MS40NCA4MDguMzIgMTcxLjQ0UTc5OS4xNCAxNzEuNDQgNzkyLjAyIDE2Ny41MlE3ODQuOTEgMTYzLjYgNzgwLjk0IDE1Ni4zMlE3NzYuOTYgMTQ5LjA0IDc3Ni45NiAxMzkuM1E3NzYuOTYgMTI5LjU1IDc4MC45NCAxMjIuMjdRNzg0LjkxIDExNC45OSA3OTIuMDIgMTExLjA3UTc5OS4xNCAxMDcuMTUgODA4LjMyIDEwNy4xNVpNODg1LjYgMTcwLjU0IDg2Ni41NiAxNDQuMzRWMTcwLjU0SDg0Ny40MVY4Ny42Nkg4NjYuNTZWMTMzLjQ3TDg4NS40OSAxMDguMDVIOTA5LjEyTDg4My4xNCAxMzkuNDFMOTA5LjM0IDE3MC41NFoiLz48L2c+Cjwvc3ZnPgo="></h1>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="dash" aria-selected="true" title="Your spools by printer and lane: drag a spool to move it">Rack</button>
+    <button role="tab" data-tab="std" aria-selected="false" title="Standardize filament names and colors against the filament catalogs">Tidy up</button>
+    <button role="tab" data-tab="status" aria-selected="false" title="Loose ends: untagged spools, empty filaments, missing data">Checkup</button>
+  </div>
+  <button class="primary std-only" id="btnMatch" title="Fetch Spoolman + catalogs and match">Load &amp; match</button>
+  <button class="primary dash-only" id="btnDash" title="Read the spools from Spoolman again">Refresh</button>
+  <input type="search" class="dash-only" id="dashQ" placeholder="Filter spools…" style="width:180px">
+  <label class="dash-only muted" style="font-size:12px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="dashEmpty"> hide empty lanes</label>
+  <button class="primary status-only" id="btnStatus" title="Fetch spools and filaments from Spoolman">Refresh</button>
+  <button class="status-only" id="btnStatusJson" disabled title="Download every check as JSON">Download report…</button>
+  <div class="menu std-only" id="menuData">
+    <button id="btnData">Data ▾</button>
+    <div class="items">
+      <button data-act="3dfp">Add 3DFP export (JSON)…</button>
+      <button data-act="clear3dfp">Remove 3DFP export</button>
+      <button data-act="exportSpools">Download Spoolman spools export (for 3DFP)…</button>
+      <a href="https://3dfilamentprofiles.com/my/spools/import/spoolman" target="_blank" rel="noopener">Open 3DFP Spoolman import ↗</a>
+      <button data-act="saveProps">Save proposals (JSON)…</button>
+      <button data-act="openProps">Open proposals (JSON)…</button>
+      <button data-act="backup">Download filament backup…</button>
+      <button data-act="restore">Restore from backup…</button>
+      <button data-act="resetEdits">Forget my edits</button>
+    </div>
+  </div>
+  <button id="btnSettings">Settings…</button>
+  <div class="sep std-only"></div>
+  <button class="std-only" id="btnApply" disabled>Apply 0 selected…</button>
+  <span class="grow"></span>
+  <span class="status" id="status"></span>
+</div>
+<div id="httpsNote" class="note" hidden></div>
+<div id="welcome" class="welcome" hidden></div>
+<div class="filters std-only" id="filters" hidden>
+  <input type="search" id="q" placeholder="Filter by vendor, name, material, hex…">
+  <span id="conf"></span>
+  <label><input type="checkbox" id="onlyChg"> changes only</label>
+  <label><input type="checkbox" id="onlyApply"> selected only</label>
+  <label><input type="checkbox" id="showDup"> duplicates only</label>
+  <button id="selHigh" class="chip" title="Select every high-confidence row with changes">select high</button>
+  <button id="selNone" class="chip">select none</button>
+  <span class="status" id="count"></span>
+</div>
+<section id="viewDash" class="dash-only">
+  <div class="dash-printers" id="dashPrinters"><div class="empty-state"><h2>Rack</h2><p>Loading spools from Spoolman…</p></div></div>
+  <div class="dash-side" id="dashSide"></div>
+</section>
+<section id="viewStatus" class="status-only">
+  <div class="st-opts">
+    <label><input type="checkbox" id="stArchived"> include archived spools</label>
+    <label>low spool below <input type="number" id="stLow" min="0" step="10"> g</label>
+    <label>one tag per spool is <select id="stOneTag"><option value="flag">worth flagging</option><option value="ok">fine</option></select></label>
+  </div>
+  <div class="st-sum" id="stSum"></div>
+  <div id="stList"><div class="empty-state"><h2>Checkup</h2>
+    <p>Checks Spoolman for loose ends: filaments with no spools, spools with no NFC tag, duplicate tag UIDs,
+      low spools and filaments missing basic data. Click <b>Refresh</b>.</p>
+    <p class="muted">A spool counts as tagged when its <code>tags</code> list or its <code>card_uids</code> extra field has a UID.</p></div></div>
+</section>
+<main id="main" class="std-only">
+  <div class="empty-state" id="intro">
+    <h2>Standardize Spoolman filament names and colors</h2>
+    <p>Matches every filament in Spoolman against
+      <b>SpoolmanDB</b> (Spoolman's built-in catalog),
+      the <b>Open Filament Database</b> (MIT, <code>api.openfilamentdatabase.org</code>),
+      <b>filamentcolors.xyz</b> swatches (CC BY 4.0)
+      and, optionally, a <b>3dfilamentprofiles.com</b> "Export My Spools" JSON.</p>
+    <p>When filamentcolors.xyz has a swatch of the same line and color, its hex (measured from a printed
+      sample) replaces the catalog hex and its <b>TD</b> goes into a <code>td</code> extra field, which
+      Apply creates in Spoolman if missing. Swatch data &copy; <a href="https://filamentcolors.xyz/">filamentcolors.xyz</a>, CC BY 4.0.</p>
+    <p>Click <b>Load &amp; match</b>. Review the proposals, edit names/hex/variant inline or pick another
+      candidate from the expanded row, tick the rows you want, then <b>Apply</b>. Choose <b>Back up &amp; apply</b>
+      instead to download a backup of all filaments before anything is written.</p>
+    <p><b>Merge…</b> on a duplicate row moves the spools onto the filament you keep and deletes the others;
+      <b>Delete…</b> removes one filament. Both download a backup of what they remove first.</p>
+    <p class="muted">3DFP round trip: Data → Download Spoolman spools export → upload at 3DFP's Spoolman import →
+      fix matches there → Export My Spools (JSON) → Data → Add 3DFP export → Load &amp; match.</p>
+  </div>
+  <table id="tbl" hidden>
+    <thead><tr>
+      <th class="nosort"></th>
+      <th class="nosort"><input type="checkbox" id="selAll" title="Select all shown rows with changes"></th>
+      <th data-k="id">ID</th><th data-k="vendor">Vendor</th><th data-k="material">Mat.</th>
+      <th data-k="cur">Current</th><th data-k="new">Proposed name</th><th class="nosort">Hex</th>
+      <th data-k="variant">Variant</th><th data-k="de">ΔE</th><th data-k="score">Score</th><th data-k="src">Source</th>
+      <th class="nosort"></th>
+    </tr></thead>
+    <tbody id="tb"></tbody>
+  </table>
+</main>
+
+<footer class="site-footer" id="siteFooter">
+  <button class="fold" id="btnFold" title="Shrink the footer to one line" aria-label="Shrink the footer">▾</button>
+  <div class="full">
+  <p>Spool Rack is part of <a href="https://projects.die-hard.net/">DIEHARDave's Workshop</a>: open-source tools and plugins for 3D printers. It runs entirely in your browser and talks only to your Spoolman and the public filament catalogs. <a href="https://github.com/DIEHARDave/spool-rack">Source on GitHub</a>.</p>
+  <p>These projects are for fun, but they do cost time and money. Helping cover the costs keeps the fun going and is great motivation!</p>
+  <a class="kofi" href="https://ko-fi.com/DIEHARDave" rel="noopener" target="_blank"><img src="https://storage.ko-fi.com/cdn/brandasset/v2/support_me_on_kofi_blue.png" alt="Support me on Ko-fi" width="198" height="40"></a>
+  <nav aria-label="Footer">
+    <a href="https://projects.die-hard.net/tools">More tools</a>
+    <a href="https://projects.die-hard.net/about">About</a>
+    <a href="https://projects.die-hard.net/contact">Contact</a>
+    <a href="https://projects.die-hard.net/privacy">Privacy</a>
+    <a href="https://github.com/DIEHARDave">GitHub</a>
+    <a href="https://ko-fi.com/DIEHARDave" rel="noopener">Ko-fi</a>
+  </nav>
+  <p>© 2026 DIEHARDave's Workshop</p>
+  </div>
+  <p class="line">Part of <a href="https://projects.die-hard.net/">DIEHARDave's Workshop</a> · <a href="https://projects.die-hard.net/tools">More tools</a> · <a href="https://github.com/DIEHARDave/spool-rack">Source on GitHub</a> · <a href="https://projects.die-hard.net/privacy">Privacy</a> · <a href="https://ko-fi.com/DIEHARDave" rel="noopener">Ko-fi</a></p>
+</footer>
+
+<input type="file" id="file3dfp" accept=".json,application/json">
+<input type="file" id="fileProps" accept=".json,application/json">
+<input type="file" id="fileRestore" accept=".json,application/json">
+
+<dialog id="dlgSettings">
+  <h3>Settings</h3>
+  <div class="form">
+    <label for="sUrl">Spoolman URL</label><input id="sUrl" placeholder="http://192.168.1.20:7912">
+    <label for="sFmt">Name format</label><input id="sFmt">
+    <div class="hint">{line} {line_short} {color} {material} — {line_short} writes High Speed as HS; a line that only restates the material is dropped</div>
+    <label for="sPrefer">Source order</label><input id="sPrefer">
+    <div class="hint">comma list of 3dfp, ofd, spoolmandb, fcxyz; a later source must win by the margin</div>
+    <label for="sMargin">Prefer margin</label><input id="sMargin" type="number" step="0.01" min="0" max="1">
+    <label for="sAuto">Auto-select at</label><input id="sAuto" type="number" step="0.01" min="0" max="1">
+    <label for="sMin">Min score</label><input id="sMin" type="number" step="0.01" min="0" max="1">
+    <label for="sTop">Candidates</label><input id="sTop" type="number" step="1" min="1" max="10">
+    <label for="sOfd">OFD URL</label><input id="sOfd">
+    <label for="sMeasured">Measured hex</label>
+    <select id="sMeasured"><option value="on">Use filamentcolors.xyz hex + TD on same line + color</option><option value="off">Keep the catalog hex</option></select>
+    <label for="sDashRefresh">Rack refresh (s)</label><input id="sDashRefresh" type="number" step="5" min="0">
+    <div class="hint">seconds between automatic Rack reloads while the tab is on screen; 0 (the default) reads Spoolman once, again after a move, and on Refresh</div>
+    <label for="sTheme">Theme</label>
+    <select id="sTheme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+  </div>
+  <div class="actions"><button id="sCancel">Cancel</button><button class="primary" id="sSave">Save</button></div>
+</dialog>
+
+<dialog id="dlgApply">
+  <h3 id="aTitle">Apply changes</h3>
+  <p class="muted" style="margin-top:0">Back up &amp; apply downloads a JSON backup of all filaments first. Restore it from Data → Restore from backup.</p>
+  <div class="list" id="aList"></div>
+  <div class="actions"><button id="aCancel">Cancel</button><button id="aBackup">Back up &amp; apply</button><button class="primary" id="aGo">Apply</button></div>
+</dialog>
+
+<dialog id="dlgAct">
+  <h3 id="xTitle"></h3>
+  <div id="xBody"></div>
+  <div class="actions"><button id="xCancel">Cancel</button><button class="primary danger" id="xGo"></button></div>
+</dialog>
+
+<dialog id="dlgRestore">
+  <h3 id="rTitle">Restore filaments</h3>
+  <div class="list" id="rList"></div>
+  <div class="actions"><button id="rCancel">Cancel</button><button class="primary danger" id="rGo">Restore</button></div>
+</dialog>
+
+<script>
+"use strict";
+// On an https page, Chrome (142+) reaches a Spoolman on the local network only after a
+// "local network access" prompt. targetAddressSpace keeps http:// requests from being
+// blocked as mixed content; browsers that don't know the option ignore it.
+if (location.protocol === "https:") {
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = (input, init = {}) => {
+    const u = typeof input === "string" ? input : input.url;
+    if (/^http:\/\//i.test(u) && !init.targetAddressSpace) init = { ...init, targetAddressSpace: "local" };
+    return nativeFetch(input, init);
+  };
+}
+const EMBEDDED = document.documentElement.classList.contains("embed");
+// ------------------------------------------------------------------ settings / storage
+const STORE_PREFIX = "spoolstd.";
+const DEFAULTS = {
+  url: "",
+  nameFormat: "{line_short} {color}",
+  prefer: "3dfp,ofd,spoolmandb,fcxyz",
+  margin: 0.05, auto: 0.8, minScore: 0.35, top: 3,
+  ofdUrl: "https://api.openfilamentdatabase.org/json/all.json.gz",
+  measuredHex: "on",
+  theme: "",
+  dashRefresh: 0,   // seconds; 0 = read once, again after a change, and on Refresh
+};
+function load(key, fallback) {
+  try { const v = localStorage.getItem(STORE_PREFIX + key); return v === null ? fallback : JSON.parse(v); }
+  catch { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(STORE_PREFIX + key, JSON.stringify(value)); } catch {}
+}
+let S = Object.assign({}, DEFAULTS, load("settings", {}));
+// Spoolman Dashboard refreshed every 30 s by default; Spool Rack reads once (once per browser)
+if (!load("rackDefaults", false)) { if (S.dashRefresh === 30) S.dashRefresh = 0; save("settings", S); save("rackDefaults", true); }
+// The Spoolman address is shared with the other Workshop tools (Pegboard's
+// Printers…, PrintWarden Lite) in localStorage "workshop.spoolman".
+const WS_SPOOLMAN = "workshop.spoolman";
+function wsSpoolman() { try { return (localStorage.getItem(WS_SPOOLMAN) || "").trim(); } catch { return ""; } }
+function setWsSpoolman(u) { try { if (wsSpoolman() !== u) { if (u) localStorage.setItem(WS_SPOOLMAN, u); else localStorage.removeItem(WS_SPOOLMAN); } } catch {} }
+function normUrl(u) { u = (u || "").trim().replace(/\/+$/, ""); if (u && !/^https?:\/\//i.test(u)) u = "http://" + u; return u; }
+if (wsSpoolman()) S.url = wsSpoolman(); else if (S.url) setWsSpoolman(S.url);
+// Per-filament edits survive reloads: {id: {basis, name, hex, variant, from, apply}}.
+// basis = the filament's current name+hex when edited, so stale edits are dropped.
+let EDITS = load("edits", {});
+let THREEDFP = load("3dfp", null);   // {name, rows}
+applyTheme();
+
+function applyTheme() {
+  if (S.theme) document.documentElement.dataset.theme = S.theme;
+  else delete document.documentElement.dataset.theme;
+}
+
+// ------------------------------------------------------------------ helpers
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stamp = () => new Date().toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
+function status(msg, err) { const el = $("status"); el.textContent = msg; el.className = "status" + (err ? " err" : ""); }
+function download(name, data, type = "application/json") {
+  const blob = data instanceof Blob ? data : new Blob([typeof data === "string" ? data : JSON.stringify(data, null, 2)], {type});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function api(path) { return S.url.replace(/\/+$/, "") + path; }
+async function getJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${r.status} ${r.statusText} — ${url}`);
+  return r.json();
+}
+async function patchJSON(url, body) {
+  const r = await fetch(url, {method: "PATCH", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
+  return r.json();
+}
+async function postJSON(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
+  return r.json();
+}
+async function deleteJSON(url) {
+  const r = await fetch(url, {method: "DELETE"});
+  if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
+}
+function pickFile(input) {
+  return new Promise(res => {
+    input.value = "";
+    input.onchange = async () => {
+      const f = input.files[0];
+      if (!f) return res(null);
+      try { res({name: f.name, data: JSON.parse(await f.text())}); }
+      catch (e) { status(`${f.name}: not valid JSON (${e.message})`, true); res(null); }
+    };
+    input.click();
+  });
+}
+
+// ------------------------------------------------------------------ matching (same rules as spoolman_standardize.py)
+const LINE_WORDS = new Set(("pla pla+ plus petg abs asa tpu hs high speed hyper fast matte silk meta transparent " +
+  "translucent clear fluorescent neon 2.0 classic basic upgrade lite glow marble galaxy twinkling wood cf carbon " +
+  "fiber rainbow dual tri color four ender cr soleyin ultra anti string pro").split(" "));
+const COLOR_ALIASES = {gray: "grey", colour: "color", fuschia: "fuchsia", purpel: "purple"};
+// Short forms for {line_short} in names; the variant field keeps the full line.
+const LINE_SHORT = [[/\bhigh[ -]?speed\b/gi, "HS"]];
+
+const normVendor = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+function normHex(h) {
+  if (!h || typeof h !== "string") return null;
+  h = h.trim().replace(/^#/, "").toUpperCase();
+  return /^[0-9A-F]{6}$/.test(h) ? h : null;
+}
+function tokens(text) {
+  let t = (text || "").toLowerCase();
+  t = t.replace(/hs\s*pla/g, "high speed pla").replace(/(pla\+?)\s*(2\.0)/g, "$1 $2").replace(/[-/()]/g, " ");
+  return (t.match(/[a-z0-9.+]+/g) || []).map(w => w.replace(/^\.+|\.+$/g, "")).filter(Boolean)
+    .map(w => COLOR_ALIASES[w] || w);
+}
+function splitTokens(text, material) {
+  const tk = tokens(text);
+  const color = tk.filter(w => !LINE_WORDS.has(w));
+  const line = new Set(tk.filter(w => LINE_WORDS.has(w)));
+  for (const w of tokens(material)) line.add(w);
+  if (line.has("plus")) { line.delete("plus"); line.add("pla+"); }
+  return [color, line];
+}
+function hexToLab(h) {
+  const c = [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16) / 255)
+    .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const f = v => v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116;
+  const x = f((c[0] * .4124 + c[1] * .3576 + c[2] * .1805) / .95047);
+  const y = f(c[0] * .2126 + c[1] * .7152 + c[2] * .0722);
+  const z = f((c[0] * .0193 + c[1] * .1192 + c[2] * .9505) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+const LAB = new Map();
+function deltaE(a, b) {
+  if (!LAB.has(a)) LAB.set(a, hexToLab(a));
+  if (!LAB.has(b)) LAB.set(b, hexToLab(b));
+  const p = LAB.get(a), q = LAB.get(b);
+  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+}
+function seqRatio(a, b) {
+  // difflib.SequenceMatcher-like ratio via longest common subsequence (close enough for ranking).
+  if (!a.length && !b.length) return 1;
+  const m = a.length, n = b.length, prev = new Array(n + 1).fill(0);
+  for (let i = 1; i <= m; i++) {
+    let diag = 0;
+    for (let j = 1; j <= n; j++) {
+      const tmp = prev[j];
+      prev[j] = a[i - 1] === b[j - 1] ? diag + 1 : Math.max(prev[j], prev[j - 1]);
+      diag = tmp;
+    }
+  }
+  return 2 * prev[n] / (m + n);
+}
+function materialFamily(...texts) {
+  const t = texts.join(" ").toUpperCase();
+  for (const fam of ["PETG", "PCTG", "ASA", "ABS", "TPU", "PLA", "PA", "PC", "PP", "PVA", "HIPS"])
+    if (new RegExp(`(?<![A-Z])${fam}(?![A-Z])`).test(t)) return fam;
+  return null;
+}
+function score(cur, cand) {
+  if (!cand._tok) cand._tok = splitTokens(`${cand.line} ${cand.color}`, cand.material);
+  const [cColor, cLine] = cur._tok, [kColor, kLine] = cand._tok;
+  let colorSim;
+  if (cColor.length && kColor.length) colorSim = seqRatio([...cColor].sort().join(" "), [...kColor].sort().join(" "));
+  else colorSim = cColor.length ? 0 : 0.5;
+  const union = new Set([...cLine, ...kLine]);
+  let inter = 0; for (const w of cLine) if (kLine.has(w)) inter++;
+  const lineSim = union.size ? inter / union.size : 1;
+  let de = null, hexSim;
+  if (cur.hexes.length && cand.hexes.length) {
+    de = cur.hexes.reduce((s, a) => s + Math.min(...cand.hexes.map(b => deltaE(a, b))), 0) / cur.hexes.length;
+    hexSim = Math.max(0, 1 - de / 40);
+  } else if (!!cur.hexes.length !== !!cand.hexes.length) {
+    hexSim = 0.1;                                  // single-color vs multi-color
+  } else if (cur.hex && cand.hex) {
+    de = deltaE(cur.hex, cand.hex); hexSim = Math.max(0, 1 - de / 40);
+  } else hexSim = 0.4;
+  let s = cColor.length ? 0.45 * colorSim + 0.3 * lineSim + 0.25 * hexSim : 0.25 * lineSim + 0.75 * hexSim;
+  const famCur = materialFamily(cur.material);
+  const famCand = materialFamily(cand.line) || materialFamily(cand.material);
+  if (famCur && famCand && famCur !== famCand) s *= 0.4;
+  if (cur.hexes.length && cand.hexes.length) s = Math.min(1, s + 0.1);   // both multi-color
+  return {s: Math.round(s * 1000) / 1000, deltaE: de === null ? null : Math.round(de * 10) / 10};
+}
+function displayLine(line, material) {
+  const n = x => (x || "").toLowerCase().replace(/[^a-z0-9+]/g, "");
+  return (!line || n(line) === n(material)) ? "" : line;
+}
+const shortLine = line => LINE_SHORT.reduce((s, [re, rep]) => s.replace(re, rep), line);
+function sameLine(a, b, material) {
+  // Word sets, so SpoolmanDB's "PLA+ High Speed" equals "High Speed PLA+".
+  const x = splitTokens(a, material)[1], y = splitTokens(b, material)[1];
+  return x.size === y.size && [...x].every(w => y.has(w));
+}
+function buildName(cand, material, line) {
+  line = displayLine(line, material);
+  return S.nameFormat.replace(/\{color\}/g, cand.color).replace(/\{line_short\}/g, shortLine(line))
+    .replace(/\{line\}/g, line).replace(/\{material\}/g, material)
+    .replace(/\(\s*\)/g, "").replace(/\s+/g, " ").replace(/^[\s-]+|[\s-]+$/g, "");
+}
+
+// ------------------------------------------------------------------ sources
+function parseSpoolmanDB(list) {
+  return list.map(x => {
+    const words = x.name.split(/\s+/);
+    let n = 0;
+    while (n < words.length - 1 && tokens(words[n]).every(t => LINE_WORDS.has(t))) n++;
+    return {source: "spoolmandb", ref: x.id, vendor: x.manufacturer,
+      line: [x.material, ...words.slice(0, n)].join(" "), color: words.slice(n).join(" "), material: x.material,
+      hex: normHex(x.color_hex), hexes: (x.color_hexes || []).map(normHex).filter(Boolean),
+      direction: x.multi_color_direction};
+  });
+}
+async function fetchOFD() {
+  const r = await fetch(S.ofdUrl);
+  if (!r.ok) throw new Error(`OFD ${r.status}`);
+  let d;
+  if (S.ofdUrl.endsWith(".gz") && !(r.headers.get("content-encoding") || "").includes("gzip")) {
+    d = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json();
+  } else d = await r.json();
+  const brands = new Map(d.brands.map(b => [b.id, b.name]));
+  const fils = new Map(d.filaments.map(f => [f.id, f]));
+  const out = [];
+  for (const v of d.variants) {
+    const f = fils.get(v.filament_id);
+    if (!f) continue;
+    const hexes = (v.color_hexes || []).map(normHex).filter(Boolean);
+    out.push({source: "ofd", ref: v.id, vendor: brands.get(f.brand_id) || "", line: f.name, color: v.name,
+      material: f.material || "", hex: normHex(v.color_hex), hexes: hexes.length > 1 ? hexes : [],
+      discontinued: !!(v.discontinued || f.discontinued),
+      traits: Object.entries(v.traits || {}).filter(([, on]) => on).map(([k]) => k)});
+  }
+  return {version: d.version, items: out};
+}
+// filamentcolors.xyz has no bulk dump (~2.7 KB per swatch), so only the manufacturers in
+// Spoolman are fetched, and kept in localStorage for a week.
+const FCXYZ = "https://filamentcolors.xyz/api";
+const FCXYZ_TTL = 7 * 864e5;
+// The site can stall without answering, so each request gives up after 15 s and matching
+// goes on without it (or with the expired cache).
+async function fcxyzPages(url) {
+  const out = [];
+  while (url) {
+    const r = await fetch(url, {signal: AbortSignal.timeout(15000)});
+    if (!r.ok) throw new Error(`filamentcolors.xyz ${r.status}`);
+    const d = await r.json(); out.push(...d.results); url = d.next;
+  }
+  return out;
+}
+async function fetchFCXYZ(vendors) {
+  const old = load("fcxyz", null);
+  let cache = old;
+  try {
+    if (!cache || !cache.manufacturers || Date.now() - cache.fetched > FCXYZ_TTL)
+      cache = {fetched: Date.now(), swatches: {},
+        manufacturers: (await fcxyzPages(FCXYZ + "/manufacturer/?page_size=100")).map(m => ({id: m.id, name: m.name}))};
+  } catch (err) {
+    if (!old || !old.manufacturers) throw err;
+    console.warn("filamentcolors.xyz unreachable, using the expired cache", err);
+    cache = old;
+  }
+  const want = new Set([...vendors].map(normVendor));
+  const mfrs = cache.manufacturers.filter(m => want.has(normVendor(m.name)));
+  await Promise.all(mfrs.filter(m => !cache.swatches[m.id]).map(async m => {
+    cache.swatches[m.id] = (await fcxyzPages(`${FCXYZ}/swatch/?page_size=100&manufacturer=${m.id}`)).map(x => ({
+      ref: x.id, vendor: m.name, line: x.filament_type.name, color: x.color_name,
+      material: (x.filament_type.parent_type || {}).name || "", hex: normHex(x.hex_color), td: x.td ?? null,
+      unavailable: x.is_available === false}));
+  }));
+  save("fcxyz", cache);
+  return mfrs.flatMap(m => cache.swatches[m.id].map(x => Object.assign({}, x, {source: "fcxyz", hexes: []})));
+}
+// A filamentcolors.xyz swatch of the same line and color name: its hex was measured from a
+// printed sample, so it beats a catalog's marketing hex. Whole line+color word sets, since
+// "Transparent Green" puts "transparent" in the line.
+let FC_BY_VENDOR = new Map();
+function measuredSwatch(vendor, color, line, material) {
+  const key = (ln, col) => { const [c, l] = splitTokens(`${ln} ${col}`, material); return [[...c].sort().join(" "), [...l].sort().join(" ")].join("|"); };
+  const want = key(line, color);
+  if (want.startsWith("|")) return null;
+  const hits = (FC_BY_VENDOR.get(normVendor(vendor)) || []).filter(c => c.hex && key(c.line, c.color) === want);
+  hits.sort((a, b) => (a.td == null) - (b.td == null) || a.unavailable - b.unavailable);
+  return hits[0] || null;
+}
+function flatten(o, prefix = "", out = {}) {
+  for (const [k, v] of Object.entries(o)) {
+    if (v && typeof v === "object" && !Array.isArray(v)) flatten(v, prefix + k + ".", out);
+    else out[prefix + k] = v;
+  }
+  return out;
+}
+const THREEDFP_KEYS = {
+  vendor: ["brand", "brand_name", "manufacturer", "vendor", "vendor.name", "filament.brand", "filament.brand.name",
+           "filament.vendor.name", "filament.manufacturer"],
+  color: ["color_name", "colour_name", "color", "filament.color_name", "filament.color", "name", "filament.name"],
+  line: ["product_line", "line", "series", "type_name", "filament.product_line", "filament.type", "product"],
+  material: ["material", "filament.material", "material_type", "type"],
+  hex: ["color_hex", "hex", "colour_hex", "rgb", "filament.color_hex", "filament.hex", "color.hex"],
+};
+function parse3DFP(raw) {
+  if (!Array.isArray(raw)) raw = Object.values(raw).find(Array.isArray) || [raw];
+  const rows = raw.filter(r => r && typeof r === "object").map(r => flatten(r));
+  const keys = new Set(rows.flatMap(Object.keys));
+  const map = {};
+  for (const [f, cands] of Object.entries(THREEDFP_KEYS)) map[f] = cands.find(c => keys.has(c)) || null;
+  const items = rows.map((r, i) => {
+    const g = f => map[f] ? r[map[f]] : null;
+    let hx = g("hex"), hexes = [];
+    if (Array.isArray(hx)) hexes = hx.map(normHex).filter(Boolean);
+    else if (typeof hx === "string" && hx.includes(",")) hexes = hx.split(",").map(normHex).filter(Boolean);
+    if (hexes.length) hx = hexes[0];
+    return {source: "3dfp", ref: r.id ?? i, vendor: g("vendor") || "", line: g("line") || g("material") || "",
+      color: g("color") || "", material: g("material") || "", hex: normHex(hx), hexes: hexes.length > 1 ? hexes : []};
+  });
+  return {map, keys: [...keys].sort(), items};
+}
+
+// ------------------------------------------------------------------ state
+let DOC = null;           // {generated, spoolman, sources, filaments:[entry]}
+const ui = {sortK: "id", sortDir: 1, open: new Set(), conf: new Set(["high", "medium", "low", "none"]), results: {}};
+
+// A variant set by hand wins over the catalog line. If the candidate is a different line
+// (catalog lacks this one), take only its color name: its hex and external_id belong to
+// another product.
+function entryProposal(c, cur) {
+  const material = cur.material, line = cur.variant || c.line;
+  const mismatch = !!cur.variant && !sameLine(cur.variant, c.line, material);
+  const hexes = mismatch ? cur.multi_color_hexes : c.hexes || [];
+  const hex = mismatch ? cur.color_hex : c.hex;
+  const p = {from: `${c.source}:${c.ref}`, score: c.score, name: buildName(c, material, line), color_name: c.color,
+    variant: displayLine(line, material), material,
+    color_hex: hexes.length ? null : hex, multi_color_hexes: hexes,
+    multi_color_direction: c.direction || (hexes.length ? "coaxial" : null)};
+  if (mismatch) p.line_mismatch = c.line;
+  else if (c.source === "spoolmandb") p.external_id = c.ref;
+  const m = !hexes.length && S.measuredHex !== "off" && measuredSwatch(cur.vendor, c.color, line, material);
+  if (m) {
+    p.color_hex = m.hex; p.hex_from = `fcxyz:${m.ref}`;
+    if (m.td != null) p.td = m.td;
+  }
+  return p;
+}
+
+async function runMatch() {
+  if (needUrl()) return;
+  $("btnMatch").disabled = true;
+  try {
+    status("Loading Spoolman filaments…");
+    const fils = await getJSON(api("/api/v1/filament"));
+    status("Loading SpoolmanDB, Open Filament Database and filamentcolors.xyz…");
+    const [ext, ofd, spools, fc] = await Promise.all([getJSON(api("/api/v1/external/filament")), fetchOFD(),
+      getJSON(api("/api/v1/spool?allow_archived=true")),
+      fetchFCXYZ(new Set(fils.map(f => (f.vendor || {}).name || ""))).catch(err => {
+        console.warn("filamentcolors.xyz", err); return null; })]);
+    const spoolCount = new Map();
+    for (const s of spools) spoolCount.set(s.filament.id, (spoolCount.get(s.filament.id) || 0) + 1);
+    const sources = {spoolmandb: parseSpoolmanDB(ext), ofd: ofd.items};
+    if (THREEDFP) sources["3dfp"] = parse3DFP(THREEDFP.rows).items;
+    if (fc) sources.fcxyz = fc;
+    FC_BY_VENDOR = new Map();
+    for (const x of fc || []) {
+      const k = normVendor(x.vendor);
+      if (!FC_BY_VENDOR.has(k)) FC_BY_VENDOR.set(k, []);
+      FC_BY_VENDOR.get(k).push(x);
+    }
+    status("Matching…");
+    await new Promise(r => setTimeout(r));
+    const preferList = S.prefer.split(",").map(s => s.trim());
+    const prefer = [...preferList.filter(s => s in sources), ...Object.keys(sources).filter(s => !preferList.includes(s))];
+    const byVendor = new Map();
+    for (const [src, items] of Object.entries(sources))
+      for (const it of items) {
+        const k = src + "|" + normVendor(it.vendor);
+        if (!byVendor.has(k)) byVendor.set(k, []);
+        byVendor.get(k).push(it);
+      }
+
+    const filaments = fils.sort((a, b) => a.id - b.id).map(f => {
+      const vendor = (f.vendor || {}).name || "";
+      const multi = (f.multi_color_hexes || "").split(",").map(normHex).filter(Boolean);
+      let variant = "", td = null;
+      try { variant = JSON.parse((f.extra || {}).variant || '""') || ""; } catch {}
+      try { td = (f.extra || {}).td ? JSON.parse(f.extra.td) : null; } catch {}
+      const cur = {name: f.name || "", material: f.material || "", hexes: multi,
+        hex: multi[0] || normHex(f.color_hex)};
+      cur._tok = splitTokens(cur.name, cur.material);
+      for (const w of splitTokens(variant, "")[1]) cur._tok[1].add(w);
+      const e = {id: f.id, apply: false, confidence: "none",
+        current: {vendor, name: cur.name, material: cur.material, color_hex: normHex(f.color_hex),
+          multi_color_hexes: multi, variant, td, external_id: f.external_id || null, spools: spoolCount.get(f.id) || 0},
+        candidates: {}};
+      let best = null;
+      for (const src of prefer) {
+        const pool = byVendor.get(src + "|" + normVendor(vendor)) || [];
+        const scored = pool.map(c => { const r = score(cur, c); return Object.assign({}, c, {score: r.s, deltaE: r.deltaE}); })
+          .sort((a, b) => b.score - a.score).slice(0, S.top);
+        scored.forEach(c => delete c._tok);
+        e.candidates[src] = scored;
+        if (scored.length && (!best || scored[0].score > best.score + S.margin)) best = scored[0];
+      }
+      if (best && best.score >= S.minScore) {
+        e.proposed = entryProposal(best, e.current);
+        e.apply = best.score >= S.auto && !e.proposed.line_mismatch;
+        e.confidence = best.score >= S.auto ? "high" : best.score >= 0.6 ? "medium" : "low";
+      }
+      return e;
+    });
+    DOC = {generated: new Date().toISOString().slice(0, 19), spoolman: S.url,
+      sources: Object.fromEntries(Object.entries(sources).map(([k, v]) => [k, v.length])),
+      ofd_version: ofd.version, name_format: S.nameFormat, auto_threshold: S.auto, filaments};
+    applyEdits();
+    ui.results = {};
+    status(`${filaments.length} filaments · SpoolmanDB ${sources.spoolmandb.length} · OFD ${ofd.version} (${ofd.items.length})` +
+      (fc ? ` · filamentcolors.xyz ${fc.length}` : " · filamentcolors.xyz unavailable") +
+      (THREEDFP ? ` · 3DFP ${sources["3dfp"].length} (${THREEDFP.name})` : ""));
+    showTable();
+  } catch (e) {
+    console.error(e);
+    status(`Failed: ${e.message}${e instanceof TypeError ? " (network/CORS: check the Spoolman address" + (location.protocol === "https:" ? " and the note above" : "") + ")" : ""}`, true);
+  } finally {
+    $("btnMatch").disabled = false;
+  }
+}
+
+// Re-apply saved edits whose basis still matches the filament.
+function basisOf(e) { return `${e.current.name}|${e.current.color_hex}|${e.current.multi_color_hexes.join(",")}`; }
+function applyEdits() {
+  for (const e of DOC.filaments) {
+    const ed = EDITS[e.id];
+    if (!ed) continue;
+    if (ed.basis !== basisOf(e)) { delete EDITS[e.id]; continue; }
+    if (!e.proposed) e.proposed = {from: "manual", score: null, name: e.current.name, variant: e.current.variant,
+      material: e.current.material, color_hex: e.current.color_hex, multi_color_hexes: e.current.multi_color_hexes};
+    for (const k of ["name", "variant", "from", "color_hex", "multi_color_hexes", "multi_color_direction", "external_id", "hex_from", "td"])
+      if (k in ed) e.proposed[k] = ed[k];
+    if (ed.external_id === null) delete e.proposed.external_id;   // edit chose a non-SpoolmanDB source
+    if ("apply" in ed) e.apply = ed.apply;
+    e.edited = true;
+  }
+  save("edits", EDITS);
+}
+function recordEdit(e, fields) {
+  const ed = EDITS[e.id] || {basis: basisOf(e)};
+  Object.assign(ed, fields);
+  EDITS[e.id] = ed;
+  e.edited = true;
+  save("edits", EDITS);
+}
+
+// Fields to PATCH (mirrors patch_body in spoolman_standardize.py).
+function patchBody(e) {
+  const p = e.proposed, c = e.current, body = {};
+  if (!p) return body;
+  if (p.name && p.name !== c.name) body.name = p.name;
+  if (p.multi_color_hexes && p.multi_color_hexes.length) {
+    if (p.multi_color_hexes.join(",") !== c.multi_color_hexes.join(",")) {
+      body.multi_color_hexes = p.multi_color_hexes.join(",");
+      body.multi_color_direction = p.multi_color_direction || "coaxial";
+      body.color_hex = null;
+    }
+  } else if (p.color_hex && (p.color_hex !== c.color_hex || c.multi_color_hexes.length)) {
+    body.color_hex = p.color_hex;
+    if (c.multi_color_hexes.length) body.multi_color_hexes = null;
+  }
+  // Spoolman merges extra per key, so only changed keys are sent.
+  const extra = {};
+  if (p.variant != null && p.variant !== c.variant) extra.variant = JSON.stringify(p.variant);
+  if (p.td != null && p.td !== c.td) extra.td = JSON.stringify(+p.td);
+  if (Object.keys(extra).length) body.extra = extra;
+  if (p.external_id && p.external_id !== c.external_id) body.external_id = p.external_id;
+  return body;
+}
+function duplicates() {
+  const groups = new Map();
+  for (const e of DOC.filaments) {
+    const p = e.proposed;
+    const name = p ? p.name : e.current.name;
+    const hx = p ? (p.color_hex || "") + (p.multi_color_hexes || []).join(",") : (e.current.color_hex || "") + e.current.multi_color_hexes.join(",");
+    const k = [normVendor(e.current.vendor), name.toLowerCase(), e.current.material, hx].join("|");
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(e.id);
+  }
+  const dup = new Map();
+  for (const ids of groups.values()) if (ids.length > 1) for (const id of ids) dup.set(id, ids.filter(i => i !== id));
+  return dup;
+}
+
+// ------------------------------------------------------------------ rendering
+function swatch(hex, hexes) {
+  const h = hexes && hexes.length ? hexes : hex ? [hex] : [];
+  if (!h.length) return '<span class="sw" title="no color" style="background:repeating-linear-gradient(45deg,transparent 0 4px,var(--border) 4px 8px)"></span>';
+  const bg = h.length > 1 ? `linear-gradient(90deg,${h.map(x => "#" + x).join(",")})` : "#" + h[0];
+  return `<span class="sw" style="background:${bg}"></span>`;
+}
+const hexText = (hex, hexes) => hexes && hexes.length ? hexes.join(",") : hex || "";
+
+function showTable() {
+  $("intro").hidden = true; $("tbl").hidden = false; $("filters").hidden = false;
+  const confEl = $("conf"); confEl.innerHTML = "";
+  for (const k of ["high", "medium", "low", "none"]) {
+    const n = DOC.filaments.filter(e => e.confidence === k).length;
+    const b = document.createElement("button");
+    b.className = "chip"; b.setAttribute("aria-pressed", ui.conf.has(k));
+    b.innerHTML = `<span class="${k}">●</span> ${k} ${n}`;
+    b.onclick = () => { ui.conf.has(k) ? ui.conf.delete(k) : ui.conf.add(k); b.setAttribute("aria-pressed", ui.conf.has(k)); render(); };
+    confEl.appendChild(b);
+  }
+  measure();
+  render();
+}
+function rowData(e) {
+  const p = e.proposed, c = e.current;
+  const curHex = c.multi_color_hexes[0] || c.color_hex;
+  const newHex = p ? ((p.multi_color_hexes || [])[0] || p.color_hex) : null;
+  return {e, id: e.id, vendor: c.vendor, material: c.material, cur: c.name, new: p ? p.name : "",
+    variant: p ? p.variant : c.variant, score: p && p.score != null ? p.score : -1,
+    de: curHex && newHex ? deltaE(curHex, newHex) : -1, src: p ? p.from.split(":")[0] : ""};
+}
+function visibleRows() {
+  const q = $("q").value.toLowerCase().trim();
+  const onlyChg = $("onlyChg").checked, onlyApply = $("onlyApply").checked, onlyDup = $("showDup").checked;
+  const dup = duplicates();
+  return {dup, rows: DOC.filaments.map(rowData).filter(r => {
+    const e = r.e;
+    if (!ui.conf.has(e.confidence)) return false;
+    if (onlyChg && !Object.keys(patchBody(e)).length) return false;
+    if (onlyApply && !e.apply) return false;
+    if (onlyDup && !dup.has(e.id)) return false;
+    if (q && ![r.id, r.vendor, r.material, r.cur, r.new, r.variant, e.current.color_hex, e.proposed && e.proposed.color_hex]
+      .join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a, b) => (a[ui.sortK] > b[ui.sortK] ? 1 : a[ui.sortK] < b[ui.sortK] ? -1 : a.id - b.id) * ui.sortDir)};
+}
+function render() {
+  const {rows, dup} = visibleRows();
+  $("count").textContent = `${rows.length} shown`;
+  let h = "";
+  for (const r of rows) {
+    const e = r.e, c = e.current, p = e.proposed, body = patchBody(e), changed = Object.keys(body).length > 0;
+    const res = ui.results[e.id];
+    const curCell = `<div class="cell">${swatch(c.color_hex, c.multi_color_hexes)}<div>${esc(c.name)}<br>` +
+      `<span class="hex">${esc(hexText(c.color_hex, c.multi_color_hexes) || "—")}</span>` +
+      `${c.variant ? ` <span class="muted rs">· ${esc(c.variant)}</span>` : ""}` +
+      `${c.spools != null ? ` <span class="muted rs">· ${c.spools} spool${c.spools === 1 ? "" : "s"}</span>` : ""}</div></div>`;
+    const pHex = p ? hexText(p.color_hex, p.multi_color_hexes) : "";
+    const hexChanged = "color_hex" in body || "multi_color_hexes" in body;
+    const dupIds = dup.get(e.id);
+    h += `<tr class="row" data-id="${e.id}">
+      <td class="toggle" data-act="toggle">${ui.open.has(e.id) ? "▾" : "▸"}</td>
+      <td><input type="checkbox" data-act="apply" ${e.apply ? "checked" : ""} ${changed ? "" : "disabled"}></td>
+      <td class="num">${e.id}</td><td>${esc(c.vendor)}</td><td>${esc(c.material)}</td>
+      <td>${curCell}</td>
+      <td><div class="ed"><input class="name${"name" in body ? " changed" : ""}" data-act="name" value="${esc(p ? p.name : c.name)}" placeholder="${esc(c.name)}"></div>
+        ${dupIds ? `<div class="dup">same as #${dupIds.join(", #")}</div>` : ""}
+        ${p && p.line_mismatch ? `<div class="dup">variant kept · nearest line ${esc(p.line_mismatch)}</div>` : ""}
+        ${res ? `<div class="rs ${res.ok ? "ok" : "err"}">${esc(res.msg)}</div>` : ""}</td>
+      <td><div class="ed">${p ? swatch(p.color_hex, p.multi_color_hexes) : swatch(c.color_hex, c.multi_color_hexes)}
+        <input class="hexin${hexChanged ? " changed" : ""}" data-act="hex" value="${esc(p ? pHex : hexText(c.color_hex, c.multi_color_hexes))}" title="RRGGBB, or a comma list for multi-color"></div>
+        ${p && (p.hex_from || p.td != null) ? `<div class="muted rs">${p.hex_from ? `<a href="https://filamentcolors.xyz/swatch/${esc(p.hex_from.split(":")[1])}/" target="_blank" rel="noopener" title="hex measured from a printed swatch">measured</a>` : ""}${p.td != null ? `${p.hex_from ? " · " : ""}TD ${esc(p.td)}` : ""}</div>` : ""}</td>
+      <td><div class="ed"><input class="var${"variant" in (body.extra || {}) ? " changed" : ""}" data-act="variant" value="${esc(p ? p.variant : c.variant)}"></div></td>
+      <td class="num">${r.de >= 0 ? r.de.toFixed(1) : ""}</td>
+      <td><span class="badge ${e.confidence}">${p && p.score != null ? p.score.toFixed(2) : e.edited ? "edit" : "—"}</span></td>
+      <td class="src">${esc(r.src)}${e.edited ? " ✎" : ""}</td>
+      <td class="acts">${dupIds ? `<button class="mini" data-act="merge" title="Keep one of #${[e.id, ...dupIds].join(", #")} and move the spools onto it">Merge…</button> ` : ""}` +
+        `<button class="mini danger" data-act="del" title="Delete this filament from Spoolman">Delete…</button></td></tr>`;
+    if (ui.open.has(e.id)) {
+      let g = "";
+      for (const [src, cs] of Object.entries(e.candidates)) {
+        g += `<div><h4>${esc(src)}</h4>` + (cs.length ? cs.map((k, i) => {
+          const picked = p && p.from === `${k.source}:${k.ref}`;
+          return `<div class="cand${picked ? " picked" : ""}" data-act="pick" data-src="${esc(src)}" data-i="${i}" title="Use this candidate">` +
+            `${swatch(k.hex, k.hexes)}<span>${esc(k.line)} · <b>${esc(k.color)}</b> <span class="hex">${esc(hexText(k.hex, k.hexes))}</span>` +
+            `${k.discontinued ? ' <span class="dup">discontinued</span>' : ""}${k.unavailable ? ' <span class="dup">unavailable</span>' : ""}` +
+            `${k.td != null ? ` <span class="muted">TD ${esc(k.td)}</span>` : ""}</span>` +
+            `<span class="s">${k.score.toFixed(2)}${k.deltaE != null ? " · ΔE " + k.deltaE : ""}</span></div>`;
+        }).join("") : '<div class="muted">no candidates for this vendor</div>') + "</div>";
+      }
+      g += `<div><h4>actions</h4><div class="cand" data-act="keep">Keep current (no change)</div>` +
+        (EDITS[e.id] ? `<div class="cand" data-act="unedit">Undo my edits for this row</div>` : "") + "</div>";
+      h += `<tr class="detail"><td colspan="13"><div class="cands">${g}</div>` +
+        `<div class="patch hex">${changed ? "PATCH " + esc(JSON.stringify(body)) : "no change"}</div></td></tr>`;
+    }
+  }
+  $("tb").innerHTML = h || '<tr><td colspan="13" class="muted">Nothing matches the filters.</td></tr>';
+  updateApplyButton();
+}
+function updateApplyButton() {
+  const n = DOC ? DOC.filaments.filter(e => e.apply && Object.keys(patchBody(e)).length).length : 0;
+  $("btnApply").textContent = `Apply ${n} selected…`;
+  $("btnApply").disabled = !n;
+  $("btnApply").classList.toggle("primary", !!n);
+}
+function measure() {
+  const bh = $("bar").offsetHeight;
+  document.documentElement.style.setProperty("--barh", bh + "px");
+  document.documentElement.style.setProperty("--headh", bh + ($("filters").hidden ? 0 : $("filters").offsetHeight) + "px");
+}
+new ResizeObserver(measure).observe($("bar"));
+new ResizeObserver(measure).observe($("filters"));
+
+// ------------------------------------------------------------------ table events
+const entryById = id => DOC.filaments.find(e => e.id === id);
+function ensureProposed(e) {
+  if (!e.proposed) e.proposed = {from: "manual", score: null, name: e.current.name, variant: e.current.variant,
+    material: e.current.material, color_hex: e.current.color_hex, multi_color_hexes: [...e.current.multi_color_hexes]};
+  return e.proposed;
+}
+$("tb").addEventListener("click", ev => {
+  const t = ev.target.closest("[data-act]"); if (!t) return;
+  const tr = t.closest("tr"); const id = +(tr.dataset.id || tr.previousElementSibling.dataset.id);
+  const e = entryById(id);
+  const act = t.dataset.act;
+  if (act === "toggle") { ui.open.has(id) ? ui.open.delete(id) : ui.open.add(id); render(); }
+  else if (act === "pick") {
+    const c = e.candidates[t.dataset.src][+t.dataset.i];
+    e.proposed = entryProposal(c, e.current);
+    e.apply = Object.keys(patchBody(e)).length > 0;
+    recordEdit(e, {name: e.proposed.name, variant: e.proposed.variant, from: e.proposed.from,
+      color_hex: e.proposed.color_hex, multi_color_hexes: e.proposed.multi_color_hexes,
+      multi_color_direction: e.proposed.multi_color_direction, external_id: e.proposed.external_id ?? null,
+      hex_from: e.proposed.hex_from ?? null, td: e.proposed.td ?? null, apply: e.apply});
+    render();
+  } else if (act === "keep") {
+    const p = ensureProposed(e);
+    Object.assign(p, {name: e.current.name, variant: e.current.variant, color_hex: e.current.color_hex,
+      multi_color_hexes: [...e.current.multi_color_hexes], from: "manual"});
+    delete p.external_id; delete p.hex_from; delete p.td;
+    e.apply = false;
+    recordEdit(e, {name: p.name, variant: p.variant, color_hex: p.color_hex, multi_color_hexes: p.multi_color_hexes,
+      from: "manual", external_id: null, hex_from: null, td: null, apply: false});
+    render();
+  } else if (act === "unedit") {
+    delete EDITS[id]; save("edits", EDITS);
+    status("Edit undone — click Load & match to recompute this row's proposal");
+    render();
+  } else if (act === "del") startDelete(e).catch(err => status(`Failed: ${err.message}`, true));
+  else if (act === "merge") startMerge(e).catch(err => status(`Failed: ${err.message}`, true));
+});
+$("tb").addEventListener("change", ev => {
+  const t = ev.target; const act = t.dataset.act; if (!act) return;
+  const e = entryById(+t.closest("tr").dataset.id);
+  if (act === "apply") { e.apply = t.checked; recordEdit(e, {apply: e.apply}); updateApplyButton(); return; }
+  const p = ensureProposed(e);
+  if (act === "name") { p.name = t.value.trim(); recordEdit(e, {name: p.name}); }
+  else if (act === "variant") { p.variant = t.value.trim(); recordEdit(e, {variant: p.variant}); }
+  else if (act === "hex") {
+    const list = t.value.split(/[,\s]+/).map(normHex).filter(Boolean);
+    if (!list.length) { status(`#${e.id}: "${t.value}" is not a hex color`, true); render(); return; }
+    if (list.length > 1) { p.multi_color_hexes = list; p.color_hex = null; p.multi_color_direction = p.multi_color_direction || "coaxial"; }
+    else { p.multi_color_hexes = []; p.color_hex = list[0]; }
+    p.hex_from = null;
+    recordEdit(e, {color_hex: p.color_hex, multi_color_hexes: p.multi_color_hexes, multi_color_direction: p.multi_color_direction, hex_from: null});
+  }
+  e.apply = Object.keys(patchBody(e)).length > 0;
+  recordEdit(e, {apply: e.apply});
+  render();
+});
+document.querySelectorAll("th[data-k]").forEach(th => th.onclick = () => {
+  const k = th.dataset.k; ui.sortDir = ui.sortK === k ? -ui.sortDir : 1; ui.sortK = k; render();
+});
+for (const id of ["q", "onlyChg", "onlyApply", "showDup"]) $(id).addEventListener("input", render);
+$("selAll").addEventListener("change", ev => {
+  for (const r of visibleRows().rows) if (Object.keys(patchBody(r.e)).length) { r.e.apply = ev.target.checked; recordEdit(r.e, {apply: r.e.apply}); }
+  render();
+});
+$("selHigh").onclick = () => {
+  for (const e of DOC.filaments) if (e.confidence === "high" && Object.keys(patchBody(e)).length) { e.apply = true; recordEdit(e, {apply: true}); }
+  render();
+};
+$("selNone").onclick = () => { for (const e of DOC.filaments) if (e.apply) { e.apply = false; recordEdit(e, {apply: false}); } render(); };
+
+// ------------------------------------------------------------------ apply / backup / restore
+async function backupFilaments() {
+  const fils = await getJSON(api("/api/v1/filament"));
+  download(`spoolman-filaments-backup-${stamp()}.json`, fils);
+  return fils;
+}
+$("btnApply").onclick = () => {
+  const todo = DOC.filaments.filter(e => e.apply && Object.keys(patchBody(e)).length);
+  $("aTitle").textContent = `Apply ${todo.length} change${todo.length === 1 ? "" : "s"} to ${S.url}`;
+  const td = todo.some(e => "td" in (patchBody(e).extra || {}));
+  $("aList").innerHTML = (td ? `<div class="muted">Creates the extra field <b>td</b> (TD, float) if Spoolman lacks it.</div>` : "") + todo.map(e => `<div><b>#${e.id}</b> ${esc(e.current.vendor)} | ${esc(e.current.name)} → ` +
+    `<span class="hex">${esc(JSON.stringify(patchBody(e)))}</span></div>`).join("");
+  $("dlgApply").showModal();
+};
+$("aCancel").onclick = () => $("dlgApply").close();
+$("aGo").onclick = () => applyChanges(false);
+$("aBackup").onclick = () => applyChanges(true);
+async function applyChanges(withBackup) {
+  $("dlgApply").close();
+  const todo = DOC.filaments.filter(e => e.apply && Object.keys(patchBody(e)).length);
+  if (withBackup) {
+    try { status("Backing up filaments…"); await backupFilaments(); }
+    catch (err) { status(`Backup failed, nothing applied: ${err.message}`, true); return; }
+  }
+  try {
+    if (todo.some(e => "td" in (patchBody(e).extra || {})) &&
+        !(await getJSON(api("/api/v1/field/filament"))).some(x => x.key === "td"))
+      await postJSON(api("/api/v1/field/filament/td"), {name: "TD", field_type: "float", order: 2});
+  } catch (err) { status(`Could not create the td field, nothing applied: ${err.message}`, true); return; }
+  let ok = 0, fail = 0;
+  for (const e of todo) {
+    status(`Applying ${ok + fail + 1}/${todo.length}…`);
+    try { await patchJSON(api(`/api/v1/filament/${e.id}`), patchBody(e)); ui.results[e.id] = {ok: true, msg: "applied"}; ok++; delete EDITS[e.id]; }
+    catch (err) { ui.results[e.id] = {ok: false, msg: "failed: " + err.message}; fail++; }
+  }
+  save("edits", EDITS);
+  const results = ui.results;
+  await runMatch();             // reload so "current" reflects Spoolman
+  // A filament just applied starts unticked, even if the new match proposes more
+  // changes (auto-select would tick it again). Failed ones stay ticked for a retry.
+  for (const e of DOC.filaments)
+    if (results[e.id] && results[e.id].ok && e.apply) { e.apply = false; recordEdit(e, {apply: false}); }
+  ui.results = results; render();
+  status(`Applied ${ok}, failed ${fail}.${withBackup ? " Backup downloaded." : ""}`, fail > 0);
+}
+
+// ------------------------------------------------------------------ delete / merge
+// Spoolman refuses to delete a filament that still has spools, so a delete either takes its
+// spools with it (explicit tick) or a merge moves them to the kept filament first.
+// Restore from backup only PATCHes existing filaments; the delete/merge backup is a record
+// of what was removed, to re-create by hand if needed.
+let ACT = null;           // pending dialog action: async () => status message
+const fetchSpools = () => getJSON(api("/api/v1/spool?allow_archived=true"));
+const spoolText = s => `spool #${s.id} · ${Math.round(s.remaining_weight ?? 0)} g left` +
+  `${s.location ? " · " + esc(s.location) : ""}${s.archived ? " · archived" : ""}`;
+const filText = e => `#${e.id} ${esc(e.current.vendor)} | ${esc(e.current.name)}` +
+  ` <span class="hex">${esc(hexText(e.current.color_hex, e.current.multi_color_hexes))}</span>`;
+function confirmAct(title, html, goText, run) {
+  $("xTitle").textContent = title; $("xBody").innerHTML = html; $("xGo").textContent = goText;
+  $("xGo").disabled = false;
+  ACT = run;
+  $("dlgAct").showModal();
+}
+async function backupRemoved(kind, ids, spools) {
+  const fils = await Promise.all(ids.map(id => getJSON(api(`/api/v1/filament/${id}`))));
+  download(`spoolman-${kind}-backup-${stamp()}.json`, {spoolman: S.url, filaments: fils, spools});
+}
+async function startDelete(e) {
+  const spools = (await fetchSpools()).filter(s => s.filament.id === e.id);
+  let html = `<div class="list"><div>${filText(e)}</div>${spools.map(s => `<div class="muted">${spoolText(s)}</div>`).join("")}</div>`;
+  if (spools.length) html += `<div class="opts"><label><input type="checkbox" id="xAlso"> Also delete its ${spools.length} spool${spools.length === 1 ? "" : "s"} (weight, usage and card UIDs are lost)</label></div>` +
+    `<p class="muted">To keep the spools, use Merge… on a duplicate row instead.</p>`;
+  html += `<p class="muted">A backup of the filament${spools.length ? " and its spools" : ""} downloads first.</p>`;
+  confirmAct(`Delete filament #${e.id} from ${S.url}`, html, "Back up & delete", async () => {
+    await backupRemoved("delete", [e.id], spools);
+    for (const s of spools) await deleteJSON(api(`/api/v1/spool/${s.id}`));
+    await deleteJSON(api(`/api/v1/filament/${e.id}`));
+    delete EDITS[e.id]; save("edits", EDITS);
+    return `Deleted #${e.id}${spools.length ? ` and ${spools.length} spool(s)` : ""}. Backup downloaded.`;
+  });
+  if (spools.length) { $("xGo").disabled = true; $("xAlso").onchange = ev => $("xGo").disabled = !ev.target.checked; }
+}
+async function startMerge(e) {
+  const ids = [e.id, ...(duplicates().get(e.id) || [])].sort((a, b) => a - b);
+  const all = await fetchSpools();
+  const spoolsOf = id => all.filter(s => s.filament.id === id);
+  // Keep the one with the most spools; ties go to the lowest id.
+  const keep0 = ids.reduce((k, id) => spoolsOf(id).length > spoolsOf(k).length ? id : k, ids[0]);
+  const html = `<p style="margin-top:0">Keep one filament. Spools on the others move onto it, then the others are deleted.</p>` +
+    `<div class="list opts">` + ids.map(id => {
+      const x = entryById(id), n = spoolsOf(id).length;
+      return `<label><input type="radio" name="xKeep" value="${id}" ${id === keep0 ? "checked" : ""}>` +
+        `<span>${filText(x)}${x.current.variant ? ` <span class="muted">· ${esc(x.current.variant)}</span>` : ""}` +
+        ` <span class="muted">· ${n} spool${n === 1 ? "" : "s"}</span></span></label>`;
+    }).join("") + `</div><p class="muted">The kept filament's name and color are not changed here; use Apply for that. ` +
+    `A backup of the removed filaments and moved spools downloads first.</p>`;
+  confirmAct(`Merge ${ids.length} filaments`, html, "Back up & merge", async () => {
+    const keep = +document.querySelector('input[name="xKeep"]:checked').value;
+    const drop = ids.filter(id => id !== keep);
+    const moved = drop.flatMap(spoolsOf);
+    await backupRemoved("merge", drop, moved);
+    for (const s of moved) await patchJSON(api(`/api/v1/spool/${s.id}`), {filament_id: keep});
+    for (const id of drop) { await deleteJSON(api(`/api/v1/filament/${id}`)); delete EDITS[id]; }
+    save("edits", EDITS);
+    return `Merged into #${keep}: moved ${moved.length} spool(s), deleted #${drop.join(", #")}. Backup downloaded.`;
+  });
+}
+$("xCancel").onclick = () => { ACT = null; $("dlgAct").close(); };
+$("xGo").onclick = async () => {
+  const run = ACT; ACT = null;
+  if (!run) return;
+  $("xGo").disabled = true;
+  let msg, err = false;
+  try { msg = await run(); } catch (e) { msg = `Failed: ${e.message}`; err = true; }
+  $("dlgAct").close();
+  if (DOC) await runMatch();    // reload so the table reflects Spoolman
+  status(msg, err);
+};
+
+let RESTORE = null;
+async function startRestore() {
+  const f = await pickFile($("fileRestore")); if (!f) return;
+  if (!Array.isArray(f.data) || !f.data.every(x => x && typeof x.id === "number")) { status(`${f.name}: not a filament backup`, true); return; }
+  RESTORE = f.data;
+  $("rTitle").textContent = `Restore ${RESTORE.length} filaments from ${f.name} to ${S.url}`;
+  $("rList").innerHTML = RESTORE.slice(0, 300).map(x => `<div>#${x.id} ${esc((x.vendor || {}).name)} | ${esc(x.name)} <span class="hex">${esc(x.color_hex || x.multi_color_hexes || "")}</span></div>`).join("");
+  $("dlgRestore").showModal();
+}
+$("rCancel").onclick = () => $("dlgRestore").close();
+$("rGo").onclick = async () => {
+  $("dlgRestore").close();
+  let ok = 0, fail = 0, keys = [];
+  try { keys = (await getJSON(api("/api/v1/field/filament"))).map(f => f.key); } catch {}
+  for (const x of RESTORE) {
+    status(`Restoring ${ok + fail + 1}/${RESTORE.length}…`);
+    const body = {name: x.name, material: x.material, color_hex: x.color_hex ?? null, multi_color_hexes: x.multi_color_hexes ?? null,
+      multi_color_direction: x.multi_color_direction ?? null, external_id: x.external_id ?? null,
+      // extra merges per key: null clears a value (e.g. td) the backup did not have.
+      extra: Object.assign(Object.fromEntries(keys.map(k => [k, null])), x.extra || {})};
+    try { await patchJSON(api(`/api/v1/filament/${x.id}`), body); ok++; } catch { fail++; }
+  }
+  status(`Restored ${ok}, failed ${fail}.`, fail > 0);
+  if (DOC) runMatch();
+};
+
+// ------------------------------------------------------------------ data menu
+const menu = $("menuData");
+$("btnData").onclick = ev => { ev.stopPropagation(); menu.classList.toggle("open"); };
+document.addEventListener("click", () => menu.classList.remove("open"));
+menu.querySelector(".items").addEventListener("click", async ev => {
+  const act = ev.target.dataset.act; if (!act) return;
+  menu.classList.remove("open");
+  try {
+    if (act === "3dfp") {
+      const f = await pickFile($("file3dfp")); if (!f) return;
+      const parsed = parse3DFP(f.data);
+      if (!parsed.items.length) { status(`${f.name}: no records found`, true); return; }
+      const rows = Array.isArray(f.data) ? f.data : Object.values(f.data).find(Array.isArray) || [f.data];
+      THREEDFP = {name: f.name, rows};
+      save("3dfp", THREEDFP);
+      console.info("3DFP field mapping", parsed.map, "keys", parsed.keys);
+      status(`3DFP: ${parsed.items.length} records from ${f.name}; fields ${Object.entries(parsed.map).map(([k, v]) => `${k}=${v || "?"}`).join(", ")}. Click Load & match.`);
+    } else if (act === "clear3dfp") {
+      THREEDFP = null; save("3dfp", null); status("3DFP export removed");
+    } else if (act === "exportSpools") {
+      for (const fmt of ["json", "csv"]) {
+        const r = await fetch(api(`/api/v1/export/spools?fmt=${fmt}`));
+        if (!r.ok) throw new Error(`export ${r.status}`);
+        download(`spoolman-spools-${stamp()}.${fmt}`, await r.blob());
+      }
+      status("Downloaded spools export (json + csv) — upload one at 3DFP's Spoolman import");
+    } else if (act === "saveProps") {
+      if (!DOC) return status("Nothing to save — Load & match first", true);
+      const out = structuredClone(DOC);
+      for (const e of out.filaments) { e.changes = patchBody(e); delete e.edited; }
+      download(`proposals-${stamp()}.json`, out);
+    } else if (act === "openProps") {
+      const f = await pickFile($("fileProps")); if (!f) return;
+      if (!f.data || !Array.isArray(f.data.filaments)) return status(`${f.name}: not a proposals file`, true);
+      DOC = f.data;
+      for (const e of DOC.filaments) {
+        e.candidates = e.candidates || {};
+        for (const cs of Object.values(e.candidates)) for (const c of cs) if (c.parts) c.deltaE = c.parts.deltaE;
+        if (e.proposed) e.proposed.multi_color_hexes = e.proposed.multi_color_hexes || [];
+        e.current.multi_color_hexes = e.current.multi_color_hexes || [];
+        e.current.variant = e.current.variant || "";
+      }
+      applyEdits();
+      status(`Opened ${f.name} (${DOC.filaments.length} filaments, generated ${DOC.generated}). "Current" is as of that file — Load & match to refresh.`);
+      showTable();
+    } else if (act === "backup") {
+      await backupFilaments(); status("Backup downloaded");
+    } else if (act === "restore") {
+      await startRestore();
+    } else if (act === "resetEdits") {
+      EDITS = {}; save("edits", EDITS); status("Edits forgotten"); if (DOC) runMatch();
+    }
+  } catch (e) { status(`Failed: ${e.message}`, true); }
+});
+
+// ------------------------------------------------------------------ status tab
+// Loose-end checks over Spoolman's spools and filaments. Each check returns rows for one table.
+const ST = Object.assign({archived: false, low: 100, oneTag: "flag", open: []}, load("status", {}));
+let STDATA = null;   // {at, filaments, spools}
+let STREPORT = null;
+
+function spoolUids(s) {
+  // Spoolman 0.27 native tags list, plus the card_uids extra field (JSON string "A,B").
+  const out = new Map();
+  for (const t of Array.isArray(s.tags) ? s.tags : []) if (t && t.uid) out.set(String(t.uid).toUpperCase(), t.format || "");
+  let cu = "";
+  try { cu = JSON.parse((s.extra || {}).card_uids || '""') || ""; } catch { cu = (s.extra || {}).card_uids || ""; }
+  const fromExtra = String(cu).split(/[,\s]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+  for (const u of fromExtra) if (!out.has(u)) out.set(u, "");
+  const native = new Set((Array.isArray(s.tags) ? s.tags : []).map(t => String(t.uid || "").toUpperCase()).filter(Boolean));
+  return {all: [...out.keys()], formats: out, native, extra: new Set(fromExtra)};
+}
+const fmtG = g => g == null ? "" : `${Math.round(g)} g`;
+const filLabel = f => f ? `${(f.vendor || {}).name ? f.vendor.name + " " : ""}${f.name || "(unnamed)"}` : "";
+const filHexes = f => {
+  const m = (f.multi_color_hexes || "").split(",").map(normHex).filter(Boolean);
+  return {hex: m[0] || normHex(f.color_hex), hexes: m};
+};
+const uiLink = (kind, id) => `<a href="${esc(S.url.replace(/\/+$/, ""))}/${kind}/show/${id}" target="_blank" rel="noopener" title="Open in Spoolman">#${id}</a>`;
+function filCell(f) {
+  if (!f) return '<span class="muted">—</span>';
+  const {hex, hexes} = filHexes(f);
+  return `<div class="cell">${swatch(hex, hexes)}<div>${esc(filLabel(f))}${f.material ? ` <span class="muted rs">· ${esc(f.material)}</span>` : ""}</div></div>`;
+}
+
+function statusChecks() {
+  const {filaments, spools} = STDATA;
+  const filById = new Map(filaments.map(f => [f.id, f]));
+  const live = spools.filter(s => ST.archived || !s.archived);
+  const spoolsOf = new Map();
+  for (const s of spools) {
+    const id = (s.filament || {}).id;
+    if (!spoolsOf.has(id)) spoolsOf.set(id, []);
+    spoolsOf.get(id).push(s);
+  }
+  const uids = new Map(live.map(s => [s.id, spoolUids(s)]));
+  const spoolCols = ["Spool", "Filament", "Remaining"];
+  const spoolRow = (s, ...more) => ({id: s.id, kind: "spool", cells: [uiLink("spool", s.id) + (s.archived ? ' <span class="muted rs">archived</span>' : ""),
+    filCell(filById.get((s.filament || {}).id) || s.filament), `<span class="num">${esc(fmtG(s.remaining_weight))}</span>`, ...more]});
+  const filRow = (f, ...more) => ({id: f.id, kind: "filament", cells: [uiLink("filament", f.id), filCell(f), ...more]});
+  const checks = [];
+
+  // 1. Filaments with no spools at all, and filaments whose only spools are archived.
+  const noSpool = filaments.filter(f => !(spoolsOf.get(f.id) || []).length);
+  checks.push({key: "fil-nospool", sev: "bad", title: "Filaments without spools",
+    desc: "In the catalog but nothing on the shelf — buy, or delete the filament",
+    cols: ["Filament", "Name", "Registered"],
+    rows: noSpool.map(f => filRow(f, esc((f.registered || "").slice(0, 10))))});
+  const onlyArch = filaments.filter(f => { const l = spoolsOf.get(f.id) || []; return l.length && l.every(s => s.archived); });
+  checks.push({key: "fil-archived", sev: "info", title: "Filaments with only archived spools",
+    desc: "Used up — reorder?",
+    cols: ["Filament", "Name", "Archived spools"],
+    rows: onlyArch.map(f => filRow(f, String((spoolsOf.get(f.id) || []).length)))});
+
+  // 2. Tags.
+  const untagged = live.filter(s => !uids.get(s.id).all.length);
+  checks.push({key: "spool-notag", sev: "bad", title: "Spools without tags",
+    desc: "No UID in tags or card_uids — write a tag to these",
+    cols: spoolCols, rows: untagged.map(s => spoolRow(s))});
+  if (ST.oneTag === "flag") {
+    const one = live.filter(s => uids.get(s.id).all.length === 1);
+    checks.push({key: "spool-onetag", sev: "info", title: "Spools with one tag",
+      desc: "Only one side of the spool is tagged",
+      cols: [...spoolCols, "UID"],
+      rows: one.map(s => { const u = uids.get(s.id); return spoolRow(s, `<span class="uid">${esc(u.all[0])}</span>${u.formats.get(u.all[0]) ? ` <span class="muted rs">${esc(u.formats.get(u.all[0]))}</span>` : ""}`); })});
+  }
+  const byUid = new Map();
+  for (const s of live) for (const u of uids.get(s.id).all) { if (!byUid.has(u)) byUid.set(u, []); byUid.get(u).push(s); }
+  const dupUids = [...byUid].filter(([, l]) => l.length > 1);
+  checks.push({key: "uid-dup", sev: "bad", title: "Tag UID on more than one spool",
+    desc: "A reader cannot tell these spools apart",
+    cols: ["UID", "Spools"],
+    rows: dupUids.map(([u, l]) => ({id: u, kind: "uid", cells: [`<span class="uid">${esc(u)}</span>`,
+      l.map(s => `${uiLink("spool", s.id)} ${esc(filLabel(filById.get((s.filament || {}).id) || s.filament))}`).join("<br>")]}))});
+  const hasNative = spools.some(s => Array.isArray(s.tags));
+  if (hasNative) {
+    const mism = live.filter(s => { const u = uids.get(s.id);
+      return u.native.size !== u.extra.size || [...u.native].some(x => !u.extra.has(x)); });
+    checks.push({key: "uid-mismatch", sev: "bad", title: "tags and card_uids disagree",
+      desc: "Readers that use card_uids (U1 SpoolLink) and readers that use tags see different UIDs",
+      cols: [...spoolCols, "tags", "card_uids"],
+      rows: mism.map(s => { const u = uids.get(s.id);
+        return spoolRow(s, `<span class="uid">${esc([...u.native].join(", ") || "—")}</span>`, `<span class="uid">${esc([...u.extra].join(", ") || "—")}</span>`); })});
+  }
+
+  // 3. Weight.
+  const low = live.filter(s => !s.archived && s.remaining_weight != null && s.remaining_weight < ST.low)
+    .sort((a, b) => a.remaining_weight - b.remaining_weight);
+  checks.push({key: "spool-low", sev: "info", title: `Spools under ${ST.low} g`,
+    desc: "Nearly empty — 0 g or less means the spool should be archived",
+    cols: [...spoolCols, "Last used"],
+    rows: low.map(s => spoolRow(s, esc((s.last_used || "never").slice(0, 10))))});
+  const noWeight = live.filter(s => s.remaining_weight == null && !s.initial_weight && !(filById.get((s.filament || {}).id) || {}).weight);
+  checks.push({key: "spool-noweight", sev: "bad", title: "Spools with no weight",
+    desc: "No initial weight on the spool or the filament, so remaining cannot be tracked",
+    cols: spoolCols, rows: noWeight.map(s => spoolRow(s))});
+
+  // 4. Filament data.
+  const missing = filaments.map(f => {
+    const m = [];
+    if (!(f.vendor || {}).name) m.push("vendor");
+    if (!f.material) m.push("material");
+    if (!f.color_hex && !f.multi_color_hexes) m.push("color");
+    if (!f.settings_extruder_temp) m.push("nozzle temp");
+    if (!f.settings_bed_temp) m.push("bed temp");
+    return [f, m];
+  }).filter(([, m]) => m.length);
+  checks.push({key: "fil-missing", sev: "bad", title: "Filaments missing data",
+    desc: "Vendor, material, color or temperatures missing (weights are checked per spool above)",
+    cols: ["Filament", "Name", "Missing"],
+    rows: missing.map(([f, m]) => filRow(f, esc(m.join(", "))))});
+  return checks;
+}
+
+function renderStatus() {
+  if (!STDATA) return;
+  const checks = statusChecks();
+  STREPORT = {generated: STDATA.at, spoolman: S.url, include_archived: ST.archived, low_g: ST.low,
+    checks: checks.map(c => ({key: c.key, title: c.title, count: c.rows.length, ids: c.rows.map(r => r.id)}))};
+  $("btnStatusJson").disabled = false;
+  $("stSum").innerHTML = checks.map(c =>
+    `<button class="st-card ${c.rows.length ? c.sev : "good"}" data-key="${c.key}"><div class="n">${c.rows.length}</div><div class="t">${esc(c.title)}</div></button>`).join("");
+  $("stList").innerHTML = checks.map(c => `<details class="st" id="st-${c.key}" ${ST.open.includes(c.key) ? "open" : ""}>
+    <summary><span>${esc(c.title)}</span><span class="c">${c.rows.length}</span><span class="d">${esc(c.desc)}</span></summary>
+    <div class="body">${c.rows.length ? `<table><thead><tr>${c.cols.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>` +
+      c.rows.map(r => `<tr class="row">${r.cells.map(x => `<td>${x}</td>`).join("")}</tr>`).join("") + "</tbody></table>"
+      : '<div class="muted">Nothing here.</div>'}</div></details>`).join("");
+  for (const d of $("stList").querySelectorAll("details.st")) d.addEventListener("toggle", () => {
+    const k = d.id.slice(3);
+    ST.open = ST.open.filter(x => x !== k); if (d.open) ST.open.push(k);
+    save("status", ST);
+  });
+  const nf = STDATA.filaments.length, ns = STDATA.spools.length, na = STDATA.spools.filter(s => s.archived).length;
+  status(`${nf} filaments · ${ns} spools (${na} archived) · loaded ${STDATA.at.slice(11, 19)}`);
+}
+
+async function loadStatus() {
+  if (needUrl()) return;
+  $("btnStatus").disabled = true;
+  try {
+    status("Loading spools and filaments…");
+    const [filaments, spools] = await Promise.all([getJSON(api("/api/v1/filament")), getJSON(api("/api/v1/spool?allow_archived=true"))]);
+    STDATA = {at: new Date().toISOString().slice(0, 19), filaments: filaments.sort((a, b) => a.id - b.id), spools: spools.sort((a, b) => a.id - b.id)};
+    renderStatus();
+  } catch (e) {
+    console.error(e);
+    status(`Failed: ${e.message}${e instanceof TypeError ? " (network/CORS: check the Spoolman address" + (location.protocol === "https:" ? " and the note above" : "") + ")" : ""}`, true);
+  } finally {
+    $("btnStatus").disabled = false;
+  }
+}
+
+$("stArchived").checked = ST.archived;
+$("stLow").value = ST.low;
+$("stOneTag").value = ST.oneTag;
+$("stArchived").onchange = () => { ST.archived = $("stArchived").checked; save("status", ST); renderStatus(); };
+$("stLow").onchange = () => { const v = +$("stLow").value; ST.low = isNaN(v) || v < 0 ? 100 : v; save("status", ST); renderStatus(); };
+$("stOneTag").onchange = () => { ST.oneTag = $("stOneTag").value; save("status", ST); renderStatus(); };
+$("stSum").addEventListener("click", ev => {
+  const card = ev.target.closest(".st-card"); if (!card) return;
+  const d = $("st-" + card.dataset.key); d.open = true;
+  d.scrollIntoView({behavior: "smooth", block: "start"});
+});
+$("btnStatus").onclick = loadStatus;
+$("btnStatusJson").onclick = () => STREPORT && download(`spool-status-${stamp()}.json`, STREPORT);
+
+// ------------------------------------------------------------------ printers
+// Pegboard's shared printer list (localStorage "workshop.printers" = [{name, url}],
+// url = the printer's Moonraker). A printer in it gets its column's name and
+// lanes from the printer itself, the way PrintWarden Lite reads them:
+// - name: the one saved in the list, else Fluidd's, else Mainsail's, else the host.
+//   Spoolman Locations written under any of those names land in the same column.
+// - lanes: AFC's lane list when AFC runs (lane1.., E0.. on the U1). Without AFC,
+//   Moonraker's lane_data, minus what AFC leaves behind when it is removed
+//   (T<n> records next to laneN ones, and blank T<n> records). Neither: one
+//   spool holder, Location = the printer's name.
+// Old lanes from Spoolman's own lists are dropped; one only shows while a spool
+// still sits in it, marked as not on the printer.
+const WS_PRINTERS = "workshop.printers";
+function wsPrinters() {
+  try { const v = JSON.parse(localStorage.getItem(WS_PRINTERS)); return Array.isArray(v) ? v.filter(p => p && typeof p.url === "string" && p.url) : []; }
+  catch { return []; }
+}
+let PINFO = load("printers", {});   // url -> {name, aliases, lanes, at}; last good read, for printers that are off
+const POFF = new Set();             // urls whose last read failed
+async function mrGet(base, path, ms = 4000) {
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const r = await fetch(base + path, {signal: ctrl.signal});
+    if (!r.ok) throw new Error(String(r.status));
+    return (await r.json()).result;
+  } finally { clearTimeout(timer); }
+}
+const blankLane = v => !(Number.isInteger(v.spool_id) && v.spool_id > 0) && !/^#?[0-9a-f]{6}/i.test(String(v.color || ""))
+  && !String(v.material || "").trim() && !String(v.name || "").trim() && !v.scan_time;
+async function printerInfo(p) {
+  const base = p.url.replace(/\/+$/, "");
+  let host = ""; try { host = new URL(base).hostname; } catch {}
+  const soft = pr => pr.catch(() => null), txt = r => typeof (r && r.value) === "string" ? r.value.trim() : "";
+  const [fl, ms, objs] = await Promise.all([
+    soft(mrGet(base, "/server/database/item?namespace=fluidd&key=uiSettings.general.instanceName")),
+    soft(mrGet(base, "/server/database/item?namespace=mainsail&key=general.printername")),
+    mrGet(base, "/printer/objects/list"),          // fails = printer off
+  ]);
+  const fluidd = txt(fl), mainsail = txt(ms), saved = (p.name || "").trim();
+  let lanes;
+  const afc = (objs.objects || []).filter(o => o.startsWith("AFC_lane "));
+  if (afc.length) {
+    const st = await mrGet(base, "/printer/objects/query?AFC=lanes");
+    lanes = ((st.status.AFC || {}).lanes || []).map(String);
+    if (!lanes.length) lanes = afc.map(o => o.slice(9));   // older AFC: config order
+  } else {
+    let db = null;
+    try { db = await mrGet(base, "/server/database/item?namespace=lane_data"); }
+    catch (e) { if (e.message !== "404") throw e; }      // 404: nothing writes lane_data here
+    let ent = Object.entries((db && db.value) || {}).filter(([, v]) => v && typeof v === "object" && ("lane" in v || "spool_id" in v));
+    if (ent.some(([k]) => /^lane\d+$/i.test(k))) ent = ent.filter(([k]) => !/^T\d+$/.test(k));
+    ent = ent.filter(([k, v]) => !(/^T\d+$/.test(k) && blankLane(v)));
+    const keys = new Map();
+    for (const [k, v] of ent) {
+      const n = /^\d+$/.test(String(v.lane)) ? +v.lane : null;
+      const key = n === null ? k : `lane${n + 1}`;
+      if (!keys.has(key)) keys.set(key, n === null ? 1e9 : n);
+    }
+    lanes = [...keys].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0], undefined, {numeric: true})).map(x => x[0]);
+  }
+  return {name: saved || fluidd || mainsail || host, aliases: [...new Set([saved, fluidd, mainsail, host].filter(Boolean))], lanes, at: Date.now()};
+}
+async function loadPrinters() {
+  const list = wsPrinters();
+  await Promise.all(list.map(async p => {
+    try { PINFO[p.url] = await printerInfo(p); POFF.delete(p.url); }
+    catch { POFF.add(p.url); }
+  }));
+  for (const u of Object.keys(PINFO)) if (!list.some(p => p.url === u)) delete PINFO[u];
+  save("printers", PINFO);
+}
+// The printers to show, each {name, aliases, lanes (null = not known), off}
+function knownPrinters() {
+  return wsPrinters().map(p => {
+    const i = PINFO[p.url];
+    if (i) return {...i, name: (p.name || "").trim() || i.name, off: POFF.has(p.url)};
+    let host = ""; try { host = new URL(p.url).hostname; } catch {}
+    const name = (p.name || "").trim() || host;
+    return {name, aliases: [...new Set([name, host].filter(Boolean))], lanes: null, off: true};
+  }).filter(k => k.name);
+}
+window.addEventListener("storage", e => { if (e.key === WS_PRINTERS && DASH) loadDash(true); });
+
+// ------------------------------------------------------------------ dashboard
+// A location "<printer> <lane|T|E|slot|tool><n>" is a printer lane; every other
+// location is listed in the side column with Unassigned. Spoolman's own
+// dashboard_groups setting adds lanes that hold no spool right now, and gaps in
+// a printer's lane numbers are filled so each printer shows a full set.
+let DASH = null;                 // {spools, groups, at}
+let UNQ = "";                    // Unassigned panel's own filter
+const DS = Object.assign({hideEmpty: false, order: [], sideCollapsed: false}, load("dash", {}));   // order: printer names, drag a column header to change
+const LANE_RE = /^(.*\S)\s+(lane|t|e|slot|tool)\s*(\d+)$/i;
+function spoolHex(s) {
+  const f = s.filament || {};
+  if (f.multi_color_hexes) {
+    const c = f.multi_color_hexes.split(",").map(h => "#" + h.trim().replace(/^#/, ""));
+    return f.multi_color_direction === "longitudinal" ? `linear-gradient(90deg, ${c.join(",")})` : `linear-gradient(180deg, ${c.join(",")})`;
+  }
+  return f.color_hex ? "#" + f.color_hex.replace(/^#/, "") : "transparent";
+}
+function ago(iso) {
+  if (!iso) return "";
+  const m = (Date.now() - Date.parse(iso.endsWith("Z") ? iso : iso + "Z")) / 60000;
+  return m < 60 ? `${Math.max(1, Math.round(m))} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`;
+}
+function spoolCard(s) {
+  const f = s.filament || {}, v = f.vendor ? f.vendor.name + " " : "";
+  const rem = s.remaining_weight, tot = s.initial_weight ?? f.weight;
+  const pct = rem != null && tot ? Math.max(0, Math.min(100, rem / tot * 100)) : null;
+  const meta = [f.material, rem != null ? `${Math.round(rem)} g${tot ? " / " + Math.round(tot) + " g" : ""}` : "", ago(s.last_used)].filter(Boolean).join(" · ");
+  return `<div class="sp" draggable="true" data-id="${s.id}" title="${esc(`#${s.id} ${v}${f.name || ""}`)}">
+    <div class="sw" style="background:${esc(spoolHex(s))}"></div>
+    <div class="tx"><div class="nm"><span class="id">#${s.id}</span> ${esc(v + (f.name || ""))}</div>
+    <div class="mt">${esc(meta)}</div>${pct == null ? "" : `<div class="bar2"><i class="${pct < 15 ? "low" : ""}" style="width:${pct.toFixed(0)}%"></i></div>`}</div></div>`;
+}
+function dashMatch(s, q) {
+  if (!q) return true;
+  const f = s.filament || {};
+  const hay = ["#" + s.id, f.name, f.material, f.vendor && f.vendor.name, f.color_hex, s.location].join(" ").toLowerCase();
+  return q.split(/\s+/).every(w => hay.includes(w));   // every word, any order
+}
+function renderDash() {
+  if (!DASH) return;
+  const q = $("dashQ").value.trim().toLowerCase();
+  // Printers from Pegboard's list: any of their names (Fluidd, Mainsail, host)
+  // in a Location means that printer, written back under the one shown.
+  const known = knownPrinters(), byAlias = new Map();
+  for (const k of known) for (const a of k.aliases.concat(k.name)) if (!byAlias.has(a.toLowerCase())) byAlias.set(a.toLowerCase(), k);
+  // Location -> {k, key, loc}: the known printer, its lane ("" = no lane) and the Location to write
+  const canon = loc => {
+    const m = LANE_RE.exec(loc), k = byAlias.get((m ? m[1] : loc).toLowerCase());
+    if (!k) return null;
+    if (!m) return {k, key: "", loc: k.name};
+    const key = (k.lanes || []).find(x => x.toLowerCase() === (m[2] + m[3]).toLowerCase()) || m[2] + m[3];
+    return {k, key, loc: `${k.name} ${key}`};
+  };
+  const byLoc = new Map(), oldNames = new Map();   // printer name -> spools whose Location uses another name
+  for (const s of DASH.spools) {
+    const c = s.location ? canon(s.location) : null, k = c ? c.loc : s.location || "";
+    if (c && s.location !== c.loc) { if (!oldNames.has(c.k.name)) oldNames.set(c.k.name, []); oldNames.get(c.k.name).push({s, loc: c.loc}); }
+    if (!byLoc.has(k)) byLoc.set(k, []); byLoc.get(k).push(s);
+  }
+  const laneLabel = key => { const m = /^([a-z]+)(\d+)$/i.exec(key); return !m ? key : m[1].length > 1 ? m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() + " " + m[2] : m[1].toUpperCase() + m[2]; };
+  const printers = new Map(), other = new Set();   // name -> Map(loc -> {loc, label, kind, n, ord, stale})
+  for (const k of known) {
+    const lanes = new Map();
+    (k.lanes || []).forEach((key, i) => lanes.set(`${k.name} ${key}`, {loc: `${k.name} ${key}`, label: laneLabel(key), ord: i}));
+    if (k.lanes && !k.lanes.length) lanes.set(k.name, {loc: k.name, label: "Spool", ord: -1});
+    printers.set(k.name, lanes);
+  }
+  for (const loc of new Set([...DASH.groups, ...byLoc.keys()])) {
+    if (!loc) continue;
+    const c = canon(loc);
+    if (c) {
+      const lanes = printers.get(c.k.name);
+      if (lanes.has(c.loc)) continue;
+      if (c.k.lanes) {     // the printer has no such lane: only show it while a spool is in it
+        if ((byLoc.get(c.loc) || []).length) lanes.set(c.loc, {loc: c.loc, label: c.key ? laneLabel(c.key) : "Spool", ord: c.key ? 1e9 : -1, stale: true});
+        continue;
+      }
+      const m = LANE_RE.exec(loc);   // lanes not read from the printer (it is off): as Spoolman has them
+      lanes.set(c.loc, m ? {loc: c.loc, label: laneLabel(c.key), kind: m[2].toLowerCase(), n: +m[3]} : {loc: c.loc, label: "Spool", ord: -1});
+      continue;
+    }
+    const m = LANE_RE.exec(loc);
+    if (!m) { other.add(loc); continue; }
+    if (!printers.has(m[1])) printers.set(m[1], new Map());
+    printers.get(m[1]).set(loc, {loc, label: laneLabel(m[2] + m[3]), kind: m[2], n: +m[3]});
+  }
+  for (const [name, lanes] of printers) {      // fill number gaps per lane kind (lanes Spoolman knows, not the printer)
+    const kinds = new Map();
+    for (const l of lanes.values()) if (l.kind) { const k = kinds.get(l.kind) || []; k.push(l.n); kinds.set(l.kind, k); }
+    for (const [kind, ns] of kinds)
+      for (let n = Math.min(...ns); n <= Math.max(...ns); n++) {
+        const loc = `${name} ${kind}${n}`;
+        if (!lanes.has(loc)) lanes.set(loc, {loc, label: laneLabel(kind + n), kind, n});
+      }
+  }
+  const lane = l => {
+    const sp = (byLoc.get(l.loc) || []).filter(s => dashMatch(s, q));
+    if (DS.hideEmpty && !sp.length) return "";
+    return `<div class="lane${l.stale ? " stale" : ""}" data-loc="${esc(l.loc)}"><div class="ln"><span>${esc(l.label)}</span>${l.stale ? '<span class="loc" title="The printer has no such lane now. Drag the spool to a lane or to Unassigned.">not on printer</span>' : ""}</div>
+      ${sp.length ? sp.map(spoolCard).join("") : '<div class="none">empty</div>'}</div>`;
+  };
+  const kOf = new Map(known.map(k => [k.name, k]));
+  const rank = n => { const names = kOf.has(n) ? [n, ...kOf.get(n).aliases] : [n]; const i = Math.min(...names.map(x => { const j = DS.order.indexOf(x); return j < 0 ? Infinity : j; })); return i; };
+  const names = [...printers.keys()].filter(n => printers.get(n).size).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, undefined, {numeric: true}));
+  const lsort = (a, b) => (a.ord ?? 0) - (b.ord ?? 0) || String(a.kind || "").localeCompare(String(b.kind || "")) || (a.n ?? 0) - (b.n ?? 0) || a.loc.localeCompare(b.loc, undefined, {numeric: true});
+  $("dashPrinters").innerHTML = names.length ? names.map(name => {
+    const lanes = [...printers.get(name).values()].sort(lsort);
+    const used = lanes.filter(l => (byLoc.get(l.loc) || []).length).length, k = kOf.get(name), old = oldNames.get(name) || [];
+    const fix = old.length ? `<button class="fixnames" data-printer="${esc(name)}" title="${esc(`Spoolman still has ${old.length === 1 ? "this spool" : "these spools"} under another name for this printer:\n${old.map(o => `#${o.s.id} ${o.s.location}`).join("\n")}\nClick to set ${old.length === 1 ? "it" : "them"} to “${name} …”.`)}">${old.length} old name${old.length === 1 ? "" : "s"}</button>` : "";
+    const off = k && k.off ? `<span class="off" title="${esc(k.lanes ? "Couldn't reach the printer: lanes as last read" : "Couldn't reach the printer: lanes as Spoolman has them")}">offline</span>` : "";
+    return `<div class="dash-col" data-printer="${esc(name)}"><h2 draggable="true" title="Drag to reorder printers"><span class="grip">⠿</span>${esc(name)}${off}<span class="c">${used}/${lanes.length} loaded</span>${fix}</h2>${lanes.map(lane).join("")}</div>`;
+  }).join("") : '<div class="empty-state"><h2>No printer lanes</h2><p>Give spools a location like <code>Printer lane1</code>, <code>Printer T0</code> or <code>Printer E2</code>.</p></div>';
+  RENAMES = oldNames;
+  $("dashSide").classList.toggle("collapsed", DS.sideCollapsed);
+  const uq = UNQ.trim().toLowerCase();
+  const side = l => {
+    const sp = (byLoc.get(l) || []).filter(s => dashMatch(s, q) && (l || dashMatch(s, uq)));
+    return `<div class="dash-col" style="margin-bottom:12px"><h2>${esc(l || "Unassigned")}<span class="c">${sp.length} spool${sp.length === 1 ? "" : "s"}</span>${l ? "" : '<button class="side-tog" title="Collapse to the right">»</button>'}</h2>
+      ${l ? "" : `<input type="search" class="unq" id="dashUnQ" placeholder="Search unassigned…" value="${esc(UNQ)}">`}
+      <div class="lane" data-loc="${esc(l)}">${sp.length ? sp.map(spoolCard).join("") : '<div class="none">drop spools here</div>'}</div></div>`;
+  };
+  // The side panel is rebuilt on every render (typing, auto refresh): keep the search box's focus and caret.
+  const fx = document.activeElement && document.activeElement.id === "dashUnQ" ? [$("dashUnQ").selectionStart, $("dashUnQ").selectionEnd] : null;
+  // Collapsed: a thin strip that still takes drops (spool → Unassigned).
+  const nUn = (byLoc.get("") || []).length;
+  $("dashSide").innerHTML = DS.sideCollapsed
+    ? `<div class="lane side-strip" data-loc="" title="Show Unassigned (drop a spool here to unassign it)"><button class="side-tog">«</button><span class="vt">Unassigned <span class="c">${nUn}</span></span></div>`
+    : side("") + [...other].sort().map(side).join("");
+  if (fx && $("dashUnQ")) { $("dashUnQ").focus(); $("dashUnQ").setSelectionRange(...fx); }
+  const n = DASH.spools.length, onp = DASH.spools.filter(s => s.location && (canon(s.location) || LANE_RE.test(s.location))).length;
+  status(`${n} spools · ${onp} on printers · loaded ${DASH.at.slice(11, 19)}`);
+}
+async function loadDash(quiet) {
+  if (needUrl()) return;
+  $("btnDash").disabled = true;
+  try {
+    if (!quiet) status("Loading spools…");
+    const [spools, settings] = await Promise.all([getJSON(api("/api/v1/spool")), getJSON(api("/api/v1/setting/")).catch(() => ({})), loadPrinters()]);
+    let groups = [];
+    try { groups = JSON.parse(settings.dashboard_groups.value).location || []; } catch {}
+    try { groups = groups.concat(JSON.parse(settings.locations.value) || []); } catch {}
+    DASH = {spools, groups, at: new Date().toISOString().slice(0, 19)};
+    renderDash();
+  } catch (e) {
+    console.error(e);
+    status(`Failed: ${e.message}${e instanceof TypeError ? " (network/CORS: check the Spoolman address" + (location.protocol === "https:" ? " and the note above" : "") + ")" : ""}`, true);
+  } finally {
+    $("btnDash").disabled = false;
+  }
+}
+async function moveSpool(id, loc) {
+  const s = DASH.spools.find(x => x.id === id);
+  if (!s || (s.location || "") === loc) return;
+  const old = s.location;
+  s.location = loc; renderDash();
+  try {
+    await patchJSON(api(`/api/v1/spool/${id}`), {location: loc});
+    status(`#${id} → ${loc || "Unassigned"}`);
+    if (!(+S.dashRefresh > 0)) loadDash(true);
+  } catch (e) {
+    s.location = old; renderDash();
+    status(`Move failed: ${e.message}`, true);
+  }
+}
+// "N old names": set those spools' Locations to the name the column shows
+let RENAMES = new Map();
+$("dashPrinters").addEventListener("click", async ev => {
+  const b = ev.target.closest(".fixnames"); if (!b) return;
+  const list = RENAMES.get(b.dataset.printer) || [];
+  b.disabled = true;
+  let done = 0;
+  for (const {s, loc} of list) {
+    try { await patchJSON(api(`/api/v1/spool/${s.id}`), {location: loc}); s.location = loc; done++; }
+    catch (e) { status(`#${s.id}: ${e.message}`, true); }
+  }
+  if (done) status(`${done} spool Location${done === 1 ? "" : "s"} renamed to ${b.dataset.printer}`);
+  renderDash();
+});
+let DRAG = null, DRAGP = null;
+function clearColMarks() { for (const o of document.querySelectorAll(".dash-col.before, .dash-col.after")) o.classList.remove("before", "after"); }
+$("dashPrinters").addEventListener("dragstart", ev => {
+  const h = ev.target.closest && ev.target.closest(".dash-col > h2"); if (!h) return;
+  const col = h.parentElement;
+  DRAGP = col.dataset.printer; col.classList.add("dragging");
+  ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", DRAGP);
+  ev.dataTransfer.setDragImage(col, 20, 20);
+});
+$("dashPrinters").addEventListener("dragover", ev => {
+  if (DRAGP == null) return;
+  const col = ev.target.closest(".dash-col[data-printer]"); if (!col) return;
+  ev.preventDefault(); ev.dataTransfer.dropEffect = "move";
+  const r = col.getBoundingClientRect(), after = ev.clientX > r.left + r.width / 2;
+  clearColMarks();
+  if (col.dataset.printer !== DRAGP) col.classList.add(after ? "after" : "before");
+});
+$("dashPrinters").addEventListener("drop", ev => {
+  if (DRAGP == null) return;
+  const col = ev.target.closest(".dash-col[data-printer]"); if (!col) return;
+  ev.preventDefault();
+  const target = col.dataset.printer, after = col.classList.contains("after");
+  clearColMarks();
+  if (target === DRAGP) return;
+  const names = [...document.querySelectorAll("#dashPrinters .dash-col[data-printer]")].map(c => c.dataset.printer).filter(n => n !== DRAGP);
+  names.splice(names.indexOf(target) + (after ? 1 : 0), 0, DRAGP);
+  DS.order = names; save("dash", DS); renderDash();
+});
+$("dashPrinters").addEventListener("dragend", () => {
+  for (const c of document.querySelectorAll(".dash-col.dragging")) c.classList.remove("dragging");
+  clearColMarks(); DRAGP = null;
+});
+$("viewDash").addEventListener("dragstart", ev => {
+  if (DRAGP != null) return;
+  const c = ev.target.closest(".sp"); if (!c) return;
+  DRAG = +c.dataset.id; c.classList.add("dragging");
+  ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", String(DRAG));
+});
+$("viewDash").addEventListener("dragend", ev => { const c = ev.target.closest(".sp"); if (c) c.classList.remove("dragging"); DRAG = null; });
+$("viewDash").addEventListener("dragover", ev => {
+  const l = ev.target.closest(".lane"); if (!l || DRAG == null) return;
+  ev.preventDefault(); ev.dataTransfer.dropEffect = "move";
+  for (const o of document.querySelectorAll(".lane.over")) if (o !== l) o.classList.remove("over");
+  l.classList.add("over");
+});
+$("viewDash").addEventListener("dragleave", ev => { const l = ev.target.closest(".lane"); if (l && !l.contains(ev.relatedTarget)) l.classList.remove("over"); });
+$("viewDash").addEventListener("drop", ev => {
+  const l = ev.target.closest(".lane"); if (!l || DRAG == null) return;
+  ev.preventDefault(); l.classList.remove("over");
+  moveSpool(DRAG, l.dataset.loc);
+});
+$("btnDash").onclick = () => loadDash();
+$("dashSide").addEventListener("input", ev => { if (ev.target.id === "dashUnQ") { UNQ = ev.target.value; renderDash(); } });
+$("dashSide").addEventListener("click", ev => {
+  if (!ev.target.closest(".side-tog, .side-strip")) return;
+  DS.sideCollapsed = !DS.sideCollapsed; save("dash", DS); renderDash();
+});
+$("dashQ").oninput = renderDash;
+$("dashEmpty").checked = DS.hideEmpty;
+$("dashEmpty").onchange = () => { DS.hideEmpty = $("dashEmpty").checked; save("dash", DS); renderDash(); };
+// Keep the board current while it is on screen; skip while dragging.
+let DASH_TIMER = null;
+function dashTimer() {
+  clearInterval(DASH_TIMER); DASH_TIMER = null;
+  const sec = +S.dashRefresh;
+  if (sec > 0) DASH_TIMER = setInterval(() => {
+    if (document.body.dataset.tab === "dash" && !document.hidden && DRAG == null && DRAGP == null) loadDash(true);
+  }, Math.max(5, sec) * 1000);
+}
+dashTimer();
+
+// ------------------------------------------------------------------ Spoolman address, HTTPS note, footer
+function needUrl() {
+  const none = !S.url;
+  $("welcome").hidden = !none;
+  for (const id of ["viewDash", "viewStatus", "main"]) $(id).style.display = none ? "none" : "";
+  for (const id of ["btnDash", "btnStatus", "btnMatch"]) $(id).disabled = none;
+  if (!none) return false;
+  $("welcome").innerHTML = `<h2>Where is your Spoolman?</h2>
+    <p>Spool Rack shows your <a href="https://github.com/Donkie/Spoolman" target="_blank" rel="noopener">Spoolman</a> spools by printer and lane.
+      Enter Spoolman's address, for example <code>http://192.168.1.20:7912</code>${EMBEDDED ? " (it's also under <b>Printers…</b> in Pegboard's top bar)" : ""}.</p>
+    <div class="row"><input id="wUrl" placeholder="http://192.168.1.20:7912"><button class="primary" id="wGo">Connect</button></div>
+    <p class="muted">Lanes come from each spool's <b>Location</b> in Spoolman: <code>&lt;printer&gt; lane1</code>, <code>T0</code>, <code>slot2</code>…
+      (LaneTag, PrintWarden's Sync and AFC write them this way). Spools without a printer location wait in the <b>Unassigned</b> column.</p>`;
+  const go = () => { const u = normUrl($("wUrl").value); if (!u) return; setSpoolman(u); };
+  $("wGo").onclick = go;
+  $("wUrl").onkeydown = (e) => { if (e.key === "Enter") go(); };
+  status("");
+  return true;
+}
+function setSpoolman(u) {
+  u = normUrl(u);
+  if (u === S.url) return;
+  S.url = u; save("settings", S); setWsSpoolman(u);
+  DASH = null; STDATA = null;
+  if (needUrl()) return;
+  setTab(document.body.dataset.tab || "dash");
+}
+// Pegboard's Printers… (or another tool) changed the address
+window.addEventListener("storage", (e) => { if (e.key === WS_SPOOLMAN) { const u = wsSpoolman(); if (u && u !== S.url) setSpoolman(u); } });
+
+if (location.protocol === "https:") {
+  const o = esc(location.origin);
+  $("httpsNote").hidden = !!localStorage.getItem("workshop.httpsNoteClosed");  // closed once = closed in every Workshop tool
+  $("httpsNote").innerHTML = `This page runs on <code>${o}</code> over HTTPS, so it can reach your Spoolman only in <b>Chrome or Edge 142 or newer</b>: allow <b>local network access</b> when the browser asks.
+    Spoolman must also allow this site: set <code>SPOOLMAN_CORS_ORIGIN=${o}</code> (or <code>*</code>) in Spoolman's environment (<code>.env</code> or docker-compose) and restart it.
+    Other browsers: <a href="index.html" download="spool-rack.html">download this page</a> and open it from a web server on your own network.
+    <button type="button" class="hn-close" title="Hide this note">✕</button>`;
+  $("httpsNote").querySelector(".hn-close").onclick = () => { try { localStorage.setItem("workshop.httpsNoteClosed", "1"); } catch {} $("httpsNote").hidden = true; measure(); };
+}
+function setFooterSmall(small) {
+  $("siteFooter").classList.toggle("small", small); save("footerSmall", small);
+  $("btnFold").textContent = small ? "▴" : "▾";
+  $("btnFold").title = small ? "Show the whole footer" : "Shrink the footer to one line";
+}
+$("btnFold").onclick = () => setFooterSmall(!$("siteFooter").classList.contains("small"));
+setFooterSmall(load("footerSmall", false));
+
+function setTab(tab, initial) {
+  document.body.dataset.tab = tab;
+  for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", b.dataset.tab === tab);
+  history.replaceState(null, "", tab === "dash" ? location.pathname + location.search : "#" + (tab === "std" ? "tidy" : "checkup"));
+  if (tab === "dash") { if (!DASH) loadDash(); else if (!initial) renderDash(); }
+  else if (tab === "status" && !STDATA) loadStatus();
+  else if (tab === "status" && !initial) renderStatus();
+  else if (tab === "std" && !initial) status(DOC ? `${DOC.filaments.length} filaments` : "");
+  measure();
+}
+document.querySelector(".tabs").addEventListener("click", ev => { const b = ev.target.closest("button[data-tab]"); if (b) setTab(b.dataset.tab); });
+
+// ------------------------------------------------------------------ settings dialog
+const SF = {sUrl: "url", sFmt: "nameFormat", sPrefer: "prefer", sMargin: "margin", sAuto: "auto", sMin: "minScore", sTop: "top", sOfd: "ofdUrl", sMeasured: "measuredHex", sDashRefresh: "dashRefresh", sTheme: "theme"};
+let DASH_URL_BEFORE = "";
+$("btnSettings").onclick = () => { DASH_URL_BEFORE = S.url; for (const [id, k] of Object.entries(SF)) $(id).value = S[k]; $("dlgSettings").showModal(); };
+$("sCancel").onclick = () => $("dlgSettings").close();
+$("sSave").onclick = () => {
+  for (const [id, k] of Object.entries(SF)) {
+    const v = $(id).value.trim();
+    S[k] = typeof DEFAULTS[k] === "number" ? (v === "" || isNaN(+v) ? DEFAULTS[k] : +v) : (v || DEFAULTS[k]);
+  }
+  if (S.dashRefresh < 0) S.dashRefresh = 0;
+  const newUrl = normUrl(S.url); S.url = DASH_URL_BEFORE;
+  save("settings", S); applyTheme(); dashTimer();
+  setSpoolman(newUrl);
+  $("dlgSettings").close();
+  status("Settings saved" + (DOC ? " — Load & match to apply them" : ""));
+};
+$("btnMatch").onclick = runMatch;
+if (THREEDFP) status(`3DFP export loaded: ${THREEDFP.name}`);
+const startTab = /^#(checkup|status)$/.test(location.hash) ? "status" : /^#(tidy|standardize)$/.test(location.hash) ? "std" : "dash";
+document.body.dataset.tab = startTab;
+if (!needUrl()) setTab(startTab, true);
+</script>
+</body>
+</html>

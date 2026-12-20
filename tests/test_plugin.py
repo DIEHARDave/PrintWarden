@@ -494,3 +494,40 @@ def test_alert_stays_on_the_console_without_a_screen():
     d = screen_detector({"version": "0.1.0", "screen": "helixscreen"}, fail=True)
     assert asyncio.run(d.to_screen("warning", "Possible print failure", "x",
                                    0xE8A33D, paused=False)) is False
+
+
+def test_pegboard_front_page(tmp_path):
+    """/ opens Pegboard; the full page is at /monitor/ with <base href="/">;
+    the tools are served at their site paths; Lite goes to /monitor/."""
+    from printwarden import web as pwweb
+    cfg = config.Config(printers=[], settings_file=tmp_path / "s.json")
+    sup = types.SimpleNamespace(cfg=cfg)
+
+    async def run():
+        app = web.Application()
+        app["sup"] = sup
+        app.add_routes([web.get("/", pwweb.front), web.get("/monitor", pwweb.to_monitor),
+                        web.get("/monitor/", pwweb.monitor), web.get("/tools/{tool}", pwweb.tool_page),
+                        web.get("/tools/{tool}/", pwweb.tool_page)])
+        out = {}
+        async with TestClient(TestServer(app)) as client:
+            for path in ("/", "/?x=1", "/monitor", "/tools/pegboard", "/tools/printwarden-lite/?embed", "/tools/nope/"):
+                r = await client.get(path, allow_redirects=False)
+                out[path] = (r.status, r.headers.get("Location"))
+            for t in pwweb.TOOL_PAGES:
+                r = await client.get(f"/tools/{t}/")
+                out[t] = (r.status, "<!doctype html" in (await r.text()).lower())
+            r = await client.get("/monitor/")
+            out["monitor"] = '<base href="/">' in await r.text()
+        return out
+
+    out = asyncio.run(run())
+    assert out["/"] == (302, "/tools/pegboard/")
+    assert out["/?x=1"] == (302, "/tools/pegboard/?x=1")
+    assert out["/monitor"] == (302, "/monitor/")
+    assert out["/tools/pegboard"] == (302, "/tools/pegboard/")
+    assert out["/tools/printwarden-lite/?embed"] == (302, "/monitor/?embed")
+    assert out["/tools/nope/"][0] == 404
+    for t in pwweb.TOOL_PAGES:
+        assert out[t] == (200, True), t
+    assert out["monitor"] is True

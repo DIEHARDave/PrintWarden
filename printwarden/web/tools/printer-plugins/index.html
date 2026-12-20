@@ -1,0 +1,1446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printer Plugins Manager</title>
+<!-- docs/logo/web/favicon.svg, base64; light/dark mark follows the color scheme -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQwIDQyIDMyMCAzMjAiPg0KPHRpdGxlPlByaW50ZXIgUGx1Z2lucyBNYW5hZ2VyPC90aXRsZT4NCjxzdHlsZT4uZHtkaXNwbGF5Om5vbmV9QG1lZGlhIChwcmVmZXJzLWNvbG9yLXNjaGVtZTogZGFyayl7Lmx7ZGlzcGxheTpub25lfS5ke2Rpc3BsYXk6aW5saW5lfX08L3N0eWxlPg0KPGcgY2xhc3M9ImwiPjxnIGlkPSJwcmludGVyLXBsdWdpbnMtbWFyayI+DQo8cmVjdCBpZD0iZnJhbWUiIHg9IjU2IiB5PSI2NCIgd2lkdGg9IjI4OCIgaGVpZ2h0PSIyODIiIHJ4PSIyMiIgZmlsbD0iIzNhNGU2MyIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjE0Ii8+DQo8cmVjdCBpZD0idm9sdW1lIiB4PSI4MCIgeT0iMTA0IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE5NiIgcng9IjEwIiBmaWxsPSIjMTIyMDJlIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iOC40Ii8+DQo8cmVjdCBpZD0iZ2FudHJ5IiB4PSI1NiIgeT0iNjQiIHdpZHRoPSIyODgiIGhlaWdodD0iMzQiIHJ4PSIxNCIgZmlsbD0iIzI0MzI0MSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjE0Ii8+DQo8cmVjdCBpZD0iYmVkIiB4PSI5NiIgeT0iMjc2IiB3aWR0aD0iMjA4IiBoZWlnaHQ9IjE0IiByeD0iNCIgZmlsbD0iIzVhNzE4OSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjUuNiIvPg0KPHBhdGggaWQ9InBpZWNlIiBkPSJNMTAwIDE0NEgxNDkuNUEyNS41IDI1LjUgMCAxIDEgMjAwLjUgMTQ0SDI1MFYxOTMuNUEyNS41IDI1LjUgMCAxIDEgMjUwIDI0NC41VjI5NEgxMDBaIiBmaWxsPSIjMmI4ZmUwIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTEuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KPGcgaWQ9InRvZ2dsZSI+PHJlY3QgeD0iMTIzLjI1IiB5PSIxOTgiIHdpZHRoPSIxMDMuNSIgaGVpZ2h0PSI1MS43NSIgcng9IjI1Ljg3IiBmaWxsPSIjM2VjZjZlIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iOS44Ii8+PGNpcmNsZSBjeD0iMjAwLjg4IiBjeT0iMjIzLjg4IiByPSIxMy4xMyIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjcuODQiLz48L2c+DQo8cmVjdCBpZD0iY2FycmlhZ2UiIHg9IjE0OSIgeT0iNTgiIHdpZHRoPSI1MiIgaGVpZ2h0PSI0NiIgcng9IjkiIGZpbGw9IiMyYjhmZTAiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIxMS4yIi8+DQo8ZyBpZD0iaG90ZW5kIj48cmVjdCB4PSIxNTMiIHk9IjEwOCIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI0LjIiIHJ4PSI0LjQiIGZpbGw9IiNlZWYyZjYiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI4LjQiLz48cGF0aCBkPSJNMTYxLjggMTMyLjJIMTg4LjJMMTc5LjQgMTQ5LjhIMTcwLjZaIiBmaWxsPSIjZjJiNjMyIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iOC40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPg0KPC9nPjwvZz4NCjxnIGNsYXNzPSJkIj48ZyBpZD0icHJpbnRlci1wbHVnaW5zLW1hcmsiPg0KPHJlY3QgaWQ9ImZyYW1lIiB4PSI1NiIgeT0iNjQiIHdpZHRoPSIyODgiIGhlaWdodD0iMjgyIiByeD0iMjIiIGZpbGw9IiMzYTRlNjMiIHN0cm9rZT0iIzc1OTBhZCIgc3Ryb2tlLXdpZHRoPSIxNCIvPg0KPHJlY3QgaWQ9InZvbHVtZSIgeD0iODAiIHk9IjEwNCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIxOTYiIHJ4PSIxMCIgZmlsbD0iIzEyMjAyZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjguNCIvPg0KPHJlY3QgaWQ9ImdhbnRyeSIgeD0iNTYiIHk9IjY0IiB3aWR0aD0iMjg4IiBoZWlnaHQ9IjM0IiByeD0iMTQiIGZpbGw9IiMyNDMyNDEiIHN0cm9rZT0iIzc1OTBhZCIgc3Ryb2tlLXdpZHRoPSIxNCIvPg0KPHJlY3QgaWQ9ImJlZCIgeD0iOTYiIHk9IjI3NiIgd2lkdGg9IjIwOCIgaGVpZ2h0PSIxNCIgcng9IjQiIGZpbGw9IiM1YTcxODkiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI1LjYiLz4NCjxwYXRoIGlkPSJwaWVjZSIgZD0iTTEwMCAxNDRIMTQ5LjVBMjUuNSAyNS41IDAgMSAxIDIwMC41IDE0NEgyNTBWMTkzLjVBMjUuNSAyNS41IDAgMSAxIDI1MCAyNDQuNVYyOTRIMTAwWiIgZmlsbD0iIzJiOGZlMCIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjExLjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4NCjxnIGlkPSJ0b2dnbGUiPjxyZWN0IHg9IjEyMy4yNSIgeT0iMTk4IiB3aWR0aD0iMTAzLjUiIGhlaWdodD0iNTEuNzUiIHJ4PSIyNS44NyIgZmlsbD0iIzNlY2Y2ZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjkuOCIvPjxjaXJjbGUgY3g9IjIwMC44OCIgY3k9IjIyMy44OCIgcj0iMTMuMTMiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI3Ljg0Ii8+PC9nPg0KPHJlY3QgaWQ9ImNhcnJpYWdlIiB4PSIxNDkiIHk9IjU4IiB3aWR0aD0iNTIiIGhlaWdodD0iNDYiIHJ4PSI5IiBmaWxsPSIjMmI4ZmUwIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTEuMiIvPg0KPGcgaWQ9ImhvdGVuZCI+PHJlY3QgeD0iMTUzIiB5PSIxMDgiIHdpZHRoPSI0NCIgaGVpZ2h0PSIyNC4yIiByeD0iNC40IiBmaWxsPSIjZWVmMmY2IiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iOC40Ii8+PHBhdGggZD0iTTE2MS44IDEzMi4ySDE4OC4yTDE3OS40IDE0OS44SDE3MC42WiIgZmlsbD0iI2YyYjYzMiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjguNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvZz4NCjwvZz48L2c+DQo8L3N2Zz4NCg==">
+<script>/* Inside Pegboard (?embed): its top bar has the logo, footer and shared buttons. */ if (/[?&]embed(=|&|$)/.test(location.search)) document.documentElement.classList.add("embed");</script>
+
+<style>
+:root { --bg: #14161a; --panel: #1d2026; --panel2: #252932; --line: #343a46; --text: #e6e8ec; --dim: #9aa1ad; --accent: #4ea1ff; --warn: #f0b429; --bad: #ef5350; --ok: #4caf50; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
+header { padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+header a.home { display: block; line-height: 0; border-radius: 4px; overflow: hidden; }
+header a.home img { display: block; }
+header a.home:hover { outline: 1px solid var(--accent); }
+header h1 { font-size: 16px; margin: 0 8px 0 0; }
+header h1.logo { line-height: 0; margin: 0 10px 0 0; }
+header h1.logo img { display: block; height: 34px; width: auto; }
+header .spacer { flex: 1; }
+button, select, input { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; }
+button { padding: 5px 10px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: #1f4f86; border-color: #2d6bb3; }
+a.btnlink { display: inline-block; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--text); text-decoration: none; }
+a.btnlink.primary { background: #1f4f86; border-color: #2d6bb3; }
+select, input { padding: 4px 6px; }
+main { flex: 1; padding: 14px 18px; }
+main > p { max-width: 900px; }
+.small { font-size: 12px; color: var(--dim); }
+code { font-size: 12px; }
+a { color: var(--accent); }
+.note { max-width: 900px; padding: 8px 12px; border-radius: 6px; background: var(--panel2); border-left: 3px solid var(--warn); margin: 8px 0; font-size: 13px; }
+.note[hidden] { display: none; }
+table.pl { width: 100%; max-width: 1100px; border-collapse: collapse; font-size: 13px; }
+table.pl th, table.pl td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+table.pl th { color: var(--dim); font-weight: 600; font-size: 12px; }
+table.pl td.ver { white-space: nowrap; }
+table.pl td.act { white-space: nowrap; text-align: right; }
+table.pl td.act button { margin-left: 4px; }
+table.pl .about { color: var(--dim); font-size: 12px; margin-top: 2px; }
+.badge { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 9px; background: var(--panel2); border: 1px solid var(--line); color: var(--dim); margin-left: 6px; }
+.badge.up { color: var(--warn); border-color: #7a6a3a; }
+.badge.ok { color: var(--ok); border-color: #2f6b33; }
+.embed header a.home, .embed #btnPrinters, .embed #btnAbout, .embed .site-footer { display: none !important; }
+a.gh { color: var(--accent); font-size: 12px; font-weight: 600; text-decoration: none; margin-left: 2px; }
+a.gh:hover { text-decoration: underline; }
+a.gh.new { color: var(--warn); }
+.tabs { display: flex; gap: 0; margin: 4px 0 10px; }
+.tabs button { border-radius: 0; }
+.tabs button:first-child { border-radius: 6px 0 0 6px; }
+.tabs button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+.tabs button.active { background: #1f4f86; border-color: #2d6bb3; }
+td.fold { cursor: pointer; user-select: none; }
+td.fold:hover { color: var(--accent); }
+td.fold .count { color: var(--dim); font-weight: 400; }
+td.sub { font-weight: 600; font-size: 13px; padding: 12px 6px 4px; border-bottom: 1px solid var(--line); border-left: 3px solid var(--accent); }
+td.sub .small { font-weight: 400; margin-left: 6px; }
+td.sect { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; padding-top: 14px; }
+.pane[hidden] { display: none; }
+#footer { display: flex; gap: 10px; align-items: flex-start; padding: 6px 16px; background: var(--panel); border-top: 1px solid var(--line); position: sticky; bottom: 0; }
+#footer[hidden] { display: none; }
+.site-footer { max-width: 1100px; margin: 28px 18px 18px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
+.site-footer p { margin: 6px 0; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0; }
+.site-footer a { color: var(--accent); }
+.site-footer .kofi img { display: block; margin: 8px 0; }
+.site-footer { position: relative; }
+.site-footer .fold { position: absolute; top: -1px; right: 0; transform: translateY(-100%); padding: 0 12px; font-size: 14px; line-height: 15px;
+  color: var(--dim); background: var(--bg); border: 1px solid var(--line); border-bottom-color: var(--bg); border-radius: 6px 6px 0 0; }
+.site-footer .fold:hover { color: var(--accent); }
+.site-footer .line { display: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+.site-footer.small { margin-top: 18px; padding-top: 6px; }
+.site-footer.small .full { display: none; }
+.site-footer.small .line { display: block; }
+#msgs { flex: 1; max-height: 120px; overflow-y: auto; }
+.msg { font-size: 12px; padding: 4px 8px; border-radius: 6px; margin: 2px 0; background: var(--panel2); white-space: pre-wrap; }
+.msg.bad { border-left: 3px solid var(--bad); } .msg.warn { border-left: 3px solid var(--warn); } .msg.ok { border-left: 3px solid var(--ok); }
+dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; max-width: 760px; width: 92vw; }
+dialog::backdrop { background: rgba(0,0,0,.6); }
+.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+table.plist { width: 100%; border-collapse: collapse; }
+table.plist td { padding: 3px; }
+table.plist input { width: 100%; }
+.pal { display: flex; justify-content: space-between; align-items: flex-start; padding: 4px 6px; border-radius: 6px; margin: 2px 0; background: var(--panel2); gap: 8px; }
+
+#httpsNote, .note#httpsNote { position: relative; padding-right: 34px; }
+#httpsNote .hn-close { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: inherit; cursor: pointer; font-size: 14px; padding: 2px 6px; }
+
+#dlgHttps { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--warn); background: rgba(240,180,41,.08); border-radius: 6px; font-size: 13px; }
+#dlgHttps[hidden] { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="https://projects.die-hard.net/" title="DIEHARDave's Workshop: more projects and tools"><img src="data:image/webp;base64,UklGRnAIAABXRUJQVlA4IGQIAABQJQCdASqgAEAAPmEqkUYkIqGhqBgMAIAMCUAY/Ep779CKRZ/Eg3s6xs+rnbT8876S/OZ6lLebq9S/F+F/hd84e33L4iL/KfvH+j4f/Ud6gXsD/I723mfmF+1Xzr/h8Yn1l81D/g8f35R7Af3gemV/s/4Lzv/SX/o/yfwD/zP+u/8r+7+2R66f259nX9wmOntcuEfb7rYa5Dc6u8pKXQNWZU0SiUNXB6tV/f5MWqjbnzNk3kFAu//Yi65KDyvGIdDgar67fkTM7Nx9+ndc0qsdCx5cDVuJno3hciHEjsmEyl/UnkPNPfPW+jxPS3M+IFFU5AT7pJdv36U2frconJ+PfaSBfyUdx2NSwMErnG0yJnZSHcl2BV5EW3Yf225z3GqS77lbKayL8+j6cWJdofKTR2wAAP7/Ow/qsDCzj5vPQqRxE/NQ0aKi17t/4gh/NDn9fhloePbQSzSFwhYd2XGGwhMHID8c3fBiGOV5hrNFLA8XnNROTGCAGENOtotksyULPKV7t3jxLrhAf0blJsXytDwwfpKDsZyHE+lmQdmVx63fuSEkcUwBiXC7kSjnNHJlvxp8gLZfajrjpH+bJPIFHyZmifYTr3x8avQ2854YsH5/d5uByWd9OfnrN3HFaLb/6HfquZBehKx2r5xhtT/kpmgs4Qfnl00gXNWxH688eznMGjMtYLpX8PU94dr5Kl0n0xrRSe38XfcEIH2chLP+9aboZ7loin7RBEGjOki5RJKzG+jovQR5aNrWqDedtIUwW1UwM/W1KqYVssRZNNxazJjzwria8fS30v331Q3uPmLuBWkGIrldnPqdAM+Kd8sVy/knB4+YWVrRT/+t1dljLrnuQLvSJz0qot4S+pEt+LX3qErBOfDEsZkGXx6e0XBLd2j26T8+YTkERVS+TyFfsWyIeetYmFUaq+j9aeXy55MEJCxzRWGZwE/hs+nndx4Qo75h0GuDEay3Ndd2Gq5VmX8Q2mLxdaTdQJeU0Sde9vqVcaVrusnnMr9TK03yu/48lXs+HPp8lcfdmOQfHd/DOuYxkuXVX69s5/X4IiMLopFI18RoHZtuaw2V09pEAqYI/mWg8fTDWancNGH2eI66hfzGpq0km5ZI4R8HqeyuoSkmYP80dPmlZDnSR3FkHe5IZ7A18BSkE87+LnTCRfGMNluMX/4mDnpSY4LhjE+suk+grpCyStJYf3Kw/PIO0N6ETNF8DpfkTzip6kEIOgxAfRHRsf3QvqVTMYQN/9b0hID2+2QD8cD/6awltWvBbfKM0LsKNwY8Ec2LHG9R4zi7/1WnDXZF+ijxl8HVEth1hFKHrXeWoa7l/rRySOPVyiOhn3GBuhT59zb9KvKObgfpXL6dTrIv2/qx/e9BQMrtEqMPORwUjX4EsMHT4bFaHEWMKbo2W8P0NQWDkXEtJXa4EVD/bjOrpNLYvcNSsxA5MhKDm6/t9bM0mLJObhLm+anGhoKhJQwEkOZ9qsiviVvfyunkG7JmWuOpG6B2pasbnO5wHMtevdWKU1DB2BYitbyA6fjk3GBF11T2xE+BRk1lvXOtvNmPt4AwcZufnQbQeQ3XipgW7ZyeekYO/T/s5r5nzSTLIapTBiUB4coIsDef2wSFYLoAxIXpx2OfPNwHa8G+l+WvYCoywfTH8hmufVgku2LgTcRkVWyvolRb9WDQ/55GLRHtS309ho5taeIFzdPye6fUxz1ebixDbx9/oEckO0y50bvcLJgtEK/022GvmpCBvetdGfN3m3hiHeYDTDlKNGSHAepc7UlVKtt3LAG6bSl1tq2J/5IXZ32oJKLkbWXkkEiJP1hxH7vWvH8boYDNB4AsDjzkNxFJAoOqtH0qWp/Hgg2L2wRekSydykW3dGq4a7X1Rpf2Wamrb8FBegNBQYDVJuJ1RFZ+Uib28iiRiWQUwlZmol/X+h0ecqhL4upenizgq89+54rkU412JxgUJG7CILi/AWqHi98gzvIsMIvPZA/ussGGciNxk3FeVdBuLBykTlT4uoZGbfnSKThQL/TO1viLtIXHRIsoKM0O8BkFqyl1YcnQ3ZaY/5dP5WBu+3Zx2B80CAeUVR2Z0niSCjUE6Tbg6H/PtQwFbz2jOS4REH33+PAsHHNkEZf1npXrCBZWVrWdX9ezFjGmixqoqrVeF/5D76xBqceo5CZj6CsrMfJoajC3oZBgLXkx8tmUYqucWOHlq+G6mkLUKe0QkOOAWJVU/v5BmBUEu8HQzfBhYTvjT90ewyF4C0gMyg2+nVhC0QO/DjMxnQrQ2irbIQ1dQOGu7BiA0Vo++p2h8nbi+xfi3PvbMO/fy4oiDuk3qTRLl5VmNlTfL4f6nbxfT4OsZn4N0dTb/upAJJjVOsayI399n5KvgF9v4C0txaAOs3KEZ9eHL6JRGxS2SGhHAdIjszkhKB7Myj3iZFDaKo6ihWK0+/DLKYcl4zFEySG4C3h5vezrR/ODrGiUeUMz1CGmgPapUrcQ4pJX/wVwt/PdaJMd1UqsHTlmF8HKMbq1Yozdhk2ZjoWGSl8GHAS4DlEd1Ddl88tLimI4uAs0viAueNsUgMtCuEAeqs4yMjnVe29i50F1wu/80Sxsmx3f44IR12xj/+luIgy5HnTt/uTDtlR2SrkXhOYiPv50EZqVdvFXnp/pBm9Urdxe6gJYhnvCF3r6jMFlX+BXV3R/8euKfpnrcm5GxNAcb6o8zHrDmZNp0pcX1HQiL/Y8Ti9Ui2AaPMQHePotJOsMemkCLuhAPZJ58mWEI3gPrr6IyoJuzzfisDpysB60AZrnf5ip3PvxE/xZHgy/DTe4LnPw++bE17hEdc+wiTqBj+iix57iICSPPxnxLO4Vu7YqG7z4AAA=" alt="DIEHARDave's Workshop" width="80" height="32"></a>
+  <h1 class="logo" title="Printer Plugins Manager"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTMxLjkyIDI4OCIgd2lkdGg9IjExMzEuOTIiIGhlaWdodD0iMjg4Ij4KPHRpdGxlPlByaW50ZXIgUGx1Z2lucyBNYW5hZ2VyPC90aXRsZT4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTYgLTcuNSkgc2NhbGUoMC43NSkiPjxnIGlkPSJwcmludGVyLXBsdWdpbnMtbWFyayI+CjxyZWN0IGlkPSJmcmFtZSIgeD0iNTYiIHk9IjY0IiB3aWR0aD0iMjg4IiBoZWlnaHQ9IjI4MiIgcng9IjIyIiBmaWxsPSIjM2E0ZTYzIiBzdHJva2U9IiM3NTkwYWQiIHN0cm9rZS13aWR0aD0iMTAiLz4KPHJlY3QgaWQ9InZvbHVtZSIgeD0iODAiIHk9IjEwNCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIxOTYiIHJ4PSIxMCIgZmlsbD0iIzEyMjAyZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjYiLz4KPHJlY3QgaWQ9ImdhbnRyeSIgeD0iNTYiIHk9IjY0IiB3aWR0aD0iMjg4IiBoZWlnaHQ9IjM0IiByeD0iMTQiIGZpbGw9IiMyNDMyNDEiIHN0cm9rZT0iIzc1OTBhZCIgc3Ryb2tlLXdpZHRoPSIxMCIvPgo8cmVjdCBpZD0iYmVkIiB4PSI5NiIgeT0iMjc2IiB3aWR0aD0iMjA4IiBoZWlnaHQ9IjE0IiByeD0iNCIgZmlsbD0iIzVhNzE4OSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjQiLz4KPHBhdGggaWQ9InBpZWNlIiBkPSJNMTE2IDE1OEgxNTQuMjhBMTkuNzIgMTkuNzIgMCAxIDEgMTkzLjcyIDE1OEgyMzJWMTk2LjI4QTE5LjcyIDE5LjcyIDAgMSAxIDIzMiAyMzUuNzJWMjc0SDExNloiIGZpbGw9IiMyYjhmZTAiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxjbGlwUGF0aCBpZD0iaC1wYyI+PHBhdGggZD0iTTExNiAxNThIMTU0LjI4QTE5LjcyIDE5LjcyIDAgMSAxIDE5My43MiAxNThIMjMyVjE5Ni4yOEExOS43MiAxOS43MiAwIDEgMSAyMzIgMjM1LjcyVjI3NEgxMTZaIi8+PC9jbGlwUGF0aD48ZyBpZD0ibGF5ZXJzIiBjbGlwLXBhdGg9InVybCgjaC1wYykiIHN0cm9rZT0iIzFkNmRiMyIgc3Ryb2tlLXdpZHRoPSIzLjUiPgo8bGluZSB4MT0iMTA2IiB5MT0iMTM0IiB4Mj0iMjcyIiB5Mj0iMTM0Ii8+CjxsaW5lIHgxPSIxMDYiIHkxPSIxNDYiIHgyPSIyNzIiIHkyPSIxNDYiLz4KPGxpbmUgeDE9IjEwNiIgeTE9IjE1OCIgeDI9IjI3MiIgeTI9IjE1OCIvPgo8bGluZSB4MT0iMTA2IiB5MT0iMTcwIiB4Mj0iMjcyIiB5Mj0iMTcwIi8+CjxsaW5lIHgxPSIxMDYiIHkxPSIxODIiIHgyPSIyNzIiIHkyPSIxODIiLz4KPGxpbmUgeDE9IjEwNiIgeTE9IjE5NCIgeDI9IjI3MiIgeTI9IjE5NCIvPgo8bGluZSB4MT0iMTA2IiB5MT0iMjA2IiB4Mj0iMjcyIiB5Mj0iMjA2Ii8+CjxsaW5lIHgxPSIxMDYiIHkxPSIyMTgiIHgyPSIyNzIiIHkyPSIyMTgiLz4KPGxpbmUgeDE9IjEwNiIgeTE9IjIzMCIgeDI9IjI3MiIgeTI9IjIzMCIvPgo8bGluZSB4MT0iMTA2IiB5MT0iMjQyIiB4Mj0iMjcyIiB5Mj0iMjQyIi8+CjxsaW5lIHgxPSIxMDYiIHkxPSIyNTQiIHgyPSIyNzIiIHkyPSIyNTQiLz4KPGxpbmUgeDE9IjEwNiIgeTE9IjI2NiIgeDI9IjI3MiIgeTI9IjI2NiIvPgo8L2c+CjxwYXRoIGQ9Ik0xMTYgMTU4SDE1NC4yOEExOS43MiAxOS43MiAwIDEgMSAxOTMuNzIgMTU4SDIzMlYxOTYuMjhBMTkuNzIgMTkuNzIgMCAxIDEgMjMyIDIzNS43MlYyNzRIMTE2WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPGcgaWQ9InRvZ2dsZSI+PHJlY3QgeD0iMTMzLjk4IiB5PSIxOTkuNzYiIHdpZHRoPSI4MC4wNCIgaGVpZ2h0PSI0MC4wMiIgcng9IjIwLjAxIiBmaWxsPSIjM2VjZjZlIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNyIvPjxjaXJjbGUgY3g9IjE5NC4wMSIgY3k9IjIxOS43NyIgcj0iMTAuOTEiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI1LjYiLz48L2c+CjxyZWN0IGlkPSJjYXJyaWFnZSIgeD0iMTQ4IiB5PSI1OCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjQ2IiByeD0iOSIgZmlsbD0iIzJiOGZlMCIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjgiLz4KPHJlY3QgaWQ9InJvZCIgeD0iMTY4IiB5PSIxMDQiIHdpZHRoPSIxMiIgaGVpZ2h0PSI0IiBmaWxsPSIjNWE3MTg5IiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNCIvPgo8ZyBpZD0iaG90ZW5kIj48cmVjdCB4PSIxNTIiIHk9IjEwOCIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI0LjIiIHJ4PSI0LjQiIGZpbGw9IiNlZWYyZjYiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHBhdGggZD0iTTE2MC44IDEzMi4ySDE4Ny4yTDE3OC40IDE0OS44SDE2OS42WiIgZmlsbD0iI2YyYjYzMiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+CjwvZz48L2c+CjxnIGlkPSJ3b3JkbWFyayIgYXJpYS1sYWJlbD0iUHJpbnRlciBQbHVnaW5zIE1hbmFnZXIiPjxwYXRoIGZpbGw9IiNlZWYyZjYiIGQ9Ik0zMjMuMDIgMTE1LjkySDMxMS4xNVYxNDQuMTRIMjkyVjY1LjUySDMyMy4wMlEzMzIuNDMgNjUuNTIgMzM4LjkzIDY4Ljc3UTM0NS40MiA3Mi4wMiAzNDguNjcgNzcuNzNRMzUxLjkyIDgzLjQ0IDM1MS45MiA5MC44M1EzNTEuOTIgOTcuNjYgMzQ4Ljc4IDEwMy4zMlEzNDUuNjUgMTA4Ljk4IDMzOS4xNSAxMTIuNDVRMzMyLjY2IDExNS45MiAzMjMuMDIgMTE1LjkyWk0zMzIuNDMgOTAuODNRMzMyLjQzIDg2LjEzIDMyOS43NCA4My41NVEzMjcuMDYgODAuOTggMzIxLjU3IDgwLjk4SDMxMS4xNVYxMDAuNjlIMzIxLjU3UTMyNy4wNiAxMDAuNjkgMzI5Ljc0IDk4LjExUTMzMi40MyA5NS41NCAzMzIuNDMgOTAuODNaTTM5OS41MiA4MC45OFYxMDEuMjVIMzk0LjI2UTM4Ny4wOSAxMDEuMjUgMzgzLjUgMTA0LjMzUTM3OS45MiAxMDcuNDEgMzc5LjkyIDExNS4xNFYxNDQuMTRIMzYwLjc3VjgxLjY1SDM3OS45MlY5Mi4wNlEzODMuMjggODYuOTEgMzg4LjMyIDgzLjk0UTM5My4zNiA4MC45OCAzOTkuNTIgODAuOThaTTQwNS43OSA2NC44NVE0MDUuNzkgNjAuMzcgNDA4Ljk4IDU3LjRRNDEyLjE4IDU0LjQzIDQxNy4yMiA1NC40M1E0MjIuMTQgNTQuNDMgNDI1LjM0IDU3LjRRNDI4LjUzIDYwLjM3IDQyOC41MyA2NC44NVE0MjguNTMgNjkuMjIgNDI1LjM0IDcyLjE4UTQyMi4xNCA3NS4xNSA0MTcuMjIgNzUuMTVRNDEyLjE4IDc1LjE1IDQwOC45OCA3Mi4xOFE0MDUuNzkgNjkuMjIgNDA1Ljc5IDY0Ljg1Wk00MjYuNzQgODEuNjVWMTQ0LjE0SDQwNy41OFY4MS42NVpNNTAxLjY2IDEwNy42M1YxNDQuMTRINDgyLjYyVjExMC4yMVE0ODIuNjIgMTAzLjk0IDQ3OS4zOCAxMDAuNDZRNDc2LjEzIDk2Ljk5IDQ3MC42NCA5Ni45OVE0NjUuMTUgOTYuOTkgNDYxLjkgMTAwLjQ2UTQ1OC42NiAxMDMuOTQgNDU4LjY2IDExMC4yMVYxNDQuMTRINDM5LjVWODEuNjVINDU4LjY2Vjg5Ljk0UTQ2MS41NyA4NS43OSA0NjYuNSA4My4zOFE0NzEuNDIgODAuOTggNDc3LjU4IDgwLjk4UTQ4OC41NiA4MC45OCA0OTUuMTEgODguMDlRNTAxLjY2IDk1LjIgNTAxLjY2IDEwNy42M1pNNTQ4LjcgMTI3LjlWMTQ0LjE0SDUzOC45NlE1MjguNTQgMTQ0LjE0IDUyMi43MiAxMzkuMDVRNTE2LjkgMTMzLjk1IDUxNi45IDEyMi40MlY5Ny41NUg1MDkuMjhWODEuNjVINTE2LjlWNjYuNDJINTM2LjA1VjgxLjY1SDU0OC41OVY5Ny41NUg1MzYuMDVWMTIyLjY0UTUzNi4wNSAxMjUuNDQgNTM3LjM5IDEyNi42N1E1MzguNzQgMTI3LjkgNTQxLjg3IDEyNy45Wk02MTYuOCAxMTcuNDlINTczLjQ2UTU3My45IDEyMy4zMSA1NzcuMjEgMTI2LjM5UTU4MC41MSAxMjkuNDcgNTg1LjMzIDEyOS40N1E1OTIuNSAxMjkuNDcgNTk1LjMgMTIzLjQySDYxNS42OFE2MTQuMTEgMTI5LjU4IDYxMC4wMiAxMzQuNTFRNjA1Ljk0IDEzOS40NCA1OTkuNzggMTQyLjI0UTU5My42MiAxNDUuMDQgNTg2IDE0NS4wNFE1NzYuODIgMTQ1LjA0IDU2OS42NSAxNDEuMTJRNTYyLjQ4IDEzNy4yIDU1OC40NSAxMjkuOTJRNTU0LjQyIDEyMi42NCA1NTQuNDIgMTEyLjlRNTU0LjQyIDEwMy4xNSA1NTguMzkgOTUuODdRNTYyLjM3IDg4LjU5IDU2OS41NCA4NC42N1E1NzYuNyA4MC43NSA1ODYgODAuNzVRNTk1LjA3IDgwLjc1IDYwMi4xMyA4NC41NlE2MDkuMTggODguMzcgNjEzLjE2IDk1LjQyUTYxNy4xNCAxMDIuNDggNjE3LjE0IDExMS44OVE2MTcuMTQgMTE0LjU4IDYxNi44IDExNy40OVpNNTk3LjU0IDEwNi44NVE1OTcuNTQgMTAxLjkyIDU5NC4xOCA5OS4wMVE1OTAuODIgOTYuMSA1ODUuNzggOTYuMVE1ODAuOTYgOTYuMSA1NzcuNjYgOTguOVE1NzQuMzUgMTAxLjcgNTczLjU3IDEwNi44NVpNNjY0Ljg1IDgwLjk4VjEwMS4yNUg2NTkuNThRNjUyLjQyIDEwMS4yNSA2NDguODMgMTA0LjMzUTY0NS4yNSAxMDcuNDEgNjQ1LjI1IDExNS4xNFYxNDQuMTRINjI2LjFWODEuNjVINjQ1LjI1VjkyLjA2UTY0OC42MSA4Ni45MSA2NTMuNjUgODMuOTRRNjU4LjY5IDgwLjk4IDY2NC44NSA4MC45OFoiLz48cGF0aCBmaWxsPSIjMmI4ZmUwIiBkPSJNNzMxLjk0IDExNS45Mkg3MjAuMDZWMTQ0LjE0SDcwMC45MVY2NS41Mkg3MzEuOTRRNzQxLjM0IDY1LjUyIDc0Ny44NCA2OC43N1E3NTQuMzQgNzIuMDIgNzU3LjU4IDc3LjczUTc2MC44MyA4My40NCA3NjAuODMgOTAuODNRNzYwLjgzIDk3LjY2IDc1Ny43IDEwMy4zMlE3NTQuNTYgMTA4Ljk4IDc0OC4wNiAxMTIuNDVRNzQxLjU3IDExNS45MiA3MzEuOTQgMTE1LjkyWk03NDEuMzQgOTAuODNRNzQxLjM0IDg2LjEzIDczOC42NiA4My41NVE3MzUuOTcgODAuOTggNzMwLjQ4IDgwLjk4SDcyMC4wNlYxMDAuNjlINzMwLjQ4UTczNS45NyAxMDAuNjkgNzM4LjY2IDk4LjExUTc0MS4zNCA5NS41NCA3NDEuMzQgOTAuODNaTTc4OC44MyA2MS4yNlYxNDQuMTRINzY5LjY4VjYxLjI2Wk04NjMuMzEgODEuNjVWMTQ0LjE0SDg0NC4xNlYxMzUuNjNRODQxLjI1IDEzOS43OCA4MzYuMjYgMTQyLjNRODMxLjI4IDE0NC44MiA4MjUuMjMgMTQ0LjgyUTgxOC4wNiAxNDQuODIgODEyLjU4IDE0MS42MlE4MDcuMDkgMTM4LjQzIDgwNC4wNiAxMzIuMzhRODAxLjA0IDEyNi4zNCA4MDEuMDQgMTE4LjE2VjgxLjY1SDgyMC4wOFYxMTUuNThRODIwLjA4IDEyMS44NiA4MjMuMzMgMTI1LjMzUTgyNi41OCAxMjguOCA4MzIuMDYgMTI4LjhRODM3LjY2IDEyOC44IDg0MC45MSAxMjUuMzNRODQ0LjE2IDEyMS44NiA4NDQuMTYgMTE1LjU4VjgxLjY1Wk05MTguOTggOTAuNVY4MS42NUg5MzguMTNWMTQ0LjAzUTkzOC4xMyAxNTIuNjYgOTM0LjcxIDE1OS42NlE5MzEuMyAxNjYuNjYgOTI0LjMgMTcwLjhROTE3LjMgMTc0Ljk0IDkwNi44OCAxNzQuOTRRODkyLjk5IDE3NC45NCA4ODQuMzcgMTY4LjM5UTg3NS43NCAxNjEuODQgODc0LjUxIDE1MC42NEg4OTMuNDRRODk0LjM0IDE1NC4yMiA4OTcuNyAxNTYuM1E5MDEuMDYgMTU4LjM3IDkwNS45OCAxNTguMzdROTExLjkyIDE1OC4zNyA5MTUuNDUgMTU0Ljk1UTkxOC45OCAxNTEuNTQgOTE4Ljk4IDE0NC4wM1YxMzUuMThROTE2LjE4IDEzOS41NSA5MTEuMjUgMTQyLjNROTA2LjMyIDE0NS4wNCA4OTkuNzEgMTQ1LjA0UTg5MS45OCAxNDUuMDQgODg1LjcxIDE0MS4wNlE4NzkuNDQgMTM3LjA5IDg3NS44IDEyOS43NVE4NzIuMTYgMTIyLjQyIDg3Mi4xNiAxMTIuNzhRODcyLjE2IDEwMy4xNSA4NzUuOCA5NS44N1E4NzkuNDQgODguNTkgODg1LjcxIDg0LjY3UTg5MS45OCA4MC43NSA4OTkuNzEgODAuNzVROTA2LjMyIDgwLjc1IDkxMS4zIDgzLjQ0UTkxNi4yOSA4Ni4xMyA5MTguOTggOTAuNVpNOTA1LjMxIDk3LjQ0UTg5OS42IDk3LjQ0IDg5NS42MiAxMDEuNTNRODkxLjY1IDEwNS42MiA4OTEuNjUgMTEyLjc4UTg5MS42NSAxMTkuOTUgODk1LjYyIDEyNC4xNVE4OTkuNiAxMjguMzUgOTA1LjMxIDEyOC4zNVE5MTEuMDIgMTI4LjM1IDkxNSAxMjQuMjFROTE4Ljk4IDEyMC4wNiA5MTguOTggMTEyLjlROTE4Ljk4IDEwNS43MyA5MTUgMTAxLjU4UTkxMS4wMiA5Ny40NCA5MDUuMzEgOTcuNDRaTTk0OS4xIDY0Ljg1UTk0OS4xIDYwLjM3IDk1Mi4zIDU3LjRROTU1LjQ5IDU0LjQzIDk2MC41MyA1NC40M1E5NjUuNDYgNTQuNDMgOTY4LjY1IDU3LjRROTcxLjg0IDYwLjM3IDk3MS44NCA2NC44NVE5NzEuODQgNjkuMjIgOTY4LjY1IDcyLjE4UTk2NS40NiA3NS4xNSA5NjAuNTMgNzUuMTVROTU1LjQ5IDc1LjE1IDk1Mi4zIDcyLjE4UTk0OS4xIDY5LjIyIDk0OS4xIDY0Ljg1Wk05NzAuMDUgODEuNjVWMTQ0LjE0SDk1MC45VjgxLjY1Wk0xMDQ0Ljk4IDEwNy42M1YxNDQuMTRIMTAyNS45NFYxMTAuMjFRMTAyNS45NCAxMDMuOTQgMTAyMi42OSAxMDAuNDZRMTAxOS40NCA5Ni45OSAxMDEzLjk1IDk2Ljk5UTEwMDguNDYgOTYuOTkgMTAwNS4yMiAxMDAuNDZRMTAwMS45NyAxMDMuOTQgMTAwMS45NyAxMTAuMjFWMTQ0LjE0SDk4Mi44MlY4MS42NUgxMDAxLjk3Vjg5Ljk0UTEwMDQuODggODUuNzkgMTAwOS44MSA4My4zOFExMDE0Ljc0IDgwLjk4IDEwMjAuOSA4MC45OFExMDMxLjg3IDgwLjk4IDEwMzguNDIgODguMDlRMTA0NC45OCA5NS4yIDEwNDQuOTggMTA3LjYzWk0xMDUzLjgyIDEyMy42NUgxMDcyLjc1UTEwNzMuMDkgMTI2LjkgMTA3NS43OCAxMjguOTFRMTA3OC40NiAxMzAuOTMgMTA4Mi4zOCAxMzAuOTNRMTA4NS45NyAxMzAuOTMgMTA4Ny45MyAxMjkuNTNRMTA4OS44OSAxMjguMTMgMTA4OS44OSAxMjUuODlRMTA4OS44OSAxMjMuMiAxMDg3LjA5IDEyMS45MVExMDg0LjI5IDEyMC42MiAxMDc4LjAyIDExOS4wNlExMDcxLjMgMTE3LjQ5IDEwNjYuODIgMTE1Ljc1UTEwNjIuMzQgMTE0LjAyIDEwNTkuMDkgMTEwLjI2UTEwNTUuODQgMTA2LjUxIDEwNTUuODQgMTAwLjEzUTEwNTUuODQgOTQuNzUgMTA1OC44MSA5MC4zM1ExMDYxLjc4IDg1LjkgMTA2Ny41NCA4My4zM1ExMDczLjMxIDgwLjc1IDEwODEuMjYgODAuNzVRMTA5My4wMiA4MC43NSAxMDk5LjggODYuNThRMTEwNi41OCA5Mi40IDExMDcuNTggMTAyLjAzSDEwODkuODlRMTA4OS40NCA5OC43OCAxMDg3LjAzIDk2Ljg4UTEwODQuNjIgOTQuOTggMTA4MC43IDk0Ljk4UTEwNzcuMzQgOTQuOTggMTA3NS41NSA5Ni4yNlExMDczLjc2IDk3LjU1IDEwNzMuNzYgOTkuNzlRMTA3My43NiAxMDIuNDggMTA3Ni42MiAxMDMuODJRMTA3OS40NyAxMDUuMTcgMTA4NS41MiAxMDYuNTFRMTA5Mi40NiAxMDguMyAxMDk2LjgzIDExMC4wNFExMTAxLjIgMTExLjc4IDExMDQuNSAxMTUuNjRRMTEwNy44MSAxMTkuNSAxMTA3LjkyIDEyNlExMTA3LjkyIDEzMS40OSAxMTA0Ljg0IDEzNS44UTExMDEuNzYgMTQwLjExIDEwOTUuOTkgMTQyLjU4UTEwOTAuMjIgMTQ1LjA0IDEwODIuNjEgMTQ1LjA0UTEwNzQuNDMgMTQ1LjA0IDEwNjguMDUgMTQyLjI0UTEwNjEuNjYgMTM5LjQ0IDEwNTcuOTcgMTM0LjU3UTEwNTQuMjcgMTI5LjcgMTA1My44MiAxMjMuNjVaIi8+PGcgaWQ9InRhZyI+PHJlY3QgeD0iODk3LjI1IiB5PSIxODQuNTciIHdpZHRoPSIyMTAuNjciIGhlaWdodD0iNDkiIHJ4PSIxMC41IiBmaWxsPSIjMmI4ZmUwIi8+PHBhdGggZmlsbD0iI2ZmZmZmZiIgZD0iTTk0MS4yNSAxOTYuNzVWMjIxLjMySDkzNS4yNlYyMDYuNThMOTI5Ljc3IDIyMS4zMkg5MjQuOTRMOTE5LjQxIDIwNi41NVYyMjEuMzJIOTEzLjQyVjE5Ni43NUg5MjAuNDlMOTI3LjM5IDIxMy43Nkw5MzQuMjEgMTk2Ljc1Wk05NjEuNTUgMjE2Ljk4SDk1Mi4zOEw5NTAuOTEgMjIxLjMySDk0NC42NEw5NTMuNTMgMTk2Ljc1SDk2MC40Nkw5NjkuMzUgMjIxLjMySDk2My4wMlpNOTYwLjAxIDIxMi4zNiA5NTYuOTYgMjAzLjM2IDk1My45NSAyMTIuMzZaTTk5NC43MyAyMjEuMzJIOTg4Ljc0TDk3OC43MyAyMDYuMTZWMjIxLjMySDk3Mi43NVYxOTYuNzVIOTc4LjczTDk4OC43NCAyMTEuOTdWMTk2Ljc1SDk5NC43M1pNMTAxNS4wNiAyMTYuOThIMTAwNS44OUwxMDA0LjQyIDIyMS4zMkg5OTguMTZMMTAwNy4wNSAxOTYuNzVIMTAxMy45OEwxMDIyLjg3IDIyMS4zMkgxMDE2LjUzWk0xMDEzLjUyIDIxMi4zNiAxMDEwLjQ4IDIwMy4zNiAxMDA3LjQ3IDIxMi4zNlpNMTA0Mi41NyAyMDQuNTJRMTA0MS45MSAyMDMuMjkgMTA0MC42NyAyMDIuNjVRMTAzOS40MiAyMDIgMTAzNy43NCAyMDJRMTAzNC44NCAyMDIgMTAzMy4wOSAyMDMuOTFRMTAzMS4zNCAyMDUuODEgMTAzMS4zNCAyMDlRMTAzMS4zNCAyMTIuMzkgMTAzMy4xOCAyMTQuM1ExMDM1LjAxIDIxNi4yMSAxMDM4LjIzIDIxNi4yMVExMDQwLjQ0IDIxNi4yMSAxMDQxLjk2IDIxNS4wOVExMDQzLjQ4IDIxMy45NyAxMDQ0LjE4IDIxMS44N0gxMDM2LjU5VjIwNy40NkgxMDQ5LjYxVjIxMy4wMlExMDQ4Ljk0IDIxNS4yNiAxMDQ3LjM1IDIxNy4xOVExMDQ1Ljc2IDIxOS4xMSAxMDQzLjMxIDIyMC4zUTEwNDAuODYgMjIxLjQ5IDEwMzcuNzggMjIxLjQ5UTEwMzQuMTQgMjIxLjQ5IDEwMzEuMjkgMjE5LjlRMTAyOC40MyAyMTguMzEgMTAyNi44NCAyMTUuNDdRMTAyNS4yNSAyMTIuNjQgMTAyNS4yNSAyMDlRMTAyNS4yNSAyMDUuMzYgMTAyNi44NCAyMDIuNTFRMTAyOC40MyAxOTkuNjUgMTAzMS4yNyAxOTguMDZRMTAzNC4xIDE5Ni40NyAxMDM3Ljc0IDE5Ni40N1ExMDQyLjE1IDE5Ni40NyAxMDQ1LjE4IDE5OC42UTEwNDguMjEgMjAwLjc0IDEwNDkuMTkgMjA0LjUyWk0xMDU5LjYyIDIwMS41NFYyMDYuNTFIMTA2Ny42M1YyMTEuMTNIMTA1OS42MlYyMTYuNTJIMTA2OC42OFYyMjEuMzJIMTA1My42M1YxOTYuNzVIMTA2OC42OFYyMDEuNTRaTTEwODUuOCAyMjEuMzIgMTA4MC42OSAyMTIuMDRIMTA3OS4yNVYyMjEuMzJIMTA3My4yN1YxOTYuNzVIMTA4My4zMVExMDg2LjIyIDE5Ni43NSAxMDg4LjI3IDE5Ny43NlExMDkwLjMxIDE5OC43OCAxMDkxLjMzIDIwMC41NVExMDkyLjM0IDIwMi4zMSAxMDkyLjM0IDIwNC40OFExMDkyLjM0IDIwNi45MyAxMDkwLjk2IDIwOC44NlExMDg5LjU4IDIxMC43OCAxMDg2Ljg4IDIxMS41OUwxMDkyLjU1IDIyMS4zMlpNMTA3OS4yNSAyMDcuODFIMTA4Mi45NlExMDg0LjYxIDIwNy44MSAxMDg1LjQzIDIwN1ExMDg2LjI1IDIwNi4yIDEwODYuMjUgMjA0LjczUTEwODYuMjUgMjAzLjMzIDEwODUuNDMgMjAyLjUyUTEwODQuNjEgMjAxLjcyIDEwODIuOTYgMjAxLjcySDEwNzkuMjVaIi8+PC9nPjwvZz4KPC9zdmc+Cg==" alt="Printer Plugins Manager"></h1>  <!-- docs/logo/web/printer-plugins-manager-logo-dark.svg -->
+  <select id="printerSel" title="Printer"></select>
+  <span id="fwBadge" class="badge" hidden title="The printer's firmware / plugin manager"></span>
+  <a id="btnFwCfg" href="#" target="_blank" rel="noopener" hidden title="The U1 Extended Firmware's own settings page, on the printer"><button>Firmware Config</button></a>
+  <button id="btnPlRead" class="primary" title="Read the printer's plugins again">Refresh</button>
+  <span class="spacer"></span>
+  <button id="btnAbout" title="What this page does, and how to get a plugin added">About · Add a plugin</button>
+  <button id="btnPrinters">Printers…</button>
+</header>
+<main>
+  <div class="tabs"><button id="tabScreen">HelixScreen plugins</button><button id="tabPrinter">Printer plugins <span id="ppTitle" class="small"></span></button><button id="tabConf">Plugin configurations</button><button id="tabCams">Cameras</button></div>
+  <div id="httpsNote" class="note" hidden></div>
+  <section id="paneScreen" class="pane">
+  <p class="small">Installs HelixScreen plugins on the printer picked above, straight from each plugin's latest GitHub release. The files go into <code>config/helixscreen/plugins/&lt;id&gt;</code> through Moonraker: no SSH, no restart. HelixScreen never turns a new plugin on by itself: on the printer's screen, open <b>Settings &gt; Plugins</b>, turn it on and allow what it asks for.<br>
+  Start with <b>Helix Plugins Manager</b> itself: once it is on, its Get Plugins tab installs and updates the rest from the screen too. Printer plugins are in the next tab. <a href="https://github.com/DIEHARDave/helix-plugin-manager" target="_blank" rel="noopener">About Helix Plugins Manager</a></p>
+  <div id="plStatus" class="small"></div>
+  <table class="pl"><thead><tr><th>Plugin</th><th>On the printer</th><th>Latest</th><th></th></tr></thead><tbody id="plBody"></tbody></table>
+  </section>
+  <section id="panePrinter" class="pane">
+  <p class="small">The printer's own plugins, through its plugin manager: Zmod, DeltaKit Updater, Kiln OS or a Snapmaker U1 with Extended Firmware. Turn them on or off, update them, and install more: on Zmod and the U1 from <a href="https://github.com/DIEHARDave/helix-plugin-manager/blob/main/catalog.json" target="_blank" rel="noopener">this catalog</a>, on DeltaKit from DeltaKit Updater's list, on Kiln from Kiln's own catalog. Changes are refused while a print runs. <button id="ppCheck" style="margin-left:6px">Check for updates</button></p>
+  <div id="ppStatus" class="small"></div>
+  <table class="pl"><thead><tr><th>Plugin</th><th>State</th><th>Version</th><th></th></tr></thead><tbody id="ppBody"></tbody></table>
+  </section>
+  <section id="paneConf" class="pane" hidden>
+  <p class="small">Pages the printer's plugins and add-ons serve for their settings: the ones this page knows (Pushraker, LaneTag for Klipper) and every link in Mainsail's sidebar file (<code>config/.theme/navi.json</code>). They open in a new tab, straight from the printer.</p>
+  <div id="pcStatus" class="small"></div>
+  <table class="pl"><thead><tr><th>Page</th><th>Address</th><th></th></tr></thead><tbody id="pcBody"></tbody></table>
+  </section>
+  <section id="paneCams" class="pane" hidden>
+  <p class="small">The printer's cameras, as its Moonraker lists them (the same list Mainsail and Fluidd show), with each camera server's own pages: <b>Settings</b> for image controls (focus, exposure, white balance…) where the server has them, <b>Camera page</b> for its own page with the stream and snapshot. They open in a new tab, straight from the printer. Resolution and frame rate are set where the camera service is started: on Kiln with <code>CAMERA_ON WIDTH= HEIGHT= FPS=</code>, on Zmod in its camera settings.</p>
+  <div id="camStatus" class="small"></div>
+  <table class="pl"><thead><tr><th>Camera</th><th>Server</th><th>Address</th><th></th></tr></thead><tbody id="camBody"></tbody></table>
+  </section>
+</main>
+<footer class="site-footer" id="siteFooter">
+  <button class="fold" id="btnFold" title="Shrink the footer to one line" aria-label="Shrink the footer">▾</button>
+  <div class="full">
+  <p>Printer Plugins Manager is part of <a href="https://projects.die-hard.net/">DIEHARDave's Workshop</a>: open-source tools and plugins for 3D printers. It runs entirely in your browser and talks only to your printers and GitHub. <a href="https://github.com/DIEHARDave/helix-plugin-manager/tree/main/web">Source on GitHub</a>.</p>
+  <p>These projects are for fun, but they do cost time and money. Helping cover the costs keeps the fun going and is great motivation!</p>
+  <a class="kofi" href="https://ko-fi.com/DIEHARDave" rel="noopener" target="_blank"><img src="https://storage.ko-fi.com/cdn/brandasset/v2/support_me_on_kofi_blue.png" alt="Support me on Ko-fi" width="198" height="40"></a>
+  <nav aria-label="Footer">
+    <a href="https://projects.die-hard.net/tools">More tools</a>
+    <a href="https://projects.die-hard.net/about">About</a>
+    <a href="https://projects.die-hard.net/contact">Contact</a>
+    <a href="https://projects.die-hard.net/privacy">Privacy</a>
+    <a href="https://github.com/DIEHARDave">GitHub</a>
+    <a href="https://ko-fi.com/DIEHARDave" rel="noopener">Ko-fi</a>
+  </nav>
+  <p>© 2026 DIEHARDave's Workshop</p>
+</div>
+  <p class="line">Part of <a href="https://projects.die-hard.net/">DIEHARDave's Workshop</a> · <a href="https://projects.die-hard.net/tools">More tools</a> · <a href="https://github.com/DIEHARDave/helix-plugin-manager/tree/main/web">Source on GitHub</a> · <a href="https://projects.die-hard.net/privacy">Privacy</a> · <a href="https://ko-fi.com/DIEHARDave" rel="noopener">Support on Ko-fi ♥</a> · © 2026 DIEHARDave's Workshop</p>
+</footer>
+<footer id="footer" hidden><div id="msgs"></div><button id="btnClearMsgs" title="Clear messages">✕</button></footer>
+
+<dialog id="dlgAbout">
+  <h3 style="margin-top:0">About Printer Plugins Manager</h3>
+  <p>Manage the add-ons on your 3D printer from the browser, through the printer's own Moonraker. Nothing gets installed on the printer for this page, and nothing changes until you press a button and confirm.</p>
+  <p><b>HelixScreen plugins</b> add to the <a href="https://github.com/prestonbrown/helixscreen" target="_blank" rel="noopener">HelixScreen</a> touch screen: home-screen tiles, pages and settings. The page copies a plugin's folder from its latest GitHub release into <code>config/helixscreen/plugins</code>. HelixScreen never turns a new plugin on by itself: on the printer's screen, open <b>Settings &gt; Plugins</b>, turn it on and allow what it asks for. Works on any printer that runs HelixScreen.</p>
+  <p><b>Printer plugins</b> add to Klipper and Moonraker: new hardware, macros, notifications, web interface tweaks. The page uses the printer's own plugin system to turn them on or off, update, install and remove them:</p>
+  <ul class="small" style="margin-top:0">
+    <li><b>Zmod</b> (Flashforge AD5M, AD5X, Creator 5 Pro): <code>ENABLE_PLUGIN</code> / <code>DISABLE_PLUGIN</code>. New plugins come from <a href="https://github.com/DIEHARDave/helix-plugin-manager/blob/main/catalog.json" target="_blank" rel="noopener">this catalog</a>.</li>
+    <li><b>DeltaKit</b>: DeltaKit Updater's plugin list.</li>
+    <li><b>Kiln OS</b>: Kiln's own plugin commands and its signed catalog.</li>
+    <li><b>Snapmaker U1</b> (paxx12's Extended Firmware): plugins installed and updated by Helix Plugins Manager's U1 part, from <a href="https://github.com/DIEHARDave/helix-plugin-manager/blob/main/catalog.json" target="_blank" rel="noopener">this catalog</a>, plus Firmware Config's settings. Needs Helix Plugins Manager's U1 part installed once (<a href="https://github.com/DIEHARDave/helix-plugin-manager#install-on-the-u1" target="_blank" rel="noopener">one command</a>).</li>
+  </ul>
+  <h4 style="margin-bottom:4px">Get a plugin added</h4>
+  <p>Know a plugin that should be listed, yours or someone else's? <a href="https://github.com/DIEHARDave/helix-plugin-manager/issues/new?template=plugin-request.yml" target="_blank" rel="noopener"><b>Send a request on GitHub</b></a> with its repository, what it does and which printers it works on. Each request is reviewed, then added as a HelixScreen plugin or a printer plugin, whichever it is. A printer plugin's install script runs as root on the printer, so its code is read before it's listed. Listed plugins also show in the <b>Get Plugins</b> tab of Helix Plugins Manager on the printer's screen.</p>
+  <p class="small">Kiln OS installs printer plugins only from its own catalog: ask at <a href="https://github.com/djvalic/kiln-catalog" target="_blank" rel="noopener">djvalic/kiln-catalog</a>. HelixScreen plugins for Kiln printers can be requested here.</p>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><a href="https://github.com/DIEHARDave/helix-plugin-manager/issues/new?template=plugin-request.yml" target="_blank" rel="noopener" class="btnlink primary">Request a plugin on GitHub</a><button id="btnAboutClose">Close</button></div>
+</dialog>
+
+<dialog id="dlgPrinters">
+  <h3 style="margin-top:0">Printers</h3>
+  <p class="small">Stored in this browser only. The URL is the printer's Moonraker, for example <code>http://192.168.1.50:7125</code>.</p>
+  <div id="dlgHttps" hidden></div>
+  <table class="plist"><tbody id="plistBody"></tbody></table>
+  <div class="row"><label class="small">Subnet <input id="scanNet" size="12" placeholder="192.168.1"></label><span class="small">.1 – .254, port</span><input id="scanPort" type="number" value="7125" style="width:70px"><button id="btnScanGo">Find printers</button><button id="btnScanAll" class="primary" hidden title="Add every printer found here that this page can read and that isn't in the list yet">Add all</button><span id="scanStatus" class="small"></span></div>
+  <div id="scanList" style="max-height:40vh;overflow-y:auto"></div>
+  <div class="row" style="justify-content:space-between;margin-top:10px"><button id="btnAddPrinter">Add printer</button><button id="btnClosePrinters" class="primary">Done</button></div>
+</dialog>
+
+<script>
+"use strict";
+// On an https page, Chrome (142+) reaches printers on the local network only after a
+// "local network access" prompt. targetAddressSpace keeps http://printer requests from
+// being blocked as mixed content; browsers that don't know the option ignore it.
+if (location.protocol === "https:") {
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = (input, init = {}) => {
+    const u = typeof input === "string" ? input : input.url;
+    if (/^http:\/\//i.test(u) && !init.targetAddressSpace) init = { ...init, targetAddressSpace: "local" };
+    return nativeFetch(input, init);
+  };
+}
+
+const $ = (id) => document.getElementById(id);
+const EMBEDDED = document.documentElement.classList.contains("embed");
+const NO_PRINTER = EMBEDDED ? "Add your printers with Printers… in the top bar to start." : "Add your printer under Printers… to start.";
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function msg(text, kind = "") {
+  const d = document.createElement("div"); d.className = "msg " + kind; d.textContent = text;
+  $("msgs").prepend(d); $("footer").hidden = false;
+}
+// The footer: full, or one line (kept in this browser)
+function setFooterSmall(small) {
+  $("siteFooter").classList.toggle("small", small); store("hpm.footerSmall", small);
+  $("btnFold").textContent = small ? "▴" : "▾";
+  $("btnFold").title = small ? "Show the whole footer" : "Shrink the footer to one line";
+  $("btnFold").setAttribute("aria-label", small ? "Expand the footer" : "Shrink the footer");
+}
+$("btnFold").onclick = () => setFooterSmall(!$("siteFooter").classList.contains("small"));
+setFooterSmall(load("hpm.footerSmall", false));
+$("btnClearMsgs").onclick = () => { $("msgs").innerHTML = ""; $("footer").hidden = true; };
+
+// --- Workshop printers -----------------------------------------------
+// One printer list for the online tools on this site (HelixScreen Layout
+// Editor, Printer Plugins Manager, PrintWarden Lite), kept in this browser:
+// localStorage "workshop.printers" = [{name, url}], url = the printer's
+// Moonraker. A printer added, renamed or removed in one tool is the same in
+// the others; each tool keeps its own extra settings per printer, matched by
+// url. The first time, the tools' own older lists are merged into it.
+const WS_KEY = "workshop.printers";
+function wsNorm(u) {
+  try { const x = new URL(u); return `${x.protocol}//${x.hostname}:${x.port || (x.protocol === "https:" ? "443" : "80")}`; }
+  catch (e) { return String(u || "").trim().replace(/\/+$/, ""); }
+}
+function wsRead() {
+  try { const v = JSON.parse(localStorage.getItem(WS_KEY)); return Array.isArray(v) ? v.filter((p) => p && typeof p.url === "string" && p.url) : null; }
+  catch (e) { return null; }
+}
+// Writes the list; an entry without a name keeps the name already saved for its url.
+// By default it only adds printers and updates names: a tool's copy may be out of
+// date (another tool or tab added a printer meanwhile), and must never drop those.
+// replace = true makes the list exactly this one, for the user removing a printer.
+function wsWrite(list, replace = false) {
+  const cur = wsRead() || [];
+  const old = new Map(cur.map((p) => [p.url, p.name]));
+  const seen = new Set(), out = [];
+  const given = new Map();
+  for (const p of list || []) {
+    const url = wsNorm(p.url);
+    if (!/^https?:\/\/[^/:]+:\d+$/.test(url) || given.has(url)) continue;  // half-typed addresses stay out
+    given.set(url, (p.name || "").trim());
+  }
+  if (!replace) for (const p of cur) { seen.add(p.url); out.push({ name: given.get(p.url) || p.name || "", url: p.url }); }
+  for (const [url, name] of given) {
+    if (seen.has(url)) continue;
+    seen.add(url);
+    out.push({ name: name || old.get(url) || "", url });
+  }
+  const text = JSON.stringify(out);
+  try { if (localStorage.getItem(WS_KEY) !== text) localStorage.setItem(WS_KEY, text); } catch (e) {}
+  return out;
+}
+// The shared list; the first time, made from the tools' own older lists.
+function wsShared() {
+  const cur = wsRead();
+  if (cur) return cur;
+  const get = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const all = [...get("hle.printers"), ...get("hpm.printers"),
+    ...get("printermonitor.printers").filter((p) => p && p.host).map((p) => ({ name: p.name, url: `http://${p.host}:7125` }))]
+    .filter((p) => p && typeof p.url === "string" && /^https?:\/\/[^/]+/.test(p.url));
+  return all.length ? wsWrite(all) : [];
+}
+// Another tab changed the list.
+function wsOnChange(cb) { window.addEventListener("storage", (e) => { if (e.key === WS_KEY) cb(wsRead() || []); }); }
+
+let printers = wsShared().map((p) => ({ ...p }));
+let printerIdx = Math.max(0, Math.min(load("hpm.printerIdx", 0), printers.length - 1));
+
+async function mr(pr, path) {
+  const r = await fetch(pr.url.replace(/\/$/, "") + path, { cache: "no-store" });
+  if (!r.ok) { const e = new Error(r.status + " " + r.statusText); e.status = r.status; throw e; }
+  return r;
+}
+async function mrJson(base, path, ms = 5000) {
+  const r = await fetch(base + path, { cache: "no-store", signal: AbortSignal.timeout(ms) });
+  if (!r.ok) { const e = new Error(r.status + " " + r.statusText); e.status = r.status; throw e; }
+  return (await r.json()).result;
+}
+const soft = (p) => p.catch(() => null);
+async function mrUpload(base, relPath, blob) {
+  const i = relPath.lastIndexOf("/");
+  const fd = new FormData();
+  fd.append("root", "config");
+  fd.append("path", i > 0 ? relPath.slice(0, i) : "");
+  fd.append("file", blob, relPath.slice(i + 1));
+  const r = await fetch(base + "/server/files/upload", { method: "POST", body: fd, signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error(`upload ${relPath}: ${r.status} ${(await r.text()).slice(0, 200)}`);
+}
+
+// ---------------------------------------------------------------------------
+// HelixScreen plugins from GitHub releases, written through Moonraker.
+// Same method as Helix Plugins Manager's HelixScreen tab (plugin-manager/main.lua
+// gh_install): every file is downloaded before the first write, manifest.json is
+// written last, and files the new version no longer has are deleted.
+// ---------------------------------------------------------------------------
+const CATALOG_URL = "https://raw.githubusercontent.com/DIEHARDave/helix-plugin-manager/main/catalog.json";
+const GH_API = "https://api.github.com/repos/", GH_RAW = "https://raw.githubusercontent.com/";
+const PLUGIN_DIR = "helixscreen/plugins";
+// HelixScreen's sync limits (include/plugin_source.h): a plugin over them is skipped whole.
+const PLUGIN_LIMITS = { files: 128, bytes: 8 * 1024 * 1024, file: 4 * 1024 * 1024 };
+const PLUGIN_ID_RE = /^[a-z][a-z0-9-]{1,31}$/, REPO_RE = /^[\w.-]+\/[\w.-]+$/;
+const PM_NS = "helix_plugin_manager";  // Helix Plugins Manager's records: key "installed"
+const PERM_TEXT = {
+  gcode: "send G-code (can move and heat the printer)",
+  moonraker_write: "change files and settings through Moonraker",
+  moonraker_read: "read the printer's state through Moonraker",
+  http: "make network requests (GitHub, devices on your network)",
+  storage: "keep its own data on the screen",
+};
+const P = { catalog: null, catErr: "", hidden: new Set(), latest: {}, base: "", installed: null, entries: null, records: {}, busy: "" };
+
+const encPath = (p) => p.split("/").map(encodeURIComponent).join("/");
+const vnums = (v) => (String(v || "").replace(/^v/, "").match(/^[\d.]*/)[0].match(/\d+/g) || []).map(Number);
+function vcmp(a, b) {
+  const x = vnums(a), y = vnums(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { const p = x[i] || 0, q = y[i] || 0; if (p !== q) return p < q ? -1 : 1; }
+  return 0;
+}
+// GitHub allows 60 API requests an hour per network without a login, shared
+// with the printers' screens. So answers are kept in this browser: a repo's
+// latest release for LATEST_TTL (Refresh asks again after REFRESH_MIN), a
+// release's file list for good (a tag's files don't change). Once GitHub says
+// the hour is used up, nothing is asked until it resets.
+const LATEST_TTL = 30 * 60000, REFRESH_MIN = 5 * 60000;
+const ghCache = load("hpm.gh", {});
+const ghSave = () => store("hpm.gh", ghCache);
+const limitMsg = (t) => "GitHub's hourly limit for your network is used up (60 lookups an hour without a GitHub login, shared with your printers' screens)" + (t ? `; it resets at ${new Date(t * 1000).toLocaleTimeString()}` : "");
+async function ghFetch(url, json = true) {
+  const api = url.startsWith(GH_API), until = load("hpm.ghBlocked", 0);
+  if (api && until * 1000 > Date.now()) throw new Error(limitMsg(until));
+  const r = await fetch(url, { cache: "no-store", headers: json ? { Accept: "application/vnd.github+json" } : {}, signal: AbortSignal.timeout(30000) });
+  if ((r.status === 403 || r.status === 429) && r.headers.get("x-ratelimit-remaining") === "0") {
+    const t = +r.headers.get("x-ratelimit-reset");
+    if (t) store("hpm.ghBlocked", t);
+    throw new Error(limitMsg(t));
+  }
+  if (!r.ok) throw new Error(`${r.status} from ${new URL(url).hostname}`);
+  return json ? r.json() : r.blob();
+}
+async function loadCatalog() {
+  try {
+    const j = await ghFetch(CATALOG_URL);
+    if (!j || j.format !== 1 || !Array.isArray(j.plugins)) throw new Error("unknown catalog format");
+    P.catalog = j.plugins.filter((k) => k && PLUGIN_ID_RE.test(k.id || "") && REPO_RE.test(k.repo || "") && k.community !== false && (k.kind === "screen" || k.kind === "printer"));
+    // Entries kept off the list (a printer plugin's screen part): their folders aren't offered either.
+    P.hidden = new Set(j.plugins.filter((k) => k && k.community === false).map((k) => k.id));
+    // Helix Plugins Manager first: it installs everything else from the screen.
+    P.catalog.sort((a, b) => (b.id === "plugin-manager") - (a.id === "plugin-manager"));
+    P.catErr = "";
+  } catch (e) { P.catalog = []; P.catErr = "Could not read the plugin catalog from GitHub: " + e.message; }
+}
+async function latestTag(repo, fresh = false) {
+  if (!fresh && P.latest[repo]) return P.latest[repo];
+  const c = ghCache["latest:" + repo];
+  if (c && Date.now() - c.t < (fresh ? REFRESH_MIN : LATEST_TTL)) {
+    const p = Promise.resolve(c.v); p.v = c.v; P.latest[repo] = p; return p;
+  }
+  const p = ghFetch(GH_API + repo + "/releases/latest").then((j) => {
+    if (!j || !j.tag_name) throw new Error("no release on GitHub");
+    ghCache["latest:" + repo] = { v: j.tag_name, t: Date.now() }; ghSave();
+    return (p.v = j.tag_name);
+  }, (e) => { p.e = e.message; throw e; });
+  P.latest[repo] = p; p.catch(() => {});
+  return p;
+}
+// Every file under config/<dir>, as paths relative to it.
+async function listPluginFiles(base, dir, rel = "", out = []) {
+  const res = await mrJson(base, "/server/files/directory?path=" + encodeURIComponent("config/" + dir) + "&extended=false", 10000);
+  for (const f of res.files || []) out.push(rel + f.filename);
+  for (const d of res.dirs || []) await listPluginFiles(base, dir + "/" + d.dirname, rel + d.dirname + "/", out);
+  return out;
+}
+// The update source that owns a plugin already: a Moonraker update_manager entry (git clone
+// install) or a Snapmaker U1 update script. Same name rules as the manager.
+function entryFor(id, k) {
+  const names = Object.keys(P.entries || {});
+  const want = [k && k.entry, id, id + "-helixscreen", "helixscreen-" + id, "helix-" + id, id + "-helix"];
+  if (k && k.kind === "printer") for (const m of [k.printer, k.printer_old]) if (m && typeof m === "object") want.push(...Object.values(m));
+  for (const w of want) if (w && names.includes(w)) return w;
+  return null;
+}
+async function readPlugins() {
+  const pr = printers[printerIdx];
+  P.base = pr ? pr.url.replace(/\/$/, "") : ""; P.installed = null; P.entries = null; P.records = {};
+  $("plStatus").textContent = "Reading…"; renderPlugins();
+  if (!P.catalog || P.catErr) await loadCatalog();
+  renderPlugins();
+  if (!pr) { $("plStatus").textContent = NO_PRINTER; return; }
+  const base = P.base;
+  try {
+    await mrJson(base, "/server/info");
+  } catch (e) {
+    $("plStatus").innerHTML = `<span style="color:var(--bad)">Could not reach Moonraker at ${esc(base)} (${esc(e.message)}).</span> If the printer is on, add <code>${esc(location.origin)}</code> to [authorization] cors_domains in its moonraker.conf and restart Moonraker.`;
+    return;
+  }
+  const [dir, upd, rec, u1] = await Promise.all([
+    mrJson(base, "/server/files/directory?path=" + encodeURIComponent("config/" + PLUGIN_DIR) + "&extended=false", 10000).catch((e) => (e.status === 404 ? { dirs: [] } : Promise.reject(e))).catch(() => null),
+    soft(mrJson(base, "/machine/update/status", 15000)),
+    soft(mrJson(base, `/server/database/item?namespace=${PM_NS}&key=installed`)),
+    soft(mrJson(base, "/server/paxx_settings/updates", 15000)),
+  ]);
+  if (base !== P.base) return;  // the printer changed meanwhile
+  if (!dir) { $("plStatus").textContent = "Could not list config/" + PLUGIN_DIR + " on the printer."; return; }
+  P.entries = { ...((upd && upd.version_info) || {}) };
+  for (const x of (u1 && u1.plugins) || []) if (x && x.name) P.entries[x.name] = { u1: true };
+  P.records = (rec && rec.value && typeof rec.value === "object") ? rec.value : {};
+  P.installed = {};
+  await Promise.all((dir.dirs || []).map(async (d) => {
+    const id = d.dirname;
+    let man = null;
+    try { man = await (await mr(printers[printerIdx], `/server/files/config/${encPath(PLUGIN_DIR + "/" + id + "/manifest.json")}`)).json(); } catch (e) {}
+    P.installed[id] = { id, version: man && man.version, name: man && man.name, updates: man && man.updates };
+  }));
+  if (base !== P.base) return;
+  $("plStatus").textContent = `${pr.name}: ${Object.keys(P.installed).length} HelixScreen plugin(s) in config/${PLUGIN_DIR}.` + (P.catErr ? " " + P.catErr : "");
+  renderPlugins();
+  // Latest releases, filled in as they arrive.
+  const until = load("hpm.ghBlocked", 0);
+  if (until * 1000 > Date.now()) $("plStatus").textContent += " " + limitMsg(until) + ". Versions show again after that.";
+  const fresh = P.fresh; P.fresh = false;
+  for (const k of rows()) if (k.repo) latestTag(k.repo, fresh).then(() => renderPlugins(), () => renderPlugins());
+}
+// Catalog entries, then folders the catalog doesn't know.
+function rows() {
+  // Printer plugins have their own tab.
+  const out = (P.catalog || []).filter((k) => k.kind !== "printer").map((k) => ({ ...k, inst: P.installed && P.installed[k.id] }));
+  for (const id of Object.keys(P.installed || {})) {
+    if (out.some((k) => k.id === id)) continue;
+    const i = P.installed[id], u = i.updates;
+    const repo = u && REPO_RE.test(u.repo || "") ? u.repo : "";
+    if (P.hidden.has(id) || (P.catalog || []).some((k) => k.kind === "printer" && k.id === id)) continue;
+    out.push({ id, title: i.name || id, kind: "screen", repo, path: (u && u.path) || id, about: repo ? "" : "Not in the catalog and its manifest names no GitHub repository: installed by hand.", inst: i, extra: true });
+  }
+  return out;
+}
+function renderPlugins() {
+  const tb = $("plBody"); tb.innerHTML = "";
+  for (const k of rows()) {
+    const tr = document.createElement("tr");
+    const entry = P.installed && (k.inst || k.kind === "printer") ? entryFor(k.id, k) : null;
+    // Moonraker says "?" for an entry it can't read: no version then.
+    const ev = entry && P.entries[entry].version, evOk = /^v?\d/.test(ev || "");
+    const inst = k.inst || (k.kind === "printer" && entry ? { version: evOk ? ev : "" } : null);
+    let latest = "", tag = null;
+    const lp = k.repo && P.latest[k.repo];
+    if (lp) { tag = lp.v || null; latest = lp.v ? esc(lp.v) : lp.e ? `<span class="small" title="${esc(lp.e)}">unavailable</span>` : "…"; }
+    const newer = inst && inst.version && tag && vcmp(tag, inst.version) > 0;
+    const have = inst ? esc(inst.version ? "v" + String(inst.version).replace(/^v/, "") : "installed") + (newer ? '<span class="badge up">update</span>' : tag && !newer ? '<span class="badge ok">up to date</span>' : "") : '<span class="small">not installed</span>';
+    let act = "", note = "";
+    if (k.kind === "printer") {
+      note = entry ? `A printer plugin, installed here as <code>${esc(entry)}</code>: it updates with the printer's own plugin system.`
+        : "A printer plugin: install it from Helix Plugins Manager's Get Plugins tab on the screen (it uses the printer's own plugin system).";
+    } else if (entry && P.entries[entry].u1) {
+      note = `Updates with its own update script on the U1 (<code>${esc(entry)}</code>): the manager's Updates tab, or Firmware Config &gt; Actions &gt; Update plugins.`;
+    } else if (entry) {
+      note = `Updates through Moonraker's update manager (<code>${esc(entry)}</code>): Mainsail/Fluidd Software Updates, or the manager's HelixScreen tab.`;
+    } else if (k.repo && P.installed) {
+      const busy = !!P.busy;
+      act = `<button data-inst ${busy || !tag ? "disabled" : ""} class="${!inst || newer ? "primary" : ""}">${!inst ? "Install" : newer ? "Update to " + esc(tag) : "Reinstall"}</button>`;
+      if (inst && P.records[k.id] && P.records[k.id].kind === "screen") act += ` <button data-rm ${busy ? "disabled" : ""} title="Delete config/${PLUGIN_DIR}/${esc(k.id)}">Remove</button>`;
+    }
+    if (P.busy === k.id) act = '<span class="small">working…</span>';
+    tr.innerHTML = `<td><b>${esc(k.title || k.id)}</b> <span class="small">${esc(k.id)}</span>${k.kind === "printer" ? '<span class="badge">printer plugin</span>' : ""}` +
+      (k.repo ? ` <a class="gh" href="https://github.com/${esc(k.repo)}" target="_blank" rel="noopener" title="${esc(k.repo)}">GitHub</a>` : "") +
+      (k.repo && newer ? ` <span class="small">·</span> <a class="gh new" href="https://github.com/${esc(k.repo)}/releases/tag/${encodeURIComponent(tag)}" target="_blank" rel="noopener" title="Release notes for ${esc(tag)}">What's new in ${esc(tag)}</a>` : "") +
+      (k.about ? `<div class="about">${esc(k.about)}</div>` : "") + (note ? `<div class="about">${note}</div>` : "") + "</td>" +
+      `<td class="ver">${P.installed ? have : "…"}</td><td class="ver">${latest}</td><td class="act">${act}</td>`;
+    const bi = tr.querySelector("[data-inst]"); if (bi) bi.onclick = () => installPlugin(k, tag);
+    const br = tr.querySelector("[data-rm]"); if (br) br.onclick = () => removePlugin(k);
+    tb.appendChild(tr);
+  }
+}
+async function printBusy(base, pr) {
+  const st = await soft(mrJson(base, "/printer/objects/query?print_stats=state"));
+  const state = st && st.status && st.status.print_stats && st.status.print_stats.state;
+  return (state === "printing" || state === "paused") && !confirm(`${pr.name} is ${state}. Writing plugin files doesn't touch the print, but the screen reloads the plugin. Continue?`);
+}
+async function installPlugin(k, tag) {
+  const pr = printers[printerIdx], base = P.base;
+  if (!pr || P.busy) return;
+  const title = k.title || k.id, say = (t, kind = "") => msg(`${title}: ${t}`, kind);
+  P.busy = k.id; renderPlugins();
+  try {
+    if (await printBusy(base, pr)) return;
+    tag = await latestTag(k.repo);
+    const src = String(k.path || k.id), prefix = src === "" || src === "." ? "" : src.replace(/\/$/, "") + "/";
+    const tkey = `tree:${k.repo}@${tag}:${prefix}`;
+    let files = ghCache[tkey];
+    if (!Array.isArray(files)) {
+      const tree = await ghFetch(GH_API + k.repo + "/git/trees/" + encodeURIComponent(tag) + "?recursive=1");
+      if (!tree || !Array.isArray(tree.tree)) throw new Error("GitHub sent no file list");
+      if (tree.truncated) throw new Error("the repository is too big to list");
+      files = [];
+      for (const e of tree.tree) {
+        if (e.type !== "blob" || typeof e.path !== "string" || !e.path.startsWith(prefix)) continue;
+        const rel = e.path.slice(prefix.length);
+        if (rel.includes("..") || rel.startsWith("/") || rel.startsWith(".") || rel.includes("/.")) continue;  // hidden or climbing out
+        files.push({ path: e.path, rel, size: +e.size || 0 });
+      }
+      // Keep only this tag's list for this plugin.
+      for (const key of Object.keys(ghCache)) if (key.startsWith(`tree:${k.repo}@`) && key.endsWith(":" + prefix)) delete ghCache[key];
+      ghCache[tkey] = files; ghSave();
+    }
+    files = files.map((f) => ({ ...f }));
+    const man = files.find((f) => f.rel === "manifest.json");
+    if (!man) throw new Error(`${src}/manifest.json is not in ${tag}`);
+    const total = files.reduce((n, f) => n + f.size, 0);
+    if (files.length > PLUGIN_LIMITS.files || total > PLUGIN_LIMITS.bytes || files.some((f) => f.size > PLUGIN_LIMITS.file))
+      throw new Error(`${files.length} files, ${Math.round(total / 1024)} KB: over HelixScreen's plugin limits`);
+    const get = async (f) => {
+      const b = await ghFetch(GH_RAW + k.repo + "/" + encPath(tag) + "/" + encPath(f.path), false);
+      if (b.size !== f.size) throw new Error(`${f.rel}: got ${b.size} of ${f.size} bytes`);
+      f.blob = b;
+    };
+    await get(man);
+    let m; try { m = JSON.parse(await man.blob.text()); } catch (e) { throw new Error("manifest.json is not valid JSON"); }
+    if (m.id !== k.id) throw new Error(`manifest.json says id "${m.id}", expected "${k.id}"`);
+    const perms = Array.isArray(m.permissions) ? m.permissions : [];
+    const was = !!(P.installed && P.installed[k.id]);
+    const permText = perms.length ? "It asks to:\n" + perms.map((x) => "  • " + (PERM_TEXT[x] || x)).join("\n") : "It asks for no permissions.";
+    if (!confirm(`${was ? "Update" : "Install"} ${m.name || title} ${tag} on ${pr.name}?\n\nFrom github.com/${k.repo}, ${files.length} files, ${Math.round(total / 1024)} KB, into config/${PLUGIN_DIR}/${k.id}.\n\n${permText}\n\nHelixScreen asks you to allow these again when you turn the plugin on.` + (m.helix_version ? `\nNeeds HelixScreen ${m.helix_version}.` : ""))) return;
+    let n = 1;
+    for (const f of files) if (f !== man) { await get(f); n++; }
+    say(`downloaded ${n} files from ${tag}`);
+    const dir = PLUGIN_DIR + "/" + k.id;
+    const before = was ? await listPluginFiles(base, dir).catch(() => []) : [];
+    for (const f of files) if (f !== man) await mrUpload(base, dir + "/" + f.rel, f.blob);
+    await mrUpload(base, dir + "/manifest.json", man.blob);  // last: the screen loads the plugin when the manifest lands
+    const keep = new Set(files.map((f) => f.rel));
+    for (const rel of before) if (!keep.has(rel)) await soft(fetch(base + "/server/files/config/" + encPath(dir + "/" + rel), { method: "DELETE" }));
+    // Recorded like an install from the manager's Get Plugins tab, so Remove is offered there too.
+    if (!was) {
+      P.records[k.id] = { kind: "screen", backend: "Web installer" };
+      await soft(fetch(base + "/server/database/item", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ namespace: PM_NS, key: "installed", value: P.records }) }));
+    }
+    say(was ? `updated to ${tag}. The screen loads the new version within a minute or two.`
+      : `installed ${tag}. On ${pr.name}'s screen: Settings > Plugins > ${m.name || title}, turn it on and allow what it asks for.`, "ok");
+  } catch (e) { say("failed: " + e.message + " (nothing was changed unless a write had started)", "bad"); }
+  finally { P.busy = ""; await readPlugins(); }
+}
+async function removePlugin(k) {
+  const pr = printers[printerIdx], base = P.base, title = k.title || k.id;
+  if (!pr || P.busy || !confirm(`Remove ${title} from ${pr.name}?\n\nDeletes config/${PLUGIN_DIR}/${k.id}. Its settings stored by the screen stay.`)) return;
+  P.busy = k.id; renderPlugins();
+  try {
+    if (await printBusy(base, pr)) return;
+    const r = await fetch(base + "/server/files/directory?path=" + encodeURIComponent(`config/${PLUGIN_DIR}/${k.id}`) + "&force=true", { method: "DELETE", signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
+    delete P.records[k.id];
+    await soft(fetch(base + "/server/database/item", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ namespace: PM_NS, key: "installed", value: P.records }) }));
+    msg(`${title}: removed from ${pr.name}.`, "ok");
+  } catch (e) { msg(`${title}: remove failed: ${e.message}`, "bad"); }
+  finally { P.busy = ""; await readPlugins(); }
+}
+
+// ---------------------------------------------------------------------------
+// Printer plugins: the printer's own plugin system, the way the screen
+// plugin's Software and Get Plugins tabs use it (plugin-manager/main.lua).
+//   Zmod      [update_manager] sections + ENABLE_PLUGIN / DISABLE_PLUGIN;
+//             catalog plugins are added to mod_data/user.moonraker.conf
+//   DeltaKit  DeltaKit Updater's server.flsun_plugins list / set (its
+//             registry is the catalog); it installs in the background
+//   Kiln OS   Kiln's own INSTALL / ENABLE / DISABLE / UPDATE / REMOVE_PLUGIN
+//             (printer.kiln_plugins); installs come from Kiln's signed catalog
+// Updates go through Moonraker's update manager where the plugin has an entry.
+// ---------------------------------------------------------------------------
+const ZMOD_CONF_FILES = ["moonraker.conf", "mod_data/extra_plugins.moonraker.conf", "mod_data/plugins.moonraker.conf", "mod_data/user.moonraker.conf"];
+const ZMOD_PLUGINS_CFG = "mod_data/plugins.cfg", ZMOD_USER_CONF = "mod_data/user.moonraker.conf";
+// Never switched from here: the screen itself and the plugin managers.
+const PROTECTED = new Set(["helixscreen", "helix-screen", "helix", "flsun_updater", "flsun-updater", "deltakit_updater", "deltakit-updater"]);
+const FW_LABEL = { zmod: "Zmod", deltakit: "DeltaKit Updater", kiln: "Kiln OS", u1: "Snapmaker U1" };
+// The list is read when the page opens, after each change made here, and on
+// Refresh: never in the background.
+const Q = { fw: null, base: "", rows: [], more: [], vinfo: {}, err: "", busy: "", note: "", kilnObj: "kiln_plugins", pending: false, shown: "" };
+
+async function cfgText(base, path) {
+  const r = await fetch(base + "/server/files/config/" + encPath(path), { cache: "no-store", signal: AbortSignal.timeout(10000) });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  return r.text();
+}
+// Runs G-code; a Klipper error comes back as Moonraker's error message.
+async function gcode(base, script, ms = 120000) {
+  const r = await fetch(base + "/printer/gcode/script?script=" + encodeURIComponent(script), { method: "POST", signal: AbortSignal.timeout(ms) });
+  if (!r.ok) {
+    let m = `${r.status}`;
+    try { const j = await r.json(); m = (j.error && j.error.message) || m; } catch (e) {}
+    throw new Error(m);
+  }
+}
+async function mrPostJson(base, path, body, ms = 30000) {
+  const r = await fetch(base + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(ms) });
+  if (!r.ok) {
+    let m = `${r.status}`;
+    try { const j = await r.json(); m = (j.error && j.error.message) || m; } catch (e) {}
+    throw new Error(m);
+  }
+  return (await r.json()).result;
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// [update_manager <name>] sections: a later file's section adds to or replaces
+// an earlier one's keys, as Moonraker merges a section that appears twice.
+function parseSections(text, into) {
+  let cur = null;
+  for (let line of text.split("\n")) {
+    line = line.replace(/\r$/, "");
+    const m = line.match(/^\[update_manager\s+([^\]]*?)\s*\]/);
+    if (m) { cur = into[m[1]] = into[m[1]] || {}; continue; }
+    if (/^\[/.test(line)) { cur = null; continue; }
+    const kv = cur && line.match(/^([\w]+)\s*[:=]\s*(.*?)\s*$/);
+    if (kv) cur[kv[1].toLowerCase()] = kv[2];
+  }
+  return into;
+}
+function parseEnabled(text) {
+  const on = {};
+  for (const line of (text || "").split("\n")) { const m = line.match(/^\s*\[include\s+plugins\/([^/\]]+)\//); if (m) on[m[1]] = true; }
+  return on;
+}
+const repoOf = (url) => { const m = String(url || "").match(/github\.com[/:]([^/]+\/[^/\s]+?)(?:\.git)?\/?$/); return m ? m[1] : ""; };
+const ownerOf = (url) => (repoOf(url).split("/")[0]) || "";
+// The update manager's entry for a plugin: by repository first (a plugin named
+// "mainsail" must not match Mainsail's own entry), then by name.
+function entryOf(names, repo) {
+  if (repo) for (const [n, v] of Object.entries(Q.vinfo)) if (v.owner && v.repo_name && `${v.owner}/${v.repo_name}`.toLowerCase() === repo.toLowerCase()) return n;
+  for (const n of names) {
+    const v = n && Q.vinfo[n];
+    if (v && !(repo && v.owner && v.repo_name && v.owner !== "?")) return n;
+  }
+  return null;
+}
+function updOf(entry) {
+  const v = entry && Q.vinfo[entry];
+  if (!v) return null;
+  const ver = v.version || v.full_version_string || "", rem = v.remote_version || "";
+  const behind = v.commits_behind_count || (Array.isArray(v.commits_behind) ? v.commits_behind.length : 0);
+  const repo = v.owner && v.owner !== "?" && v.repo_name ? `${v.owner}/${v.repo_name}` : repoOf(v.remote_url);
+  return { entry, version: ver, remote: rem, invalid: v.is_valid === false, dirty: !!v.is_dirty, repo, behind,
+    cur: v.current_hash || "", rhash: v.remote_hash || "",
+    can: v.is_valid !== false && !v.is_dirty && (behind > 0 || (rem && rem !== "?" && ver && rem !== ver && vcmp(rem, ver) > 0)) };
+}
+async function printState(base) {
+  const st = await soft(mrJson(base, "/printer/objects/query?print_stats=state&webhooks=state"));
+  return { print: st && st.status.print_stats && st.status.print_stats.state, klippy: st && st.status.webhooks && st.status.webhooks.state };
+}
+async function refuse(base, needKlipper = true) {
+  const s = await printState(base);
+  if (s.print === "printing" || s.print === "paused") return `Not while a print is ${s.print}: the change restarts Klipper or Moonraker.`;
+  if (needKlipper && s.klippy !== "ready") return "Klipper is not ready.";
+  return null;
+}
+// Waits for Moonraker (and its update entries) after a restart.
+async function waitMoonraker(base, say) {
+  await sleep(3000);
+  for (let i = 1; i <= 40; i++) {
+    const st = await soft(mrJson(base, "/machine/update/status", 8000));
+    if (st && st.version_info) return st.version_info;
+    say(`waiting for Moonraker (${i * 3} s)…`);
+    await sleep(3000);
+  }
+  return null;
+}
+function catalogFor(fw) {
+  const key = fw === "deltakit" ? "flsun" : fw;
+  return (P.catalog || []).filter((k) => k.kind === "printer" && k.printer && typeof k.printer[key] === "string");
+}
+
+async function detectFirmware(base) {
+  const ol = ((await soft(mrJson(base, "/printer/objects/list"))) || {}).objects || [];
+  if (ol.includes("kiln_plugins")) { Q.kilnObj = "kiln_plugins"; return "kiln"; }
+  if (ol.includes("ad5x_plugins")) { Q.kilnObj = "ad5x_plugins"; return "kiln"; }
+  if (await soft(mrJson(base, "/server/flsun_plugins/list", 10000))) return "deltakit";
+  try { if ((await cfgText(base, ZMOD_PLUGINS_CFG)) !== null) return "zmod"; } catch (e) {}
+  if (await isU1(base)) return "u1";
+  return null;
+}
+
+async function readPrinterPlugins(quiet = false) {
+  const pr = printers[printerIdx];
+  if (!quiet) Q.shown = "";
+  // A quiet re-read keeps the table on screen until the new data is in.
+  Q.base = pr ? pr.url.replace(/\/$/, "") : ""; Q.err = ""; Q.note = "";
+  if (!quiet) { Q.rows = []; Q.more = []; Q.fw = null; renderPrinter(); }
+  if (!pr) { Q.err = NO_PRINTER; renderPrinter(); return; }
+  const base = Q.base;
+  if (!P.catalog || P.catErr) await loadCatalog();
+  try { await mrJson(base, "/server/info"); }
+  catch (e) { Q.err = `Could not reach Moonraker at ${base} (${e.message}). If the printer is on, add ${location.origin} to [authorization] cors_domains in its moonraker.conf and restart Moonraker.`; renderPrinter(); return; }
+  if (!quiet || !Q.fw) Q.fw = await detectFirmware(base);
+  Q.vinfo = ((await soft(mrJson(base, "/machine/update/status", 15000))) || {}).version_info || {};
+  if (base !== Q.base) return;
+  try {
+    if (Q.fw === "zmod") await loadZmod(base);
+    else if (Q.fw === "deltakit") await loadDeltaKit(base);
+    else if (Q.fw === "kiln") await loadKiln(base);
+    else if (Q.fw === "u1") await loadU1(base);
+    else Q.err = "No plugin manager this page knows on this printer (Zmod, DeltaKit Updater, Kiln OS or a Snapmaker U1 with Extended Firmware). HelixScreen plugins are in the other tab.";
+  } catch (e) { Q.err = "Reading the plugins failed: " + e.message; }
+  if (base === Q.base) renderPrinter();
+}
+
+// ---------- Plugin configurations ----------
+// Settings pages served by the printer. Known ones are found by the Moonraker
+// component that serves them; the rest come from Mainsail's sidebar
+// file, which plugins (Pushraker, LaneTag, the U1 firmware) add links to.
+const CONFIG_PAGES = [
+  // Older Pushraker builds (the U1's) have no /server/pushraker/page: their page is
+  // nginx's /notifications/ on port 80, which the browser can't check (no CORS).
+  { comp: "pushraker", path: "/server/pushraker/page", title: "Push notifications", from: "Pushraker", check: true, orWeb: "/notifications/" },
+  { comp: "lanetag_web", path: "/server/lanetag/scale", title: "LaneTag scale", from: "LaneTag for Klipper" },
+];
+// Mainsail's navi.json, also when hand-edited without commas between entries
+// (the U1's own file is like that)
+function parseNavi(text) {
+  try { return JSON.parse(text); } catch (e) {}
+  try { return JSON.parse(text.replace(/}\s*{/g, "},{").replace(/,\s*([\]}])/g, "$1")); } catch (e) { return null; }
+}
+async function readConfTab() {
+  const pr = printers[printerIdx];
+  if (!pr) { $("pcBody").innerHTML = ""; $("pcStatus").textContent = NO_PRINTER; return; }
+  const base = pr.url.replace(/\/$/, "");
+  $("pcBody").innerHTML = ""; $("pcStatus").textContent = "Looking for configuration pages…";
+  await readConfigPages(base, await detectFirmware(base));
+}
+async function readConfigPages(base, fw) {
+  const body = $("pcBody"), st = $("pcStatus");
+  body.innerHTML = ""; st.textContent = base ? "Looking for configuration pages…" : "";
+  if (!base) return;
+  let host = ""; try { host = new URL(base).hostname; } catch (e) {}
+  const web = (h) => /^https?:\/\//i.test(h) ? h : h.startsWith("/server/") ? base + h : `http://${host}${h.startsWith("/") ? "" : "/"}${h}`;
+  const info = await soft(mrJson(base, "/server/info"));
+  const comps = new Set((info && info.components) || []);
+  const pages = [];
+  await Promise.all(CONFIG_PAGES.map(async (c, i) => {
+    if (c.comp && !comps.has(c.comp)) return;
+    if (c.fw && c.fw !== fw) return;
+    const url = web(c.path || c.web);
+    if (c.check) {
+      let ok = false;
+      try { ok = (await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(5000) })).ok; } catch (e) {}
+      if (!ok) { if (c.orWeb) pages[i] = { title: c.title, from: c.from, url: web(c.orWeb) }; return; }
+    }
+    pages[i] = { title: c.title, from: c.from, url };
+  }));
+  const known = pages.filter(Boolean);
+  let navi = null;
+  try {
+    const r = await fetch(base + "/server/files/config/.theme/navi.json", { cache: "no-store", signal: AbortSignal.timeout(5000) });
+    if (r.ok) navi = parseNavi(await r.text());
+  } catch (e) {}
+  const cur = printers[printerIdx];
+  if (tab !== "conf" || !cur || cur.url.replace(/\/$/, "") !== base) return;   // another printer or tab was picked meanwhile
+  const seen = new Set(known.map((p) => p.url));
+  for (const n of Array.isArray(navi) ? navi : []) {
+    if (!n || typeof n.href !== "string" || !n.href) continue;
+    if (/^\/server\/pushraker/.test(n.href) && known.some((p) => p.from === "Pushraker")) continue;   // the sidebar link to the same settings
+    if (/^(https?:\/\/[^/]+)?\/webcam\d*(\/|$)/i.test(n.href)) continue;   // cameras: the Cameras tab
+    if (/^(https?:\/\/[^/]+)?\/firmware-config\/?$/i.test(n.href)) continue;   // U1 Firmware Config: its own button in the top bar
+    const url = web(n.href), title = String(n.title || n.href).replace(/^[^\p{L}\p{N}]+/u, "").trim();
+    if (seen.has(url) || known.some((p) => p.title.toLowerCase() === title.toLowerCase())) continue;
+    seen.add(url);
+    known.push({ title, from: "Mainsail sidebar", url });
+  }
+  st.textContent = known.length ? "" : "No configuration pages found on this printer.";
+  body.innerHTML = known.map((p) => `<tr><td><b>${esc(p.title)}</b><div class="about">${esc(p.from)}</div></td>
+    <td class="small">${esc(p.url)}</td>
+    <td class="act"><a href="${esc(p.url)}" target="_blank" rel="noopener"><button>Open</button></a></td></tr>`).join("");
+}
+
+// ---------- Cameras ----------
+// Moonraker's webcam list; screens (iframe entries) are left out. Each camera
+// server serves its own pages next to the stream (/webcam/ ...):
+// - camera-streamer (U1): control = V4L2 controls, and its own page.
+// - mjpg-streamer (C5, V400): control.htm = image controls (builds without its
+//   web pages answer 404 there). It is the one that lets other sites read its
+//   snapshot (Access-Control-Allow-Origin: *), which is how it is told apart.
+// - uStreamer (AD5X with Zmod or Kiln) and others: their own page only.
+function camBase(u) {
+  const q = u.indexOf("?"); if (q >= 0) u = u.slice(0, q);
+  return u.endsWith("/") ? u : u.slice(0, u.lastIndexOf("/") + 1);
+}
+async function readCameras() {
+  const pr = printers[printerIdx], body = $("camBody"), st = $("camStatus");
+  body.innerHTML = "";
+  if (!pr) { st.textContent = NO_PRINTER; return; }
+  const base = pr.url.replace(/\/$/, "");
+  st.textContent = "Reading the printer's cameras…";
+  let host = ""; try { host = new URL(base).hostname; } catch (e) {}
+  const abs = (h) => /^https?:\/\//i.test(h) ? h : `http://${host}${h.startsWith("/") ? "" : "/"}${h}`;
+  let cams;
+  try { cams = ((await mrJson(base, "/server/webcams/list")).webcams || []).filter((w) => w.service !== "iframe" && (w.stream_url || w.snapshot_url)); }
+  catch (e) { st.textContent = `Could not read the cameras from ${base} (${e.message}).`; return; }
+  const rows = await Promise.all(cams.map(async (w) => {
+    const page = abs(camBase(w.stream_url || w.snapshot_url));
+    const svc = String(w.service || "");
+    let server = "", settings = "";
+    if (/camera-?streamer/i.test(svc)) { server = "camera-streamer"; settings = page + "control"; }
+    else {
+      const snap = abs(w.snapshot_url || camBase(w.stream_url) + "?action=snapshot");
+      let open = false;
+      try { open = (await fetch(snap, { cache: "no-store", signal: AbortSignal.timeout(4000) })).ok; } catch (e) {}
+      if (open) { server = "mjpg-streamer"; settings = page + "control.htm"; }
+      else server = /mjpeg/i.test(svc) ? "µStreamer or similar (no settings page)" : svc || "unknown";
+    }
+    return { name: w.name || "Camera", svc, server, page, settings };
+  }));
+  if (pr.url.replace(/\/$/, "") !== base || tab !== "cams") return;
+  st.textContent = rows.length ? "" : "This printer lists no cameras in Moonraker.";
+  const btn = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener"><button>${t}</button></a>`;
+  body.innerHTML = rows.map((r) => `<tr><td><b>${esc(r.name)}</b><div class="about">${esc(r.svc)}</div></td>
+    <td class="small">${esc(r.server)}</td><td class="small">${esc(r.page)}</td>
+    <td class="act">${r.settings ? btn(r.settings, "Settings") : ""}${btn(r.page, "Camera page")}</td></tr>`).join("");
+}
+
+// ---------- Zmod ----------
+async function loadZmod(base) {
+  const cfg = await cfgText(base, ZMOD_PLUGINS_CFG);
+  const sections = {}, user = {};
+  for (const p of ZMOD_CONF_FILES) {
+    const t = await soft(cfgText(base, p));
+    if (!t) continue;
+    parseSections(t, sections);
+    if (p === ZMOD_USER_CONF) parseSections(t, user);
+  }
+  const on = parseEnabled(cfg);
+  const rows = {};
+  for (const [entry, s] of Object.entries(sections)) {
+    const m = s.type === "git_repo" && s.path && s.path.match(/\/mod_data\/plugins\/([^/\s]+)\/?$/);
+    if (!m) continue;
+    // The plugin is its folder (plugins.cfg include, ENABLE_PLUGIN NAME=); the entry may have another name.
+    const name = m[1], owner = ownerOf(s.origin);
+    rows[name] = { name, title: entry, entry, repo: repoOf(s.origin), on: !!on[name], own: owner === "ghzserg",
+      from: owner === "ghzserg" ? "Zmod" : owner || "?", removable: !!user[entry], upd: updOf(entryOf([entry], repoOf(s.origin))) };
+  }
+  for (const name of Object.keys(on)) if (!rows[name]) rows[name] = { name, title: name, on: true, from: "no update entry" };
+  const showOwn = load("hpm.zmodOwn", false);
+  // Zmod's own plugins (ghzserg's: timelapse, recommend, …) come with Zmod and are
+  // only switched on or off: they get their own group, shown with the checkbox.
+  const ownAll = Object.values(rows).filter((r) => r.own);
+  Q.rows = Object.values(rows).filter((r) => showOwn || !r.own).sort((a, b) => (a.own - b.own) || a.title.localeCompare(b.title));
+  Q.ownCount = [ownAll.length, ownAll.filter((r) => r.on).length];
+  // Installed already: by folder, the old folder name, the entry name, the catalog id or the repository.
+  const have = new Set(Object.keys(rows)), entries = new Set(Object.values(rows).map((r) => r.entry)),
+    repos = new Set(Object.values(rows).map((r) => (r.repo || "").toLowerCase()).filter(Boolean));
+  Q.more = catalogFor("zmod").filter((k) => !have.has(k.printer.zmod) && !(k.printer_old && have.has(k.printer_old.zmod))
+    && !have.has(k.id) && !entries.has(k.entry) && !entries.has(k.printer.zmod) && !repos.has(k.repo.toLowerCase()));
+}
+async function zmodToggle(r, on) {
+  const base = Q.base, say = (t, k) => msg(`${r.title}: ${t}`, k);
+  const why = await refuse(base); if (why) return say(why, "warn");
+  if (!confirm(`Turn ${on ? "on" : "off"} ${r.title}?\n\nZmod runs ${on ? "ENABLE_PLUGIN" : "DISABLE_PLUGIN"} NAME=${r.name}${on ? (r.own ? " (it comes with Zmod: nothing to download, Zmod only pulls its latest version)" : " (it downloads the plugin first if needed)") : ""} and restarts Klipper.`)) return;
+  await work(r.name, async () => {
+    say(`${on ? "ENABLE_PLUGIN" : "DISABLE_PLUGIN"}…`);
+    await gcode(base, `${on ? "ENABLE_PLUGIN" : "DISABLE_PLUGIN"} NAME=${r.name}`).catch((e) => say("G-code answered: " + e.message, "warn"));
+    if (!(await zmodWaitState(base, r.name, on))) throw new Error(`still ${on ? "off" : "on"} after 2 minutes`);
+    say(`turned ${on ? "on" : "off"}. Klipper restarts.`, "ok");
+  });
+}
+async function zmodWaitState(base, name, on) {
+  for (let i = 0; i < 60; i++) {
+    const cfg = await soft(cfgText(base, ZMOD_PLUGINS_CFG));
+    if (cfg !== null && !!parseEnabled(cfg)[name] === on) return true;
+    await sleep(2000);
+  }
+  return false;
+}
+function zmodSection(name, repo, chan) {
+  return `[update_manager ${name}]\ntype: git_repo\nchannel: ${chan || "stable"}\npath: /root/printer_data/config/mod_data/plugins/${name}\norigin: https://github.com/${repo}.git\nis_system_service: False\nprimary_branch: main\n`;
+}
+async function zmodInstall(k) {
+  const base = Q.base, name = k.printer.zmod, title = k.title || k.id, say = (t, kk) => msg(`${title}: ${t}`, kk);
+  const why = await refuse(base); if (why) return say(why, "warn");
+  if (!confirm(`Install ${title} on ${printers[printerIdx].name}?\n\nAdds this to ${ZMOD_USER_CONF} (a copy of the old file is kept as .bak):\n\n${zmodSection(name, k.repo, k.channel)}\nThen ENABLE_PLUGIN NAME=${name} downloads it, runs its install script and restarts Klipper, and Moonraker restarts so it shows in Software Updates.\nIts install script runs as root on the printer.`)) return;
+  await work(name, async () => {
+    let text = (await cfgText(base, ZMOD_USER_CONF)) || "";
+    if (!text.includes(`[update_manager ${name}]`)) {
+      if (text) await mrUpload(base, ZMOD_USER_CONF + ".bak", new Blob([text], { type: "text/plain" }));
+      if (text && !text.endsWith("\n")) text += "\n";
+      if (text) text += "\n";
+      text += zmodSection(name, k.repo, k.channel);
+      await mrUpload(base, ZMOD_USER_CONF, new Blob([text], { type: "text/plain" }));
+      say("added the Software Updates entry");
+    }
+    // Zmod's ENABLE_PLUGIN clones it from that section, includes it and runs install.sh.
+    say("downloading and turning it on (ENABLE_PLUGIN)…");
+    await gcode(base, `ENABLE_PLUGIN NAME=${name}`).catch((e) => say("G-code answered: " + e.message, "warn"));
+    if (!(await zmodWaitState(base, name, true))) throw new Error("ENABLE_PLUGIN did not turn it on within 2 minutes");
+    await setPmRecord(base, k.id, { kind: "printer", backend: "Zmod" });
+    say("restarting Moonraker so it shows in Software Updates…");
+    await soft(mrPostJson(base, "/server/restart", {}));
+    await waitMoonraker(base, say);
+    say("installed and on; Klipper restarts.", "ok");
+    await offerWith(k);
+  });
+}
+async function zmodRemove(r) {
+  const base = Q.base, say = (t, k) => msg(`${r.title}: ${t}`, k);
+  const why = await refuse(base); if (why) return say(why, "warn");
+  if (!confirm(`Remove ${r.title}?\n\nDISABLE_PLUGIN NAME=${r.name} runs its uninstall script, its [update_manager ${r.entry}] section is taken out of ${ZMOD_USER_CONF} (old file kept as .bak), Moonraker restarts and the folder mod_data/plugins/${r.name} is deleted.`)) return;
+  await work(r.name, async () => {
+    if (r.on) {
+      say("turning it off…");
+      await gcode(base, `DISABLE_PLUGIN NAME=${r.name}`).catch((e) => say("G-code answered: " + e.message, "warn"));
+      if (!(await zmodWaitState(base, r.name, false))) throw new Error("still on after DISABLE_PLUGIN");
+    }
+    const text = (await cfgText(base, ZMOD_USER_CONF)) || "";
+    await mrUpload(base, ZMOD_USER_CONF + ".bak", new Blob([text], { type: "text/plain" }));
+    const out = []; let skip = false;
+    for (const line of text.split("\n")) {
+      const m = line.match(/^\s*\[([^\]]+)\]/);
+      if (m) skip = m[1].trim() === `update_manager ${r.entry}`;
+      if (!skip) out.push(line);
+    }
+    while (out.length && /^\s*$/.test(out[out.length - 1])) out.pop();
+    await mrUpload(base, ZMOD_USER_CONF, new Blob([out.join("\n") + "\n"], { type: "text/plain" }));
+    say("restarting Moonraker…");
+    await soft(mrPostJson(base, "/server/restart", {}));
+    await waitMoonraker(base, say);
+    const d = await fetch(base + "/server/files/directory?path=" + encodeURIComponent("config/mod_data/plugins/" + r.name) + "&force=true", { method: "DELETE", signal: AbortSignal.timeout(30000) });
+    if (!d.ok && d.status !== 404) throw new Error(`deleting mod_data/plugins/${r.name}: ${d.status}`);
+    const cat = (P.catalog || []).find((k) => k.printer && k.printer.zmod === r.name);
+    if (cat) await setPmRecord(base, cat.id, null);
+    say("removed.", "ok");
+  });
+}
+
+// ---------- DeltaKit Updater ----------
+async function loadDeltaKit(base) {
+  const res = await mrJson(base, "/server/flsun_plugins/list", 15000);
+  if (!res.ready) { Q.err = "DeltaKit Updater is still setting up; try again in a minute."; return; }
+  const all = (res.plugins || []).filter((p) => p && p.name).map((p) => ({ name: p.name, title: p.title || p.name, about: p.description || "",
+    want: p.enabled === true, installed: p.installed === true, updatesOff: p.updates === false, upd: updOf(entryOf([p.name], "")) }));
+  Q.rows = all.filter((p) => p.installed || p.want);
+  Q.more = all.filter((p) => !p.installed && !p.want);
+  // Installing or removing runs in the background: follow it for a while.
+  Q.pending = all.some((p) => p.want !== p.installed);
+}
+async function deltakitSet(p, on) {
+  const base = Q.base, say = (t, k) => msg(`${p.title}: ${t}`, k);
+  if (!confirm(`${on ? "Install" : "Remove"} ${p.title}?\n\nDeltaKit Updater ${on ? "installs" : "removes"} it in the background, after any print. That may restart Klipper or Moonraker.`)) return;
+  await work(p.name, async () => {
+    await mrPostJson(base, "/server/flsun_plugins/set", { name: p.name, enabled: on });
+    const cat = (P.catalog || []).find((k) => k.printer && k.printer.flsun === p.name);
+    if (cat) await setPmRecord(base, cat.id, on ? { kind: "printer", backend: "DeltaKit Updater" } : null);
+    say(on ? "will be installed in the background." : "will be removed in the background.", "ok");
+  });
+}
+
+// ---------- Kiln OS ----------
+async function loadKiln(base) {
+  const st = (await mrJson(base, `/printer/objects/query?${Q.kilnObj}`, 10000)).status[Q.kilnObj];
+  const enabled = new Set(st.enabled || []);
+  Q.kiln = st;
+  Q.pending = false;
+  Q.rows = Object.entries(st.available || {}).map(([name, a]) => {
+    const repo = repoOf(a.url);
+    return { name, title: name, repo, about: a.description || "", version: a.version || "", source: a.source, on: enabled.has(name), root: !!a.root,
+      pinned: !!a.pinned, fromCatalog: !!(st.catalog && st.catalog[name] && st.catalog[name].installed), kilnUpdate: !!a.update, community: !!a.community, author: a.author || "", reason: a.reason || a.blocked || "",
+      upd: updOf(entryOf([name, name + "-kiln"], repo)) };
+  }).sort((a, b) => (a.source === "shipped") - (b.source === "shipped") || a.name.localeCompare(b.name));
+  Q.more = Object.entries(st.catalog || {}).filter(([, c]) => !c.installed).map(([name, c]) => ({ name, title: c.title || name, about: c.description || "",
+    community: !!c.community, author: c.author || "", compatible: c.compatible !== false, reason: c.reason || "", root: !!c.root, repo: repoOf(c.url) }));
+  // A Kiln catalog plugin that is installed under another name (an old name,
+  // or by hand): our catalog knows its names, so it isn't offered twice.
+  const have = new Set(Q.rows.map((r) => r.name));
+  for (const m of Q.more) {
+    const k = (P.catalog || []).find((c) => c.kind === "printer" && ((c.printer && c.printer.kiln === m.name) || (c.printer_old && c.printer_old.kiln === m.name)));
+    if (!k) continue;
+    const as = [k.id, k.entry, k.printer && k.printer.kiln, k.printer_old && k.printer_old.kiln].find((n) => n && n !== m.name && have.has(n));
+    if (as) m.installedAs = as;
+  }
+  const j = st.job;
+  if (j && j.state === "running") Q.pending = true;
+  if (j && j.name) Q.note = `Last plugin job: ${j.action || ""} ${j.name}: ${j.state}${j.message ? " (" + j.message + ")" : ""}`;
+}
+async function kilnRun(r, verb, extra, text) {
+  const base = Q.base, say = (t, k) => msg(`${r.title}: ${t}`, k);
+  const why = await refuse(base); if (why) return say(why, "warn");
+  if (!confirm(text)) return;
+  await work(r.name, async () => {
+    await gcode(base, `${verb} NAME=${r.name}${extra || ""}`);
+    say(`${verb} sent. Kiln does it in the background; the list follows it.`, "ok");
+  });
+}
+
+// ---------- Snapmaker U1 (paxx12's Extended Firmware) ----------
+// Through Helix Plugins Manager's U1 part (paxx/paxx_settings.py): plugins
+// kept in /home/lava/printer_data with an update script, installed and
+// removed by its Firmware Config action as root (only the catalog's U1
+// plugins), and Firmware Config's own settings.
+const U1_INSTALL = "https://github.com/DIEHARDave/helix-plugin-manager#install-on-the-u1";
+async function isU1(base) {
+  const roots = await soft(mrJson(base, "/server/files/roots"));
+  const cfg = (roots || []).find((r) => r.name === "config");
+  // /home/lava/printer_data is a link to /oem/printer_data on the U1.
+  return !!(cfg && /^\/(home\/lava|oem\/printer_data)\//.test(cfg.path || ""));
+}
+async function loadU1(base) {
+  let up;
+  try { up = await mrJson(base, "/server/paxx_settings/updates", 90000); }
+  catch (e) {
+    Q.err = e.status === 404
+      ? `This U1 doesn't have Helix Plugins Manager's U1 part yet, which this page uses to install and update plugins there. Install it once over SSH as root (one command, see ${U1_INSTALL}), then press Refresh.`
+      : "Reading the U1's plugins failed: " + e.message;
+    return;
+  }
+  Q.u1 = up;
+  Q.rows = (up.plugins || []).map((p) => ({ name: p.name, title: p.title || p.name, version: p.installed || "", removable: !!p.removable, u1: true,
+    upd: { entry: p.name, version: p.installed || "?", remote: p.latest || "", can: !!p.update, repo: p.repo || "" }, repo: p.repo || "" }));
+  Q.more = (up.catalog || []).filter((c) => !c.installed && c.listed).map((c) => ({ name: c.name, title: c.title, about: c.about, repo: c.repo }));
+  const j = up.job || {};
+  Q.pending = !!j.running;
+  if (j.name) Q.note = `Last plugin job: ${j.channel === "remove" ? "remove" : "install/update"} ${j.name}: ${j.running ? "running" : j.result || ""}${j.last_line ? " (" + j.last_line + ")" : ""}`;
+  if (!up.ready) Q.note = (Q.note ? Q.note + " · " : "") + (up.why || "Firmware Config's plugin action is missing.");
+  const st = await soft(mrJson(base, "/server/paxx_settings/list", 60000));
+  Q.u1set = st ? st.items || [] : null;
+  if (st && st.job && st.job.running) Q.pending = true;
+}
+async function u1Job(r, channel, text) {
+  const base = Q.base, say = (t, k) => msg(`${r.title}: ${t}`, k);
+  const why = await refuse(base, false); if (why) return say(why, "warn");
+  if (!confirm(text)) return;
+  await work(r.name, async () => {
+    await mrPostJson(base, "/server/paxx_settings/update", channel ? { name: r.name, channel } : { name: r.name }, 90000);
+    say("started. It runs in the background on the U1 (it may restart Klipper or Moonraker); press Refresh to see how it went.", "ok");
+  });
+}
+async function u1Set(it, value) {
+  const base = Q.base, opt = it.options.find((o) => o.value === value), say = (t, k) => msg(`${it.label}: ${t}`, k);
+  const why = await refuse(base, false); if (why) { say(why, "warn"); Q.shown = ""; renderPrinter(); return; }
+  if (!confirm(`Change ${it.label} to "${opt ? opt.label : value}"?\n\nFirmware Config runs the option's script, as its web page does. Many restart Klipper or Moonraker.` + (opt && opt.confirm ? "\n\n" + opt.confirm : ""))) { Q.shown = ""; renderPrinter(); return; }
+  await work(it.id, async () => {
+    const res = await mrPostJson(base, "/server/paxx_settings/set", { id: it.id, value }, 60000);
+    say(res && res.changed === false ? "already set." : "changing in the background; press Refresh to see the result.", "ok");
+  });
+}
+
+// ---------- updates (any firmware) ----------
+async function updatePlugin(r) {
+  const base = Q.base, u = r.upd, say = (t, k) => msg(`${r.title}: ${t}`, k);
+  const why = await refuse(base, false); if (why) return say(why, "warn");
+  const after = Q.fw === "zmod" ? "\n\nZmod loads the new code at the next printer reboot; this page offers it afterwards." : Q.fw === "kiln" ? "\n\nRun RESTART afterwards if the plugin's notes ask for it." : "\n\nDeltaKit Updater sets the plugin up again afterwards; that may restart Klipper or Moonraker.";
+  if (!confirm(`Update ${r.title} from ${u.version} to ${u.remote}?\n\nMoonraker's update manager updates it (entry ${u.entry}).` + after)) return;
+  await work(r.name, async () => {
+    say("updating…");
+    await mrPostJson(base, "/machine/update/upgrade", { name: u.entry }, 600000);
+    say(`updated to ${u.remote}.`, "ok");
+    if (Q.fw === "zmod") {
+      const s = await printState(base);
+      if (s.print !== "printing" && s.print !== "paused" && confirm(`Reboot ${printers[printerIdx].name} now to load the new version?\n\nZmod's REBOOT macro restarts the whole printer (about 1-2 minutes). Cancel to do it later.`))
+        await gcode(base, "REBOOT", 15000).catch(() => {});
+    }
+  });
+}
+async function checkUpdates() {
+  const base = Q.base;
+  await work("check", async () => {
+    msg("Asking every update source for new versions (can take a minute)…");
+    await mrPostJson(base, "/machine/update/refresh", {}, 300000).catch((e) => msg("Check: " + e.message, "warn"));
+  });
+}
+
+// ---------- shared ----------
+async function setPmRecord(base, id, rec) {
+  const cur = ((await soft(mrJson(base, `/server/database/item?namespace=${PM_NS}&key=installed`))) || {}).value || {};
+  if (rec) cur[id] = rec; else delete cur[id];
+  await soft(mrPostJson(base, "/server/database/item", { namespace: PM_NS, key: "installed", value: cur }));
+}
+// A catalog entry's HelixScreen plugins (`with`) are offered after it installs.
+async function offerWith(k) {
+  for (const id of k.with || []) {
+    const s = (P.catalog || []).find((c) => c.id === id && c.kind === "screen");
+    if (!s || (P.installed && P.installed[id])) continue;
+    if (confirm(`${k.title} goes with the HelixScreen plugin ${s.title}. Install that too?`)) {
+      P.base = ""; await readPlugins(); await installPlugin(s, null);
+    }
+  }
+}
+async function work(name, fn) {
+  if (Q.busy) return;
+  Q.busy = name; renderPrinter();
+  try { await fn(); } catch (e) { msg(`${name}: failed: ${e.message}`, "bad"); }
+  finally { Q.busy = ""; await readPrinterPlugins(true); }
+}
+
+// GitHub links for a row: the repository, and what changed between the
+// installed and the latest commit (as Mainsail's Software Updates lists it).
+function ghLinks(r) {
+  const u = r.upd, repo = r.repo || (u && u.repo) || "";
+  if (!REPO_RE.test(repo)) return "";
+  let h = ` <a class="gh" href="https://github.com/${esc(repo)}" target="_blank" rel="noopener" title="${esc(repo)}">GitHub</a>`;
+  if (u && u.can) {
+    const url = u.cur && u.rhash && u.cur !== u.rhash ? `https://github.com/${esc(repo)}/compare/${esc(u.cur)}...${esc(u.rhash)}` : `https://github.com/${esc(repo)}/releases`;
+    h += ` <span class="small">·</span> <a class="gh new" href="${url}" target="_blank" rel="noopener" title="What changed since the installed version">What's new${u.behind ? ` (${u.behind} commit${u.behind > 1 ? "s" : ""})` : ""}</a>`;
+  }
+  return h;
+}
+function stateText(r) {
+  if (Q.fw === "u1") return "Installed";
+  if (Q.fw === "deltakit") return r.want && !r.installed ? "Installing…" : !r.want && r.installed ? "Removing…" : "Installed";
+  return r.on ? '<span class="badge ok">on</span>' : '<span class="badge">off</span>';
+}
+function verText(r) {
+  const u = r.upd;
+  if (u) return esc(u.version) + (u.can ? ` <span class="badge up">${esc(u.remote)}</span>` : u.dirty ? ' <span class="badge" title="The clone has local changes">changed</span>' : u.invalid ? ' <span class="badge" title="Moonraker says the entry is invalid">invalid</span>' : "");
+  return r.version ? esc(r.version) : '<span class="small">—</span>';
+}
+function renderPrinter() {
+  const busy = !!Q.busy;
+  // Redraw only when something shown changed (quiet re-reads must not flash).
+  const key = JSON.stringify([Q.fw, Q.err, Q.note, Q.busy, Q.pending, Q.rows, Q.more, Q.u1set, Q.ownCount]);
+  if (key === Q.shown) return;
+  Q.shown = key;
+  $("ppTitle").textContent = Q.fw ? FW_LABEL[Q.fw] : "";
+  let head = Q.err ? `<span style="color:var(--bad)">${esc(Q.err)}</span>` : !Q.fw ? "Reading…" : "";
+  if (Q.fw === "zmod") head = `Zmod's plugins: switching one runs ENABLE_PLUGIN or DISABLE_PLUGIN, and Zmod restarts Klipper. <label><input type="checkbox" id="zmodOwn" ${load("hpm.zmodOwn", false) ? "checked" : ""}> Show Zmod's own plugins${Q.ownCount && Q.ownCount[0] ? ` (${Q.ownCount[0]}, ${Q.ownCount[1]} on)` : ""}</label>`;
+  if (Q.fw === "deltakit") head = "DeltaKit Updater's plugins. It installs and removes them in the background, after any print; this list follows it.";
+  if (Q.fw === "kiln") head = "Kiln OS's plugins. Kiln switches, installs, updates and removes them itself, and restarts Klipper when needed. Installs come from Kiln's own plugin catalog." + (Q.note ? `<br>${esc(Q.note)}` : "");
+  if (Q.fw === "u1") head = "The U1's plugins (Extended Firmware): installed and updated from their GitHub releases by Firmware Config's plugin action, as root. Install takes plugins from the catalog only. Firmware Config's own settings are at the end." + (Q.note ? `<br>${esc(Q.note)}` : "");
+  if (Q.pending) head += '<br><b>Still working in the background:</b> press Refresh to see how far it got.';
+  $("ppStatus").innerHTML = head;
+  const own = $("zmodOwn"); if (own) own.onchange = () => { store("hpm.zmodOwn", own.checked); readPrinterPlugins(); };
+  const tb = $("ppBody"); tb.innerHTML = "";
+  // Every heading folds its rows away (a click on it); what is folded is kept in this browser.
+  const folded = new Set(load("hpm.folded", []));
+  let curSect = "", curSub = "";
+  const keyOf = (t) => `${Q.fw}:${String(t).replace(/<[^>]*>/g, "")}`;
+  const toggle = (k) => { if (folded.has(k)) folded.delete(k); else folded.add(k); store("hpm.folded", [...folded]); Q.shown = ""; renderPrinter(); };
+  const heading = (cls, t, note, n, k, hide) => {
+    const tr = document.createElement("tr"); tr.hidden = hide;
+    tr.innerHTML = `<td colspan="4" class="${cls} fold" title="Click to ${folded.has(k) ? "show" : "hide"} these">${folded.has(k) ? "▸" : "▾"} ${t}${n != null ? ` <span class="count">(${n})</span>` : ""}${note ? ` <span class="small">${note}</span>` : ""}</td>`;
+    tr.firstChild.onclick = () => toggle(k);
+    tb.appendChild(tr);
+  };
+  const row = (r, cells, acts) => {
+    const tr = document.createElement("tr"); tr.innerHTML = cells;
+    for (const [sel, fn] of acts) { const b = tr.querySelector(sel); if (b) b.onclick = fn; }
+    tr.hidden = folded.has(curSect) || (!!curSub && folded.has(curSub));
+    tb.appendChild(tr);
+  };
+  const sect = (t, n) => { curSect = keyOf(t); curSub = ""; heading("sect", t, "", n, curSect, false); };
+  const note = (t) => { const tr = document.createElement("tr"); tr.hidden = folded.has(curSect); tr.innerHTML = `<td colspan="4" class="small" style="padding:8px 6px">${t}</td>`; tb.appendChild(tr); };
+  // Kiln: groups by where a plugin comes from, each under its own subheading.
+  const sub = (t, nt, n) => { curSub = keyOf(curSect + "/" + t); heading("sub", t, nt, n, curSub, folded.has(curSect)); };
+  const KILN_GROUPS = [
+    ["shipped", "Built into Kiln OS", "come with Kiln OS; turn them on or off"],
+    ["kiln", "Kiln's own plugins", "from Kiln's catalog, made and pinned by the Kiln OS project"],
+    ["community", "Community plugins", "made by other people, not the Kiln OS project; their authors maintain them"],
+    ["hand", "Installed by hand", "not from Kiln's catalog: they update through their own Software Updates entry"],
+  ];
+  const ZMOD_GROUPS = [
+    ["added", "Added plugins", "installed from their own repositories; they update through Software Updates"],
+    ["own", "Built into Zmod", "Zmod's own plugins: they come with Zmod, turn them on or off"],
+  ];
+  const kilnGroup = (r) => r.source === "shipped" ? "shipped" : r.community ? "community" : (r.pinned || r.fromCatalog) ? "kiln" : "hand";
+  const grouped = (list, groups, of) => groups.flatMap(([g, t, nt]) => { const m = list.filter((x) => of(x) === g); return m.length ? [{ head: [t, nt, m.length] }, ...m] : []; });
+  if (Q.fw && !Q.err) sect("Installed", Q.rows.length);
+  const rowsShown = Q.fw === "kiln" ? grouped(Q.rows, KILN_GROUPS, kilnGroup)
+    : Q.fw === "zmod" && Q.rows.some((r) => r.own) ? grouped(Q.rows, ZMOD_GROUPS, (r) => r.own ? "own" : "added") : Q.rows;
+  for (const r of rowsShown) {
+    if (r.head) { sub(...r.head); continue; }
+    const prot = PROTECTED.has(r.name) || PROTECTED.has(r.entry || "");
+    const dis = busy ? "disabled" : "";
+    let act = "";
+    if (Q.busy === r.name) act = '<span class="small">working…</span>';
+    else if (prot) act = '<span class="small">not from here</span>';
+    else {
+      if (r.upd && r.upd.can) act += `<button data-up class="primary" ${dis}>Update</button>`;
+      if (Q.fw === "zmod") { act += ` <button data-tg ${dis}>${r.on ? "Turn off" : "Turn on"}</button>`; if (r.removable) act += ` <button data-rm ${dis}>Remove</button>`; }
+      if (Q.fw === "u1" && r.removable && r.name !== "helix-plugin-manager") act += ` <button data-rm ${dis}>Remove</button>`;
+      if (Q.fw === "deltakit" && r.want && r.installed) act += ` <button data-rm ${dis}>Remove</button>`;
+      if (Q.fw === "kiln") {
+        if (!r.upd && r.kilnUpdate) act += `<button data-kup class="primary" ${dis}>Update</button>`;
+        act += ` <button data-tg ${dis}>${r.on ? "Turn off" : "Turn on"}</button>`;
+        if (r.source === "user") act += ` <button data-rm ${dis}>Remove</button>`;
+      }
+    }
+    const from = Q.fw === "zmod" ? (r.from ? `<span class="badge">${esc(r.from)}</span>` : "") : Q.fw === "kiln" ? `${r.author && r.community ? `<span class="badge" title="Author">${esc(r.author)}</span>` : ""}${r.community && !r.pinned && !r.fromCatalog ? '<span class="badge" title="Not from Kiln\'s catalog: it updates through its own Software Updates entry">installed by hand</span>' : ""}${r.root ? '<span class="badge" title="Has scripts that run as root">root</span>' : ""}` : r.updatesOff ? '<span class="badge">updates off</span>' : "";
+    row(r, `<td><b>${esc(r.title)}</b>${r.title !== r.name ? ` <span class="small">${esc(r.name)}</span>` : ""}${from}${ghLinks(r)}${r.about ? `<div class="about">${esc(r.about)}</div>` : ""}${r.reason ? `<div class="about">${esc(r.reason)}</div>` : ""}</td><td class="ver">${stateText(r)}</td><td class="ver">${verText(r)}</td><td class="act">${act}</td>`, [
+      ["[data-up]", () => Q.fw === "u1" ? u1Job(r, "", `Update ${r.title} from ${r.upd.version} to ${r.upd.remote}?\n\nIts update script runs as root on the U1 and may restart Klipper or Moonraker.`) : updatePlugin(r)],
+      ["[data-kup]", () => kilnRun(r, "UPDATE_PLUGIN", "", `Update ${r.title} to the version Kiln's catalog pins?`)],
+      ["[data-tg]", () => Q.fw === "zmod" ? zmodToggle(r, !r.on) : kilnRun(r, r.on ? "DISABLE_PLUGIN" : "ENABLE_PLUGIN", !r.on && r.root ? " ROOT=1" : "", `Turn ${r.on ? "off" : "on"} ${r.title}?\n\nKiln restarts Klipper.` + (!r.on && r.root ? "\n\nIt has scripts that run as root on the printer (ROOT=1)." : ""))],
+      ["[data-rm]", () => Q.fw === "u1" ? u1Job(r, "remove", `Remove ${r.title}?\n\nIts uninstall script runs as root, then its folder /home/lava/printer_data/${r.name} is deleted.`) : Q.fw === "zmod" ? zmodRemove(r) : Q.fw === "deltakit" ? deltakitSet(r, false) : kilnRun(r, "REMOVE_PLUGIN", "", `Remove ${r.title}?\n\nKiln turns it off and deletes its folder.`)],
+    ]);
+  }
+  if (Q.fw && !Q.err) {
+    sect(Q.fw === "kiln" ? "Kiln's catalog" : Q.fw === "deltakit" ? "More from DeltaKit Updater" : "Get more (catalog)", Q.more.length);
+    if (!Q.more.length) note("Nothing more to install here.");
+  }
+  const moreShown = Q.fw === "kiln" ? grouped(Q.more, [
+    ["kiln", "Kiln's own plugins", "made and pinned by the Kiln OS project"],
+    ["community", "Community plugins", "made by other people; Kiln pins the version, their authors maintain them"],
+  ], (k) => k.community ? "community" : "kiln") : Q.more;
+  for (const k of moreShown) {
+    if (k.head) { sub(...k.head); continue; }
+    const dis = busy ? "disabled" : "";
+    const name = Q.fw === "zmod" ? k.printer.zmod : k.name;  // u1: the folder name
+    const ok = (Q.fw !== "kiln" || k.compatible) && !k.installedAs;
+    const act = Q.busy === name ? '<span class="small">working…</span>' : ok ? `<button data-in class="primary" ${dis}>Install</button>` : "";
+    const who = (k.community && k.author ? `<span class="badge" title="Author">${esc(k.author)}</span>` : "") + ghLinks(k);
+    row(k, `<td><b>${esc(k.title || name)}</b> <span class="small">${esc(name)}</span> ${who}<div class="about">${esc(k.about || "")}</div>${k.reason ? `<div class="about">${esc(k.reason)}</div>` : ""}</td><td class="ver"><span class="small">${k.installedAs ? `already installed as <b>${esc(k.installedAs)}</b>` : "not installed"}</span></td><td></td><td class="act">${act}</td>`, [
+      ["[data-in]", () => Q.fw === "u1" ? u1Job(k, "", `Install ${k.title} on the U1?\n\nFrom github.com/${k.repo}: its update script downloads the latest release into /home/lava/printer_data/${k.name} and runs its install script as root. It may restart Klipper or Moonraker.`) : Q.fw === "zmod" ? zmodInstall(k) : Q.fw === "deltakit" ? deltakitSet(k, true) : kilnRun(k, "INSTALL_PLUGIN", " ENABLE=1", `Install ${k.title} from Kiln's catalog and turn it on?\n\nKiln downloads it in the background and restarts Klipper.` + (k.community ? `\n\nA community plugin${k.author ? " by " + k.author : ""}.` : ""))],
+    ]);
+  }
+  // U1: Firmware Config's settings, each with its options.
+  if (Q.fw === "u1" && Q.u1set) {
+    sect("Firmware Config settings", Q.u1set.length);
+    let grp = "";
+    for (const it of Q.u1set) {
+      if (it.group_label !== grp) { grp = it.group_label; sub(grp, "", Q.u1set.filter((x) => x.group_label === grp).length); }
+      const opts = it.options.map((o) => `<option value="${esc(o.value)}" ${o.value === it.current ? "selected" : ""}>${esc(o.label)}</option>`).join("");
+      const cur = (it.options.find((o) => o.value === it.current) || {}).label || it.current;
+      row(it, `<td><b>${esc(it.label)}</b>${it.description ? `<div class="about">${esc(it.description)}</div>` : ""}</td><td class="ver">${esc(cur)}</td><td></td><td class="act">${Q.busy === it.id ? '<span class="small">working…</span>' : `<select data-set ${busy ? "disabled" : ""}>${opts}</select>`}</td>`, []);
+      const sel = tb.lastChild.querySelector("[data-set]"); if (sel) sel.onchange = () => u1Set(it, sel.value);
+    }
+  }
+  $("ppCheck").disabled = busy || !Q.fw || Q.fw === "u1";
+}
+
+// ---------------------------------------------------------------------------
+// Tabs
+// ---------------------------------------------------------------------------
+// The page always opens on HelixScreen plugins.
+let tab = "screen";
+function setTab(t) {
+  tab = t;
+  $("panePrinter").hidden = t !== "printer"; $("paneScreen").hidden = t !== "screen"; $("paneCams").hidden = t !== "cams"; $("paneConf").hidden = t !== "conf";
+  $("tabPrinter").classList.toggle("active", t === "printer"); $("tabScreen").classList.toggle("active", t === "screen"); $("tabCams").classList.toggle("active", t === "cams"); $("tabConf").classList.toggle("active", t === "conf");
+  readTab();
+}
+function readTab() {
+  if (!printers.length) return;
+  checkPrinter(printerIdx);
+  if (tab === "printer") readPrinterPlugins(); else if (tab === "cams") readCameras(); else if (tab === "conf") readConfTab(); else readPlugins();
+}
+// The name the owner gave the printer in Fluidd, else in Mainsail; else none
+// (the name is then typed in Printers…).
+async function friendlyName(base) {
+  const fl = await soft(mrJson(base, "/server/database/item?namespace=fluidd&key=uiSettings.general.instanceName"));
+  if (fl && typeof fl.value === "string" && fl.value.trim()) return fl.value.trim();
+  const ms = await soft(mrJson(base, "/server/database/item?namespace=mainsail&key=general.printername"));
+  if (ms && typeof ms.value === "string" && ms.value.trim()) return ms.value.trim();
+  return "";
+}
+// Shows the selected printer's firmware, and replaces a saved name that is only
+// its hostname (as older scans named printers) with its Mainsail/Fluidd name.
+async function checkPrinter(i) {
+  const pr = printers[i];
+  $("fwBadge").hidden = true; $("btnFwCfg").hidden = true;
+  if (!pr) return;
+  const base = pr.url.replace(/\/$/, "");
+  const fw = await soft(detectFirmware(base));
+  if (printers[printerIdx] !== pr) return;
+  $("fwBadge").textContent = fw ? FW_LABEL[fw] : "Klipper";
+  $("fwBadge").hidden = false;
+  // The U1 Extended Firmware's settings page: its own button, not a row in Plugin configurations
+  if (fw === "u1") {
+    let host = ""; try { host = new URL(base).hostname; } catch (e) {}
+    $("btnFwCfg").href = `http://${host}/firmware-config`; $("btnFwCfg").hidden = false;
+  }
+}
+async function renameIfHostname(pr) {
+  const base = pr.url.replace(/\/$/, "");
+  const info = await soft(mrJson(base, "/printer/info"));
+  const host = info && info.hostname;
+  let ip = ""; try { ip = new URL(base).hostname; } catch (e) {}
+  if (pr.name && !(host && pr.name === host) && pr.name !== ip) return;
+  const name = await friendlyName(base);
+  // Only this printer's name: the rest of this page's copy may be out of date.
+  if (name && name !== pr.name) { pr.name = name; wsWrite([pr]); fillPrinterSel(); }
+}
+$("tabPrinter").onclick = () => setTab("printer");
+$("tabScreen").onclick = () => setTab("screen");
+$("tabConf").onclick = () => setTab("conf");
+$("tabCams").onclick = () => setTab("cams");
+$("ppCheck").onclick = checkUpdates;
+
+// ---------------------------------------------------------------------------
+// Printers (per browser) and subnet scan
+// ---------------------------------------------------------------------------
+function fillPrinterSel() {
+  const s = $("printerSel"); s.innerHTML = "";
+  if (!printers.length) { const o = document.createElement("option"); o.textContent = "No printers yet"; s.appendChild(o); s.disabled = true; return; }
+  s.disabled = false;
+  printers.forEach((p, i) => {
+    const o = document.createElement("option"); o.value = i;
+    let host = p.url; try { host = new URL(p.url).hostname; } catch (e) {}
+    o.textContent = (p.name || host) + (p.name && p.name !== host ? ` (${host})` : "");
+    s.appendChild(o);
+  });
+  s.value = printerIdx;
+}
+function savePrinters(replace = false) { wsWrite(printers, replace); fillPrinterSel(); }
+// Another tool or tab changed the shared list: take it, keeping the selected printer.
+wsOnChange((list) => {
+  const cur = printers[printerIdx] && wsNorm(printers[printerIdx].url);
+  printers = list.map((p) => ({ ...p }));
+  printerIdx = Math.max(0, printers.findIndex((p) => p.url === cur));
+  fillPrinterSel();
+  printers.forEach((pr) => { if (!pr.name) renameIfHostname(pr); });  // added elsewhere without a name
+  // The selected printer is a different one now (or the first one arrived): read it.
+  const now = printers[printerIdx] && wsNorm(printers[printerIdx].url);
+  if (now !== cur) { P.base = ""; readTab(); }
+  if ($("dlgPrinters").open) renderPrinterTable();
+});
+function renderPrinterTable() {
+  const tb = $("plistBody"); tb.innerHTML = "";
+  printers.forEach((p, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td style="width:35%"><input data-k="name" value="${esc(p.name || "")}" placeholder="Name"></td><td><input data-k="url" value="${esc(p.url || "")}" placeholder="http://192.168.1.50:7125"></td><td style="width:1%"><button data-del title="Remove">✕</button></td>`;
+    // A changed address or a removed printer replaces the list; anything else only adds or renames.
+    tr.querySelectorAll("[data-k]").forEach((inp) => inp.onchange = () => { p[inp.dataset.k] = inp.value.trim(); savePrinters(inp.dataset.k === "url"); });
+    tr.querySelector("[data-del]").onclick = () => { printers.splice(i, 1); printerIdx = Math.min(printerIdx, Math.max(0, printers.length - 1)); savePrinters(true); renderPrinterTable(); };
+    tb.appendChild(tr);
+  });
+}
+function addPrinter(name, url) {
+  url = wsNorm(url);
+  const i = printers.findIndex((x) => wsNorm(x.url) === url);
+  if (i >= 0) printers[i].name = printers[i].name || name; else printers.push({ name, url });
+  savePrinters(); renderPrinterTable();
+}
+// A Moonraker that blocks this page's origin still answers a no-cors request,
+// so it shows up as "found, blocked" instead of disappearing.
+// Is Moonraker at ip:port? Only a timeout means nobody is there: a quick
+// failure is often a Moonraker that doesn't allow this page (CORS), which a
+// no-cors request still reaches. (Judging by how long the first try took
+// missed printers on HTTPS, where empty addresses slow the whole scan down.)
+async function probe(ip, port) {
+  const url = `http://${ip}:${port}`;
+  try {
+    const r = await fetch(url + "/server/info", { cache: "no-store", signal: AbortSignal.timeout(2500) });
+    if (r.ok) return { url, ok: true };
+  } catch (e) {
+    if (e.name === "TimeoutError") return null;
+  }
+  try { await fetch(url + "/server/info", { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(2500) }); return { url, ok: false }; }
+  catch (e) { return null; }
+}
+function guessSubnet() {
+  const ip4 = /^(\d+)\.(\d+)\.(\d+)\.\d+$/;
+  const m = location.hostname.match(ip4) || printers.map((p) => { try { return new URL(p.url).hostname.match(ip4); } catch (e) { return null; } }).find(Boolean);
+  return m ? `${m[1]}.${m[2]}.${m[3]}` : "192.168.1";
+}
+// Add all: every printer this scan could read that isn't in the list yet.
+let scanAddable = [];
+function showScanAll() {
+  const left = scanAddable.filter((x) => !x.b.disabled);
+  $("btnScanAll").hidden = !left.length;
+  $("btnScanAll").textContent = `Add all (${left.length})`;
+}
+$("btnScanAll").onclick = () => {
+  for (const x of scanAddable) {
+    if (x.b.disabled) continue;
+    addPrinter(x.name, x.url);
+    x.b.disabled = true; x.b.textContent = "Added";
+  }
+  showScanAll();
+};
+async function runScan() {
+  const net = $("scanNet").value.trim().replace(/\.$/, ""), port = parseInt($("scanPort").value, 10) || 7125;
+  if (!/^\d+\.\d+\.\d+$/.test(net)) { $("scanStatus").textContent = "Subnet must look like 192.168.1"; return; }
+  store("hpm.scanNet", net);
+  $("btnScanGo").disabled = true; $("scanList").innerHTML = "";
+  scanAddable = []; showScanAll();
+  const ips = Array.from({ length: 254 }, (_, i) => `${net}.${i + 1}`);
+  let done = 0, next = 0, found = 0;
+  async function worker() {
+    while (next < ips.length) {
+      const ip = ips[next++];
+      const hit = await probe(ip, port);
+      $("scanStatus").textContent = `${++done}/254…`;
+      if (!hit) continue;
+      found++;
+      const row = document.createElement("div"); row.className = "pal";
+      if (!hit.ok) {
+        // Found, but its Moonraker doesn't allow this page yet: say exactly what to add,
+        // and let it go in the list now (the name comes once Moonraker allows the page).
+        row.innerHTML = `<span><b>${esc(hit.url)}</b><br><span class="small">Moonraker is there but doesn't allow this page yet. In the printer's Moonraker settings (Mainsail or Fluidd: Machine › <code>moonraker.conf</code>; on Zmod: <code>mod_data/user.moonraker.conf</code>), add this page's address under <code>[authorization]</code>, keep the lines already there, restart Moonraker and scan again:</span><pre style="margin:4px 0;padding:6px 8px;background:#101216;border-radius:6px;font-size:12px">[authorization]\ncors_domains:\n    ${esc(location.origin)}</pre></span>`;
+        const add = document.createElement("button");
+        const listed = printers.some((p) => wsNorm(p.url) === wsNorm(hit.url));
+        add.textContent = listed ? "In the list" : "Add anyway"; add.disabled = listed;
+        add.title = "Put it in the printer list now; it works once Moonraker allows this page";
+        add.onclick = () => { addPrinter("", hit.url); add.disabled = true; add.textContent = "Added"; };
+        row.appendChild(add);
+      } else {
+        const name = await friendlyName(hit.url);  // "" = type it in the list
+        const fw = await soft(detectFirmware(hit.url));
+        row.innerHTML = `<span><b>${esc(name || "(no name in Fluidd or Mainsail)")}</b> <span class="small">${esc(hit.url)}</span>${fw ? ` <span class="badge">${esc(FW_LABEL[fw])}</span>` : ""}</span>`;
+        const known = printers.find((p) => wsNorm(p.url) === wsNorm(hit.url));
+        const rename = known && name && name !== known.name;
+        if (rename) row.innerHTML += `<span class="small" style="flex:none">now “${esc(known.name || "no name")}” in the list</span>`;
+        const b = document.createElement("button");
+        b.textContent = rename ? "Update name" : known ? "In the list" : "Add";
+        b.disabled = !!known && !rename;
+        if (rename) b.title = `Rename “${known.name || "no name"}” to “${name}”, as in Fluidd or Mainsail`;
+        b.onclick = () => {
+          if (rename) { known.name = name; savePrinters(); renderPrinterTable(); b.textContent = "Renamed"; }
+          else { addPrinter(name, hit.url); b.textContent = "Added"; }
+          b.disabled = true;
+          showScanAll();
+        };
+        row.appendChild(b);
+        if (!known) { scanAddable.push({ name, url: hit.url, b }); showScanAll(); }
+      }
+      $("scanList").appendChild(row);
+    }
+  }
+  await Promise.all(Array.from({ length: 16 }, worker));
+  $("scanStatus").textContent = `Done: ${found} Moonraker found.`;
+  $("btnScanGo").disabled = false;
+}
+
+$("printerSel").onchange = (e) => { printerIdx = +e.target.value; store("hpm.printerIdx", printerIdx); P.base = ""; readTab(); };
+$("btnPlRead").onclick = () => { P.latest = {}; P.fresh = true; P.catalog = null; P.base = ""; readTab(); };
+$("btnAbout").onclick = () => $("dlgAbout").showModal();
+$("btnAboutClose").onclick = () => $("dlgAbout").close();
+$("btnPrinters").onclick = () => { renderPrinterTable(); $("scanNet").value = load("hpm.scanNet", "") || guessSubnet(); $("dlgPrinters").showModal(); };
+$("btnAddPrinter").onclick = () => { printers.push({ name: "", url: "http://" }); savePrinters(); renderPrinterTable(); };
+$("btnScanGo").onclick = runScan;
+$("btnClosePrinters").onclick = () => { $("dlgPrinters").close(); printerIdx = Math.min(printerIdx, Math.max(0, printers.length - 1)); fillPrinterSel(); P.base = ""; readTab(); };
+
+if (location.protocol === "https:") {
+  $("httpsNote").hidden = !!localStorage.getItem("workshop.httpsNoteClosed");  // closed once = closed in every tool; Printers… always shows it
+  $("httpsNote").innerHTML = `This page runs on <code>${esc(location.origin)}</code> over HTTPS, so it can reach printers only in <b>Chrome or Edge 142 or newer</b>: allow <b>local network access</b> when the browser asks. Each printer's <code>moonraker.conf</code> also needs <code>${esc(location.origin)}</code> under <code>[authorization] cors_domains</code>. Other browsers: <a href="index.html" download="printer-plugins-manager.html">download this page</a> and open it from a web server on your own network.`;
+  $("httpsNote").insertAdjacentHTML("beforeend", ' <button type="button" class="hn-close" title="Hide this note (it stays in Printers…)">✕</button>');
+  $("httpsNote").querySelector(".hn-close").onclick = () => { try { localStorage.setItem("workshop.httpsNoteClosed", "1"); } catch (e) {} $("httpsNote").hidden = true; if (typeof scheduleFit === "function" && typeof fitting === "function" && fitting()) scheduleFit(); };
+}
+fillPrinterSel();
+printers.forEach((pr) => renameIfHostname(pr));
+setTab(tab);
+if (!printers.length) { loadCatalog().then(renderPlugins); $("plStatus").textContent = NO_PRINTER; Q.err = NO_PRINTER; renderPrinter(); }
+
+// The HTTPS requirements always show in Printers…, even after the banner was closed.
+if (location.protocol === "https:") {
+  $("dlgHttps").hidden = false;
+  $("dlgHttps").innerHTML = `<b>This page is HTTPS.</b> It reaches printers only in <b>Chrome or Edge 142 or newer</b> (allow <b>local network access</b> when the browser asks), and each printer's Moonraker must allow it: in Mainsail or Fluidd, Machine › <code>moonraker.conf</code> (on Zmod <code>mod_data/user.moonraker.conf</code>), add this under <code>[authorization]</code>, keep the lines already there, and restart Moonraker:<pre style="margin:6px 0 0;padding:6px 8px;background:#101216;border-radius:6px;font-size:12px">[authorization]\ncors_domains:\n    ${location.origin}</pre>`;
+}
+</script>
+</body>
+</html>
