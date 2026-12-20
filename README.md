@@ -197,6 +197,25 @@ How it compares: local contrast (each pixel against its blurred surroundings) ra
 
 For testing, `POST /api/plugin/gate-test` with `{"printer": "<name>", "result": "not_clear"}` sets the answer for a printer (`clear`, `not_clear`, `unsure`, `off`), until PrintWarden restarts.
 
+## LaneTag Link (tag readers and a scale)
+
+[LaneTag Link](https://github.com/DIEHARDave/LaneTag) (NFC filament tags and
+spool weights for your printers and Spoolman) can run inside PrintWarden: a
+PN532 board or a LaneTag Bridge on the server's USB reads spool tags, and
+Pegboard gets a **LaneTag** tab for it (`/lanetag/`). It is optional and
+off unless the image is built with it:
+
+```
+LANETAG_LINK="lanetag-link @ git+https://github.com/DIEHARDave/lanetag-link@main" docker-compose up -d --build
+```
+
+(or a `lanetag_link-*.whl` in this folder and `LANETAG_LINK=/tmp/<that file>`).
+Pass the reader's USB port in under `devices:` in `docker-compose.yml`
+(commented there). Inside a container, Link sees Docker's network: on its
+Settings tab, enter the server's own address (the one printers see) and your
+printers' network. Pegboard shares its printer list with it. Settings live in
+`<data>/lanetag-link`.
+
 ## Render on demand
 
 Render whatever frames are on a printer right now, even if they were rendered before:

@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 .venv/
 .cache/
+
+# LaneTag Link wheel for a local image build (see the Dockerfile)
+lanetag_link*.whl

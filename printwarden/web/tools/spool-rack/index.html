@@ -407,10 +407,69 @@ if (location.protocol === "https:") {
   const nativeFetch = window.fetch.bind(window);
   window.fetch = (input, init = {}) => {
     const u = typeof input === "string" ? input : input.url;
-    if (/^http:\/\//i.test(u) && !init.targetAddressSpace) init = { ...init, targetAddressSpace: "local" };
+    if (/^http:\/\//i.test(u) && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(u) && !init.targetAddressSpace) init = { ...init, targetAddressSpace: "local" };
     return nativeFetch(input, init);
   };
 }
+// --- Workshop: printers through LaneTag Link ------------------------------
+// The same block in every Workshop tool (Pegboard, PrintWarden Lite, Printer
+// Plugins Manager, HelixScreen Layout Editor, Spool Rack): keep them identical.
+// With Pegboard connected to LaneTag Link on this computer (localStorage
+// "workshop.link" = {url, token}, set by Pegboard's Printers… > Connect), a
+// read from a printer's Moonraker that the browser blocks (the printer's
+// cors_domains doesn't list this page, or no local network access) is tried
+// again through Link, and that printer goes through Link for the rest of the
+// visit. Changes (uploads, G-code, restarts) go through Link only for a
+// printer known to need it, never as a second try: a change the browser
+// blocked may still have reached the printer. Link passes a change on only if
+// the page is allowed that kind on Link's page.
+(function () {
+  const direct = window.fetch.bind(window);
+  const viaLink = new Set();
+  const MOONRAKER = /^\/(server|printer|machine|access)\//;
+  function link() {
+    try { const v = JSON.parse(localStorage.getItem("workshop.link")); return v && v.url && v.token ? v : null; }
+    catch (e) { return null; }
+  }
+  // For a tool that wants to say so: does this printer go through Link?
+  window.wsViaLink = (url) => { try { return viaLink.has(new URL(url).host); } catch (e) { return false; } };
+  window.fetch = async (input, init = {}) => {
+    const c = link();
+    const u = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const method = String(init.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
+    let x = null, l = null;
+    try { x = new URL(u, location.href); l = c && new URL(c.url); } catch (e) {}
+    if (!c || !x || !l || x.protocol !== "http:" || init.mode === "no-cors" || x.origin === l.origin ||
+        !MOONRAKER.test(x.pathname) || (method !== "GET" && input instanceof Request)) return direct(input, init);
+    const through = (path = x.pathname + x.search, more = init) => {
+      const h = new Headers(more.headers || (input instanceof Request ? input.headers : undefined));
+      h.set("Authorization", "Bearer " + c.token);
+      const { targetAddressSpace, ...rest } = more;
+      return direct(`${l.origin}/api/via/${x.hostname}/${x.port || 80}${path}`, { ...rest, headers: h });
+    };
+    if (viaLink.has(x.host)) return through();
+    if (method !== "GET") {
+      // A change to a printer not seen yet: a read that changes nothing decides the way.
+      let blocked = false;
+      try { await direct(`${x.origin}/server/info`, { cache: "no-store" }); } catch (e) { blocked = true; }
+      if (blocked) {
+        try { const r = await through("/server/info", { cache: "no-store" }); if (r.ok) viaLink.add(x.host); } catch (e) {}
+      }
+      return viaLink.has(x.host) ? through() : direct(input, init);
+    }
+    try { return await direct(input, init); }
+    catch (e) {
+      if (e.name === "AbortError" || e.name === "TimeoutError") throw e;
+      let r;
+      try { r = await through(); } catch (e2) { throw e; }
+      // Not paired any more, or not on Link's list: Link can't help, so the
+      // tool sees the failure it would have seen.
+      if (r.status === 401 || r.status === 404) throw e;
+      viaLink.add(x.host);
+      return r;
+    }
+  };
+})();
 const EMBEDDED = document.documentElement.classList.contains("embed");
 // ------------------------------------------------------------------ settings / storage
 const STORE_PREFIX = "spoolstd.";

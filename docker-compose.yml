@@ -1,7 +1,10 @@
 services:
   printwarden:
     image: ghcr.io/diehardave/printwarden:latest
-    build: .
+    build:
+      context: .
+      args:
+        LANETAG_LINK: ${LANETAG_LINK:-}   # set to add LaneTag Link (see the Dockerfile)
     container_name: printwarden
     restart: unless-stopped
     ports:
@@ -13,6 +16,12 @@ services:
       - work:/work
       - data:/data            # settings, detection models, flagged frames
       - output:/output        # rendered timelapses (docker-compose.nas.yml puts them on a NAS)
+    # LaneTag Link's tag reader / scale on this server's USB: pass the port in.
+    # devices:
+    #   - /dev/ttyUSB0:/dev/ttyUSB0   # a PN532 board (CH340, CP210x, FTDI)
+    #   - /dev/ttyACM0:/dev/ttyACM0   # a LaneTag Bridge
+    # group_add:
+    #   - dialout
 
 volumes:
   work:

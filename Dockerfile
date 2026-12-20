@@ -7,6 +7,12 @@ RUN apt-get update \
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+# LaneTag Link (NFC tag readers and a spool scale, at /lanetag/): a pip
+# requirement such as "lanetag-link @ git+https://github.com/DIEHARDave/lanetag-link@main",
+# or /tmp/<lanetag_link wheel> for a wheel copied into the build folder. Empty: PrintWarden without it.
+ARG LANETAG_LINK=""
+COPY requirements.txt lanetag_link*.whl* /tmp/
+RUN if [ -n "$LANETAG_LINK" ]; then pip install --no-cache-dir "$LANETAG_LINK"; fi && rm -f /tmp/lanetag_link* /tmp/requirements.txt
 COPY printwarden ./printwarden
 
 RUN useradd --uid 1000 --create-home app \

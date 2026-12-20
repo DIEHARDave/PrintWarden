@@ -145,7 +145,8 @@ async def status(request: web.Request) -> web.Response:
     return web.json_response({"printers": printers, "interval": sup.cfg.detection.interval,
                               "to_review": training.to_review(sup),
                               "model_ready": sup.model._session is not None,
-                              "model_error": sup.model.error}, dumps=_dumps)
+                              "model_error": sup.model.error,
+                              "lanetag": request.app.get("lanetag", False)}, dumps=_dumps)
 
 
 def _numpy_plain(o):
@@ -389,6 +390,25 @@ async def test_notify(request: web.Request) -> web.Response:
     return web.json_response({"ok": True})
 
 
+# LaneTag Link (lanetag-link): NFC tag readers and a spool scale on this
+# server's USB, at /lanetag/, when the package is installed. Pegboard shows it
+# as its LaneTag tab (/api/status "lanetag": true). Its settings live in
+# <data>/lanetag-link.
+def _mount_lanetag(app: web.Application, port: int) -> bool:
+    try:
+        from lanetag_link.store import Store
+        from lanetag_link.web import make_app
+    except ImportError:
+        return False
+    async def to_lanetag(request: web.Request) -> web.Response:
+        raise web.HTTPFound("/lanetag/")
+    # Before the sub-app: its prefix also takes /lanetag itself (no slash).
+    app.router.add_get("/lanetag", to_lanetag)
+    app.add_subapp("/lanetag/", make_app(Store(config.DATA_DIR / "lanetag-link"), port, embedded=True))
+    log.info("LaneTag Link at /lanetag/")
+    return True
+
+
 async def start(sup) -> web.AppRunner:
     app = web.Application()
     app["sup"] = sup
@@ -417,6 +437,7 @@ async def start(sup) -> web.AppRunner:
         *training.routes(),
         *plugin.routes(),
     ])
+    app["lanetag"] = _mount_lanetag(app, sup.cfg.web.port)
     runner = web.AppRunner(app, access_log=None)
     await runner.setup()
     await web.TCPSite(runner, "0.0.0.0", sup.cfg.web.port).start()

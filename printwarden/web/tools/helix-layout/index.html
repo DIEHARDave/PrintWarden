@@ -72,6 +72,8 @@ h2:first-child { margin-top: 0; }
 .pal { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; border-radius: 6px; margin: 2px 0; background: var(--panel2); }
 .pal .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pal .b { font-size: 11px; color: var(--warn); margin-left: 4px; }
+.palhead { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin: 10px 2px 2px; }
+.palhead:first-child { margin-top: 2px; }
 .pal button { padding: 1px 8px; font-size: 12px; }
 textarea { width: 100%; padding: 6px; font-family: ui-monospace, monospace; font-size: 12px; }
 pre.cmd { background: #0b0c0e; border: 1px solid var(--line); border-radius: 6px; padding: 8px; font-size: 11.5px; white-space: pre-wrap; word-break: break-all; margin: 4px 0; }
@@ -185,10 +187,69 @@ if (location.protocol === "https:") {
   const nativeFetch = window.fetch.bind(window);
   window.fetch = (input, init = {}) => {
     const u = typeof input === "string" ? input : input.url;
-    if (/^http:\/\//i.test(u) && !init.targetAddressSpace) init = { ...init, targetAddressSpace: "local" };
+    if (/^http:\/\//i.test(u) && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(u) && !init.targetAddressSpace) init = { ...init, targetAddressSpace: "local" };
     return nativeFetch(input, init);
   };
 }
+// --- Workshop: printers through LaneTag Link ------------------------------
+// The same block in every Workshop tool (Pegboard, PrintWarden Lite, Printer
+// Plugins Manager, HelixScreen Layout Editor, Spool Rack): keep them identical.
+// With Pegboard connected to LaneTag Link on this computer (localStorage
+// "workshop.link" = {url, token}, set by Pegboard's Printers… > Connect), a
+// read from a printer's Moonraker that the browser blocks (the printer's
+// cors_domains doesn't list this page, or no local network access) is tried
+// again through Link, and that printer goes through Link for the rest of the
+// visit. Changes (uploads, G-code, restarts) go through Link only for a
+// printer known to need it, never as a second try: a change the browser
+// blocked may still have reached the printer. Link passes a change on only if
+// the page is allowed that kind on Link's page.
+(function () {
+  const direct = window.fetch.bind(window);
+  const viaLink = new Set();
+  const MOONRAKER = /^\/(server|printer|machine|access)\//;
+  function link() {
+    try { const v = JSON.parse(localStorage.getItem("workshop.link")); return v && v.url && v.token ? v : null; }
+    catch (e) { return null; }
+  }
+  // For a tool that wants to say so: does this printer go through Link?
+  window.wsViaLink = (url) => { try { return viaLink.has(new URL(url).host); } catch (e) { return false; } };
+  window.fetch = async (input, init = {}) => {
+    const c = link();
+    const u = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const method = String(init.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
+    let x = null, l = null;
+    try { x = new URL(u, location.href); l = c && new URL(c.url); } catch (e) {}
+    if (!c || !x || !l || x.protocol !== "http:" || init.mode === "no-cors" || x.origin === l.origin ||
+        !MOONRAKER.test(x.pathname) || (method !== "GET" && input instanceof Request)) return direct(input, init);
+    const through = (path = x.pathname + x.search, more = init) => {
+      const h = new Headers(more.headers || (input instanceof Request ? input.headers : undefined));
+      h.set("Authorization", "Bearer " + c.token);
+      const { targetAddressSpace, ...rest } = more;
+      return direct(`${l.origin}/api/via/${x.hostname}/${x.port || 80}${path}`, { ...rest, headers: h });
+    };
+    if (viaLink.has(x.host)) return through();
+    if (method !== "GET") {
+      // A change to a printer not seen yet: a read that changes nothing decides the way.
+      let blocked = false;
+      try { await direct(`${x.origin}/server/info`, { cache: "no-store" }); } catch (e) { blocked = true; }
+      if (blocked) {
+        try { const r = await through("/server/info", { cache: "no-store" }); if (r.ok) viaLink.add(x.host); } catch (e) {}
+      }
+      return viaLink.has(x.host) ? through() : direct(input, init);
+    }
+    try { return await direct(input, init); }
+    catch (e) {
+      if (e.name === "AbortError" || e.name === "TimeoutError") throw e;
+      let r;
+      try { r = await through(); } catch (e2) { throw e; }
+      // Not paired any more, or not on Link's list: Link can't help, so the
+      // tool sees the failure it would have seen.
+      if (r.status === 401 || r.status === 404) throw e;
+      viaLink.add(x.host);
+      return r;
+    }
+  };
+})();
 // ---------------------------------------------------------------------------
 // HelixScreen layout rules (from prestonbrown/helixscreen, see README.md).
 // All coordinates and spans are in TRACKS (half a cell).
@@ -261,14 +322,54 @@ const WIDGET_ICON = {"printer_image":"rotate_3d","print_status":"printer_3d","sh
 function glyph(cp) { return cp ? String.fromCodePoint(parseInt(cp, 16)) : ""; }
 function iconFor(w) {
   const cfgIcon = w && w.config && typeof w.config.icon === "string" ? w.config.icon : "";
-  const id = typeof w === "string" ? w : w.id;
+  const id = typeof w === "string" ? w : w.id, base = id.split(":")[0];
+  if (!cfgIcon && PLUGIN_ICON[base]) return `<img src="${PLUGIN_ICON[base]}" alt="" style="width:1em;height:1em;object-fit:contain;vertical-align:middle">`;
+  if (!cfgIcon && PLUGIN_DEFS[base]) return glyph(PLUGIN_DEFS[base].glyph);
   return glyph(ICON_CP[cfgIcon] || ICON_CP[WIDGET_ICON[id.split(":")[0]]] || ICON_CP.puzzle || "");
 }
 
-// Unknown ids (plugin widgets): 2x2 default, whole-cell steps.
+// Plugin widgets, from the manifests of the HelixScreen plugins installed on
+// the printer read last (config/helixscreen/plugins/<id>/manifest.json):
+// name, size (manifest cells, here as tracks), limits and icon.
+const PLUGIN_DIR = "helixscreen/plugins";
+let PLUGIN_DEFS = {}, PLUGIN_ICON = {};
+async function loadPluginWidgets(pr) {
+  for (const u of Object.values(PLUGIN_ICON)) URL.revokeObjectURL(u);
+  PLUGIN_DEFS = {}; PLUGIN_ICON = {};
+  let dirs = [];
+  try { dirs = ((await (await mr(pr, "/server/files/directory?path=" + encodeURIComponent("config/" + PLUGIN_DIR) + "&extended=false")).json()).result.dirs || []).map((d) => d.dirname); }
+  catch (e) { return 0; }  // no plugins folder: no plugins
+  let n = 0;
+  await Promise.all(dirs.map(async (dir) => {
+    let m;
+    try { m = await (await mr(pr, `/server/files/config/${PLUGIN_DIR}/${encodeURIComponent(dir)}/manifest.json`)).json(); } catch (e) { return; }
+    for (const w of Array.isArray(m.widgets) ? m.widgets : []) {
+      if (!w || typeof w.id !== "string") continue;
+      const int = (v, d) => (Number.isInteger(v) && v > 0 ? v : d);
+      // Manifests count whole cells; this editor counts tracks (half-cells).
+      const dc = 2 * int(w.colspan, 1), dr = 2 * int(w.rowspan, 1);
+      const ic = (m.icons || {})[w.icon] || {};
+      PLUGIN_DEFS[w.id] = { id: w.id, name: w.name || w.id, plugin: m.name || dir, desc: w.description || "", en: false,
+        dc, dr, minc: 2 * int(w.min_colspan, 1), minr: 2 * int(w.min_rowspan, 1),
+        maxc: Math.max(dc, 2 * int(w.max_colspan, 32)), maxr: Math.max(dr, 2 * int(w.max_rowspan, 32)),
+        stepc: 2, stepr: 2, gate: "", screen: false, multi: false, build: false,
+        glyph: ICON_CP[ic.fallback] || ICON_CP[w.icon] || ICON_CP.puzzle_outline };
+      n++;
+      if (typeof ic.src === "string" && !ic.src.includes("..")) {
+        try {
+          const r = await mr(pr, `/server/files/config/${PLUGIN_DIR}/${dir}/${ic.src}`.split("/").map((x, i) => (i < 4 ? x : encodeURIComponent(x))).join("/"));
+          PLUGIN_ICON[w.id] = URL.createObjectURL(await r.blob());
+        } catch (e) {}  // the fallback glyph then
+      }
+    }
+  }));
+  return n;
+}
+
+// Unknown ids (plugin widgets not installed on the printer read): 2x2 default, whole-cell steps.
 function def(id) {
   const base = id.split(":")[0];
-  return CATALOG[base] || { id: base, name: base + " (unknown/plugin)", en: false, dc: 2, dr: 2,
+  return CATALOG[base] || PLUGIN_DEFS[base] || { id: base, name: base + " (unknown/plugin)", en: false, dc: 2, dr: 2,
     minc: 2, minr: 2, maxc: 64, maxr: 64, stepc: 2, stepr: 2, gate: "", screen: false, multi: false, build: false, unknown: true };
 }
 function displayName(id) {
@@ -697,7 +798,7 @@ function makeTile(w, p) {
   el.innerHTML = `<div class="ic" style="font-size:${icSize}px">${iconFor(w)}</div>` +
     (showName ? `<div class="nm">${esc(displayName(w.id))}</div>` : "") +
     `<div class="sz">${w.colspan}x${w.rowspan}</div><div class="handle"></div>`;
-  el.title = [displayName(w.id), w.id, pr.join("; "), gs === false ? "Printer may not have the hardware for this widget (HelixScreen shows it dimmed)." : "", d.screen ? "Screen-scoped widget." : ""].filter(Boolean).join("\n");
+  el.title = [displayName(w.id), w.id, d.plugin ? `From the ${d.plugin} plugin` + (d.desc ? ": " + d.desc : "") : "", pr.join("; "), gs === false ? "Printer may not have the hardware for this widget (HelixScreen shows it dimmed)." : "", d.screen ? "Screen-scoped widget." : ""].filter(Boolean).join("\n");
   tileStyle(el, w);
   el.addEventListener("pointerdown", (e) => startDrag(e, w, el, e.target.classList.contains("handle")));
   return el;
@@ -788,20 +889,31 @@ function renderPalette() {
   const items = [];
   // Existing but unplaced entries on this page (incl. instances and unknown ids)
   for (const w of p.widgets) if (!isPlaced(w)) items.push({ id: w.id, label: displayName(w.id), existing: true });
-  for (const d of Object.values(CATALOG)) {
+  for (const d of [...Object.values(CATALOG), ...Object.values(PLUGIN_DEFS)]) {
     if (d.multi) items.push({ id: null, base: d.id, label: d.name + " (new)", multi: true });
     else if (!placedIds.has(d.id) && !p.widgets.some((w) => w.id === d.id)) items.push({ id: d.id, label: d.name });
   }
   items.sort((a, b) => a.label.localeCompare(b.label));
-  for (const it of items) {
-    if (f && !it.label.toLowerCase().includes(f) && !(it.id || it.base).includes(f)) continue;
-    const d = def(it.id || it.base), gs = gateState(d.gate);
-    const row = document.createElement("div"); row.className = "pal";
-    const badges = [gs === false ? "no hw?" : "", d.screen ? "screen" : "", d.build ? "build" : ""].filter(Boolean).join(" · ");
-    row.innerHTML = `<span class="ic">${iconFor(it.id || it.base)}</span><span class="n" title="${esc((it.id || it.base) + (d.gate ? "\nNeeds: " + d.gate : ""))}">${esc(it.label)}</span>${badges ? `<span class="b">${badges}</span>` : ""}`;
-    const b = document.createElement("button"); b.textContent = "Add";
-    b.onclick = () => placeWidget(it.multi ? nextInstance(it.base) : it.id);
-    row.appendChild(b); el.appendChild(row);
+  // Two sections: the plugins installed on the printer read last, then HelixScreen's own widgets.
+  const fromPlugin = (it) => !!def(it.id || it.base).plugin;
+  const groups = [["Plugins", items.filter(fromPlugin)], ["HelixScreen", items.filter((it) => !fromPlugin(it))]];
+  for (const [title, list] of groups) {
+    const shown = list.filter((it) => !f || it.label.toLowerCase().includes(f) || (it.id || it.base).includes(f));
+    if (!shown.length && (f || !(title === "Plugins" && Object.keys(PLUGIN_DEFS).length))) continue;
+    const h = document.createElement("div"); h.className = "palhead"; h.textContent = title;
+    if (title === "Plugins") h.title = "Widgets of the HelixScreen plugins installed on the printer (config/helixscreen/plugins)";
+    el.appendChild(h);
+    if (!shown.length) { const e = document.createElement("div"); e.className = "small"; e.textContent = "All placed on this page."; el.appendChild(e); }
+    for (const it of shown) {
+      const d = def(it.id || it.base), gs = gateState(d.gate);
+      const row = document.createElement("div"); row.className = "pal";
+      const badges = [gs === false ? "no hw?" : "", d.screen ? "screen" : "", d.build ? "build" : ""].filter(Boolean).join(" · ");
+      const tip = (it.id || it.base) + (d.plugin ? `\nFrom the ${d.plugin} plugin` + (d.desc ? ": " + d.desc : "") : "") + (d.gate ? "\nNeeds: " + d.gate : "");
+      row.innerHTML = `<span class="ic">${iconFor(it.id || it.base)}</span><span class="n" title="${esc(tip)}">${esc(it.label)}</span>${badges ? `<span class="b">${badges}</span>` : ""}`;
+      const b = document.createElement("button"); b.textContent = "Add";
+      b.onclick = () => placeWidget(it.multi ? nextInstance(it.base) : it.id);
+      row.appendChild(b); el.appendChild(row);
+    }
   }
 }
 
@@ -928,6 +1040,7 @@ async function readFromPrinter() {
       const j = await (await mr(pr, "/printer/objects/list")).json();
       S.objects = new Set(j.result.objects);
     } catch (e) { S.objects = null; msg("Could not read Klipper objects (" + e.message + "); hardware hints are off.", "warn"); }
+    await loadPluginWidgets(pr);
     let doc = null;
     if (pr.cfgPath) {
       try { doc = await (await mr(pr, "/server/files/config/" + pr.cfgPath.split("/").map(encodeURIComponent).join("/"))).json(); }
