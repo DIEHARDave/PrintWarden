@@ -35,7 +35,11 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 syst
 .topbar .tagline { font-size: 11px; color: var(--dim); margin: 0 10px 0 -6px; white-space: nowrap; }
 .topbar .tagline b { color: var(--text); font-weight: 600; }
 .topbar .spacer { flex: 1; }
-nav.tools { display: flex; gap: 4px; }
+nav.tools { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+/* The tabs that are PrintWarden itself (full Pegboard only): one outlined group */
+nav.tools .pwgroup { display: inline-flex; gap: 4px; align-items: center; padding: 2px; margin-right: 4px;
+  border: 1px solid color-mix(in srgb, #f2b632 55%, transparent); border-radius: 9px;
+  background: color-mix(in srgb, #f2b632 6%, transparent); }
 nav.tools a { color: var(--dim); text-decoration: none; padding: 6px 12px; border-radius: 6px; border: 1px solid transparent; font-weight: 600; }
 nav.tools a:hover { color: var(--text); border-color: var(--line); }
 nav.tools a { display: inline-flex; align-items: center; gap: 6px; }
@@ -281,16 +285,16 @@ const TOOLS = [
 // Served by a PrintWarden server (it answers /api/status on this address):
 // the first tool is the full PrintWarden instead of Lite. It is the same page,
 // at /monitor/ there, and turns full when its server answers.
-const PW_FULL = { id: "monitor", label: "PrintWarden", title: "PrintWarden", src: "/monitor/", repo: "DIEHARDave/PrintWarden", unload: true,
+const PW_FULL = { id: "monitor", label: "PrintWarden", title: "PrintWarden", src: "/monitor/", repo: "DIEHARDave/PrintWarden", unload: true, pw: true,
   icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQwIDUxIDMyMCAzMjAiIHdpZHRoPSIzMjAiIGhlaWdodD0iMzIwIj4KPHRpdGxlPlByaW50V2FyZGVuPC90aXRsZT4KPGcgaWQ9InByaW50d2FyZGVuLW1hcmsiPgo8cGF0aCBpZD0ic2hpZWxkIiBkPSJNODAgNzBIMzIwUTMzNiA3MCAzMzYgODZWMTkwUTMzNiAzMDAgMjAwIDM2MFE2NCAzMDAgNjQgMTkwVjg2UTY0IDcwIDgwIDcwWiIgZmlsbD0iI2YyYjYzMiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGlkPSJwYW5lbCIgZD0iTTk2IDExMkgzMDRWMTkyUTMwNCAyODAgMjAwIDMzMFE5NiAyODAgOTYgMTkyWiIgZmlsbD0iIzNhNGU2MyIgc3Ryb2tlPSIjOWE2NTA4IiBzdHJva2Utd2lkdGg9IjEwLjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHJlY3QgaWQ9ImdhbnRyeSIgeD0iNjQiIHk9IjcwIiB3aWR0aD0iMjcyIiBoZWlnaHQ9IjM0IiByeD0iMTIiIGZpbGw9IiMyNDMyNDEiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIxOCIvPgo8ZyBpZD0iZXllIj48cGF0aCBkPSJNNzYgMjAwUTIwMCA0OCAzMjQgMjAwUTIwMCAzNTIgNzYgMjAwWiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxjbGlwUGF0aCBpZD0idC1leWUiPjxwYXRoIGQ9Ik03NiAyMDBRMjAwIDQ4IDMyNCAyMDBRMjAwIDM1MiA3NiAyMDBaIi8+PC9jbGlwUGF0aD48ZyBjbGlwLXBhdGg9InVybCgjdC1leWUpIj4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSI1NiIgZmlsbD0iI2Y1YTYyMyIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjE0LjQiLz4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIyMy41MiIgZmlsbD0iIzFiMjYzMiIvPgo8L2c+PC9nPgo8L2c+Cjwvc3ZnPgo=" };
 // Also only on a PrintWarden server: its Timelapses page (/files/), the videos
 // it rendered, to watch, download and delete. Storage settings stay in
 // PrintWarden's Settings.
-const TIMELAPSES = { id: "timelapses", label: "Timelapses", title: "Timelapses", src: "/files/", repo: "DIEHARDave/PrintWarden",
+const TIMELAPSES = { id: "timelapses", label: "Timelapses", title: "Timelapses (PrintWarden)", src: "/files/", repo: "DIEHARDave/PrintWarden", pw: true,
   icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQyIDYyIDMxMiAzMTIiIHdpZHRoPSIzMjAiIGhlaWdodD0iMzIwIj4KPHRpdGxlPlRpbWVsYXBzZXM8L3RpdGxlPgo8ZyBpZD0idGltZWxhcHNlcy1tYXJrIj4KPHJlY3QgaWQ9ImZpbG0iIHg9IjUyIiB5PSI3NiIgd2lkdGg9IjI3NiIgaGVpZ2h0PSIyMzYiIHJ4PSIyMiIgZmlsbD0iIzNhNGU2MyIgc3Ryb2tlPSIjNzU5MGFkIiBzdHJva2Utd2lkdGg9IjE3Ii8+CjxnIGlkPSJzcHJvY2tldHMiIGZpbGw9IiMxMjIwMmUiPgo8cmVjdCB4PSI3NCIgeT0iOTIiIHdpZHRoPSIyNiIgaGVpZ2h0PSIxOCIgcng9IjQiLz48cmVjdCB4PSIxMjIiIHk9IjkyIiB3aWR0aD0iMjYiIGhlaWdodD0iMTgiIHJ4PSI0Ii8+PHJlY3QgeD0iMTcwIiB5PSI5MiIgd2lkdGg9IjI2IiBoZWlnaHQ9IjE4IiByeD0iNCIvPjxyZWN0IHg9IjIxOCIgeT0iOTIiIHdpZHRoPSIyNiIgaGVpZ2h0PSIxOCIgcng9IjQiLz48cmVjdCB4PSIyNjYiIHk9IjkyIiB3aWR0aD0iMjYiIGhlaWdodD0iMTgiIHJ4PSI0Ii8+CjxyZWN0IHg9Ijc0IiB5PSIyNzgiIHdpZHRoPSIyNiIgaGVpZ2h0PSIxOCIgcng9IjQiLz48cmVjdCB4PSIxMjIiIHk9IjI3OCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjE4IiByeD0iNCIvPjxyZWN0IHg9IjE3MCIgeT0iMjc4IiB3aWR0aD0iMjYiIGhlaWdodD0iMTgiIHJ4PSI0Ii8+PHJlY3QgeD0iMjE4IiB5PSIyNzgiIHdpZHRoPSIyNiIgaGVpZ2h0PSIxOCIgcng9IjQiLz48cmVjdCB4PSIyNjYiIHk9IjI3OCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjE4IiByeD0iNCIvPgo8L2c+CjxyZWN0IGlkPSJmcmFtZSIgeD0iNzQiIHk9IjEyNCIgd2lkdGg9IjIzMiIgaGVpZ2h0PSIxNDAiIHJ4PSI4IiBmaWxsPSIjMTIyMDJlIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iOCIvPgo8cGF0aCBpZD0icGxheSIgZD0iTTE0MiAxNTJMMjE0IDE5NEwxNDIgMjM2WiIgZmlsbD0iI2YyYjYzMiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxnIGlkPSJjbG9jayI+CjxjaXJjbGUgY3g9IjI5MiIgY3k9IjI5MCIgcj0iNTgiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIxMyIvPgo8cGF0aCBkPSJNMjkyIDI5MFYyNTRNMjkyIDI5MEwzMTggMzA0IiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSIyOTIiIGN5PSIyOTAiIHI9IjgiIGZpbGw9IiNmMmI2MzIiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSI1Ii8+CjwvZz4KPC9nPgo8L3N2Zz4K" };  // PrintWarden docs/logo/timelapses-mark-tiny-dark.svg
 // And its AI Training page (/label/): the frames the AI Monitor flagged, to
 // mark as problems or false alarms for the next detector.
-const AI_TAB = { id: "ai", label: "AI Monitoring", title: "AI Monitoring: training", src: "/label/", repo: "DIEHARDave/PrintWarden",
+const AI_TAB = { id: "ai", label: "AI Monitoring", title: "AI Monitoring: training (PrintWarden)", src: "/label/", repo: "DIEHARDave/PrintWarden", pw: true,
   icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQyIDYyIDMxMiAzMTIiIHdpZHRoPSIzMjAiIGhlaWdodD0iMzIwIj4KPHRpdGxlPkFJIE1vbml0b3Jpbmc8L3RpdGxlPgo8ZyBpZD0iYWktbW9uaXRvcmluZy1tYXJrIj4KPHJlY3QgaWQ9ImNhbWVyYSIgeD0iNTIiIHk9Ijc2IiB3aWR0aD0iMjc2IiBoZWlnaHQ9IjIzNiIgcng9IjIyIiBmaWxsPSIjM2E0ZTYzIiBzdHJva2U9IiM3NTkwYWQiIHN0cm9rZS13aWR0aD0iMTciLz4KPHJlY3QgaWQ9ImZyYW1lIiB4PSI3NCIgeT0iOTgiIHdpZHRoPSIyMzIiIGhlaWdodD0iMTkyIiByeD0iOCIgZmlsbD0iIzEyMjAyZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjgiLz4KPHBhdGggaWQ9InNwYWdoZXR0aSIgZD0iTTExMCAyMjhDMTI2IDE4OCAxNTAgMjUyIDE2NiAyMTJTMjA0IDE3NiAyMTQgMjE0UzI0NiAyNDYgMjYyIDIwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjJiNjMyIiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgaWQ9ImJveCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWY1YjViIiBzdHJva2Utd2lkdGg9IjExIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgo8cGF0aCBkPSJNOTYgMTU2VjEzNkgxMjJNMjU4IDEzNkgyODRWMTU2TTI4NCAyMzhWMjU4SDI1OE0xMjIgMjU4SDk2VjIzOCIvPgo8L2c+CjxnIGlkPSJzcGFyayI+CjxjaXJjbGUgY3g9IjI5MiIgY3k9IjI5MCIgcj0iNTgiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIxMyIvPgo8cGF0aCBkPSJNMjkyIDI1NFEyOTcgMjg1IDMyNiAyOTBRMjk3IDI5NSAyOTIgMzI2UTI4NyAyOTUgMjU4IDI5MFEyODcgMjg1IDI5MiAyNTRaIiBmaWxsPSIjMmY4ZmUwIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L2c+CjwvZz4KPC9zdmc+Cg==" };  // PrintWarden docs/logo/ai-monitoring-mark-tiny-dark.svg
 // LaneTag Link on this computer (lanetag-link): its own page is the LaneTag
 // tab. Paired ("Connect" in Printers…), Pegboard can also use Link's API:
@@ -506,7 +510,14 @@ function show(id) {
   store("pt.tool", t.id);
   if (location.hash !== "#" + t.id) history.replaceState(null, "", "#" + t.id);
 }
-function drawNav() { $("toolNav").innerHTML = TOOLS.map((t) => `<a href="#${t.id}" data-id="${t.id}" title="${esc(t.title)}">${t.icon ? `<img src="${t.icon}" alt="" width="18" height="18">` : ""}${esc(t.label)}</a>`).join(""); }
+// Tabs marked pw (PrintWarden, Timelapses, AI Monitoring, and LaneTag when it is
+// the Link built into PrintWarden) sit together in one outlined group
+function drawNav() {
+  const tab = (t) => `<a href="#${t.id}" data-id="${t.id}" title="${esc(t.title)}">${t.icon ? `<img src="${t.icon}" alt="" width="18" height="18">` : ""}${esc(t.label)}</a>`;
+  const pw = TOOLS.filter((t) => t.pw);
+  $("toolNav").innerHTML = (pw.length ? `<span class="pwgroup" title="Part of PrintWarden on this server">${pw.map(tab).join("")}</span>` : "")
+    + TOOLS.filter((t) => !t.pw).map(tab).join("");
+}
 drawNav();
 $("toolNav").onclick = (e) => { const a = e.target.closest("a[data-id]"); if (!a) return; e.preventDefault(); show(a.dataset.id); };
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
@@ -673,7 +684,7 @@ function markActive(id) { document.querySelectorAll("#toolNav a").forEach((a) =>
 function syncSpoolmanTab() {
   const u = smUrlNow(), has = TOOLS.includes(SPOOLMAN_TAB), cur = activeTool();
   if (u && !has) {
-    const i = TOOLS.indexOf(LANETAG);
+    const i = LANETAG.pw ? -1 : TOOLS.indexOf(LANETAG);
     if (i >= 0) TOOLS.splice(i, 0, SPOOLMAN_TAB); else TOOLS.push(SPOOLMAN_TAB);
     drawNav(); markActive(cur);
   } else if (!u && has) {
@@ -736,7 +747,11 @@ onPrintWarden().then((pw) => {
   linkState().then((st) => {
     if (st === "paired") linkShare();
     if (st === "off" || TOOLS.includes(LANETAG)) return;
-    TOOLS.push(LANETAG); drawNav();
+    // Link built into PrintWarden: in its group, after AI Monitoring; Link on
+    // this computer (or Pegboard Online): its own tab at the end
+    LANETAG.pw = PW_LINK;
+    if (PW_LINK) TOOLS.splice(TOOLS.indexOf(AI_TAB) + 1, 0, LANETAG); else TOOLS.push(LANETAG);
+    drawNav();
     show(wanted === LANETAG.id ? LANETAG.id : location.hash.slice(1));
   });
 });

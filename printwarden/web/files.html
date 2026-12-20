@@ -24,6 +24,10 @@ body { margin: 0; background: var(--bg); color: var(--text);
 header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
   padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
 header h1 { font-size: 15px; margin: 0; font-weight: 650; }
+header h1 { display: inline-flex; align-items: center; gap: 8px; }
+.pwmark { width: 22px; height: 22px; flex: none; }
+.pwmark.d { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pwmark.l { display: none; } :root:not([data-theme="light"]) .pwmark.d { display: inline; } }
 header .meta { color: var(--muted); font-size: 12.5px; }
 .spacer { flex: 1; }
 a { color: var(--accent); text-decoration: none; }
@@ -80,7 +84,7 @@ dialog .bar2 { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 </head>
 <body>
 <header>
-  <h1>Timelapses</h1>
+  <h1 title="Part of PrintWarden"><img class="pwmark l" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQwIDUxIDMyMCAzMjAiIHdpZHRoPSIzMjAiIGhlaWdodD0iMzIwIj4KPHRpdGxlPlByaW50V2FyZGVuPC90aXRsZT4KPGcgaWQ9InByaW50d2FyZGVuLW1hcmsiPgo8cGF0aCBpZD0ic2hpZWxkIiBkPSJNODAgNzBIMzIwUTMzNiA3MCAzMzYgODZWMTkwUTMzNiAzMDAgMjAwIDM2MFE2NCAzMDAgNjQgMTkwVjg2UTY0IDcwIDgwIDcwWiIgZmlsbD0iI2YyYjYzMiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGlkPSJwYW5lbCIgZD0iTTk2IDExMkgzMDRWMTkyUTMwNCAyODAgMjAwIDMzMFE5NiAyODAgOTYgMTkyWiIgZmlsbD0iIzNhNGU2MyIgc3Ryb2tlPSIjOWE2NTA4IiBzdHJva2Utd2lkdGg9IjEwLjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHJlY3QgaWQ9ImdhbnRyeSIgeD0iNjQiIHk9IjcwIiB3aWR0aD0iMjcyIiBoZWlnaHQ9IjM0IiByeD0iMTIiIGZpbGw9IiMyNDMyNDEiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIxOCIvPgo8ZyBpZD0iZXllIj48cGF0aCBkPSJNNzYgMjAwUTIwMCA0OCAzMjQgMjAwUTIwMCAzNTIgNzYgMjAwWiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxjbGlwUGF0aCBpZD0idC1leWUiPjxwYXRoIGQ9Ik03NiAyMDBRMjAwIDQ4IDMyNCAyMDBRMjAwIDM1MiA3NiAyMDBaIi8+PC9jbGlwUGF0aD48ZyBjbGlwLXBhdGg9InVybCgjdC1leWUpIj4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSI1NiIgZmlsbD0iI2Y1YTYyMyIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjE0LjQiLz4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIyMy41MiIgZmlsbD0iIzFiMjYzMiIvPgo8L2c+PC9nPgo8L2c+Cjwvc3ZnPgo=" alt="" width="22" height="22"><img class="pwmark d" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQwIDUxIDMyMCAzMjAiIHdpZHRoPSIzMjAiIGhlaWdodD0iMzIwIj4KPHRpdGxlPlByaW50V2FyZGVuPC90aXRsZT4KPGcgaWQ9InByaW50d2FyZGVuLW1hcmsiPgo8cGF0aCBpZD0ic2hpZWxkIiBkPSJNODAgNzBIMzIwUTMzNiA3MCAzMzYgODZWMTkwUTMzNiAzMDAgMjAwIDM2MFE2NCAzMDAgNjQgMTkwVjg2UTY0IDcwIDgwIDcwWiIgZmlsbD0iI2YyYjYzMiIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGlkPSJwYW5lbCIgZD0iTTk2IDExMkgzMDRWMTkyUTMwNCAyODAgMjAwIDMzMFE5NiAyODAgOTYgMTkyWiIgZmlsbD0iIzNhNGU2MyIgc3Ryb2tlPSIjOWE2NTA4IiBzdHJva2Utd2lkdGg9IjEwLjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHJlY3QgaWQ9ImdhbnRyeSIgeD0iNjQiIHk9IjcwIiB3aWR0aD0iMjcyIiBoZWlnaHQ9IjM0IiByeD0iMTIiIGZpbGw9IiM1YTcxODkiIHN0cm9rZT0iI2YyYjYzMiIgc3Ryb2tlLXdpZHRoPSIxMi42Ii8+CjxnIGlkPSJleWUiPjxwYXRoIGQ9Ik03NiAyMDBRMjAwIDQ4IDMyNCAyMDBRMjAwIDM1MiA3NiAyMDBaIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPGNsaXBQYXRoIGlkPSJ0LWV5ZSI+PHBhdGggZD0iTTc2IDIwMFEyMDAgNDggMzI0IDIwMFEyMDAgMzUyIDc2IDIwMFoiLz48L2NsaXBQYXRoPjxnIGNsaXAtcGF0aD0idXJsKCN0LWV5ZSkiPgo8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjU2IiBmaWxsPSIjZjVhNjIzIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMTQuNCIvPgo8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjIzLjUyIiBmaWxsPSIjMWIyNjMyIi8+CjwvZz48L2c+CjwvZz4KPC9zdmc+Cg==" alt="" width="22" height="22">Timelapses</h1>
   <span class="meta" id="dir"></span>
   <span class="spacer"></span>
   <button type="button" id="refresh">Refresh</button>
