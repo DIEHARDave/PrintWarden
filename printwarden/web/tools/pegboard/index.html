@@ -58,6 +58,17 @@ input { padding: 4px 6px; }
 main { flex: 1; min-height: 0; position: relative; }
 main iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
 main iframe[hidden] { display: none; }
+/* An Android phone's NFC (Web NFC, https only) above Link's page in the LaneTag tab */
+#phoneBar { position: absolute; top: 0; left: 0; right: 0; height: 52px; box-sizing: border-box; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 13px; overflow: hidden; }
+#phoneBar[hidden] { display: none; }
+#phoneBar .ph-msg { color: var(--dim); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+#phoneBar button.on { background: #1f4f86; border-color: #2d6bb3; }
+main iframe.under-phone { top: 52px; height: calc(100% - 52px); }
+@media (max-width: 640px) {
+  #phoneBar { height: 78px; align-content: center; }
+  #phoneBar .ph-msg { flex-basis: 100%; white-space: normal; line-height: 1.3; max-height: 2.6em; }
+  main iframe.under-phone { top: 78px; height: calc(100% - 78px); }
+}
 .ws-strip { flex: none; padding: 3px 16px; font-size: 11px; color: var(--dim); background: #101216; border-top: 1px solid #2a2f39; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ws-strip a { color: var(--dim); } .ws-strip a:hover { color: var(--accent); }
 .small { font-size: 12px; color: var(--dim); }
@@ -540,6 +551,84 @@ function pwOffer() {
   const timer = setInterval(() => { if (--left <= 0) { clearInterval(timer); go(); } else draw(); }, 1000);
 }
 
+// --- An Android phone as the reader (Web NFC) -------------------------------
+// Chrome on Android, on an https page (Pegboard Online), at the top level: a
+// page inside a frame can't use NFC, so this lives here and not on Link's
+// page. A tag read here goes to Link (POST /api/phone/scan) and from there
+// to the printer and Spoolman like a USB reader's scan; writing puts the
+// OpenSpool record Link builds for a Spoolman spool on the tag.
+const PHONE_NFC = "NDEFReader" in window && window.isSecureContext && window.top === window;
+let phoneScan = null;   // AbortController while scanning
+const b64bytes = (view) => { let s = ""; const u = new Uint8Array(view.buffer, view.byteOffset, view.byteLength); for (const x of u) s += String.fromCharCode(x); return btoa(s); };
+const fromB64 = (s) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
+function phoneSay(text) { const m = $("phMsg"); if (m) { m.textContent = text; m.title = text; } }
+function phoneBar(on) {
+  let bar = $("phoneBar");
+  if (!PHONE_NFC) return;
+  if (!on) { if (bar) bar.hidden = true; return; }
+  if (!bar) {
+    bar = document.createElement("div"); bar.id = "phoneBar";
+    bar.innerHTML = `<b>This phone's NFC</b><button id="phScan">Scan tags</button><button id="phWrite">Write a spool…</button><span class="ph-msg" id="phMsg">Tap Scan tags, then hold a spool's tag to the back of the phone.</span>`;
+    $("frames").appendChild(bar);
+    $("phScan").onclick = () => (phoneScan ? phoneStop() : phoneStart());
+    $("phWrite").onclick = phoneWrite;
+  }
+  bar.hidden = false;
+}
+function phoneStop(text) {
+  if (phoneScan) phoneScan.abort();
+  phoneScan = null;
+  $("phScan").textContent = "Scan tags"; $("phScan").classList.remove("on");
+  if (text) phoneSay(text);
+}
+async function phoneStart() {
+  const ctrl = new AbortController();
+  try {
+    const reader = new NDEFReader();
+    await reader.scan({ signal: ctrl.signal });
+    phoneScan = ctrl;
+    $("phScan").textContent = "Stop scanning"; $("phScan").classList.add("on");
+    phoneSay("Hold a spool's tag to the back of the phone…");
+    reader.onreadingerror = () => phoneSay("Couldn't read that tag. Hold it still against the phone, or try again.");
+    reader.onreading = async (ev) => {
+      const records = [...ev.message.records].map((r) => ({ recordType: r.recordType, mediaType: r.mediaType || "",
+        encoding: r.encoding || "", lang: r.lang || "", id: r.id || "", data: r.data ? b64bytes(r.data) : "" }));
+      phoneSay("Read it, sending to LaneTag Link…");
+      try {
+        const e = await linkApi("/api/phone/scan", { serial: ev.serialNumber || "", records });
+        phoneSay(`${e.title || e.describe || "Tag " + (e.uid || "")}: ${e.page_only ? "shown on Link's page only" : "sent to LaneTag Link"}. Hold the next one…`);
+      } catch (err) { phoneSay("LaneTag Link didn't take it: " + err.message); }
+    };
+  } catch (err) {
+    phoneStop(err.name === "NotAllowedError" ? "NFC permission was refused: allow it for this site in Chrome's settings." : "Can't scan: " + err.message);
+  }
+}
+async function phoneWrite() {
+  const id = prompt("Spoolman spool number to write to a tag:");
+  if (!id || !/^\d+$/.test(id.trim())) return;
+  // Scanning stays off afterwards: the tag just written is still at the phone,
+  // and would go straight to the printer as a scan.
+  phoneStop();
+  const attempt = async (capacity) => {
+    const d = await linkApi(`/api/phone/tag/${id.trim()}?capacity=${capacity}`);
+    phoneSay(`Hold a blank or OpenSpool tag to the phone to write spool ${id.trim()}…`);
+    await new NDEFReader().write({ records: d.records.map((r) => ({ recordType: r.recordType, mediaType: r.mediaType, data: fromB64(r.data) })) });
+    return d;
+  };
+  try {
+    let d;
+    try { d = await attempt(480); }
+    catch (err) {
+      if (err.name === "AbortError" || err.name === "NotAllowedError" || !/NetworkError|NotSupported|space|large|size/i.test(err.name + " " + err.message)) throw err;
+      phoneSay("That tag is small: hold it again for the short form…");
+      d = await attempt(144);
+    }
+    phoneSay(`Spool ${id.trim()} written (${d.bytes} bytes${d.skipped && d.skipped.length ? `, left out: ${d.skipped.join(", ")}` : ""}). Tap Scan tags to read spools again.`);
+  } catch (err) {
+    phoneSay("Not written: " + (err.name === "NotAllowedError" ? "NFC permission was refused." : err.message));
+  }
+}
+
 // The LaneTag tab: always there. Link's own page in the frame once Pegboard
 // is connected to it; until then what Link adds, and how to set it up (the
 // same status and buttons as in Printers…).
@@ -567,7 +656,9 @@ async function showLink(t) {
         <li>Weigh spools on a scale and keep what's left up to date in Spoolman.</li>
         <li>Run your LaneTag Stations (the Wi-Fi readers) from here.</li>
         <li>Find your printers, and reach the ones whose Moonraker doesn't allow this page yet, without editing <code>cors_domains</code>.</li>
+        <li>On an Android phone (Chrome, in Pegboard Online): read and write spool tags with the phone's own NFC.</li>
       </ul>
+      ${PHONE_NFC ? '<p><b>On this phone:</b> once LaneTag Link is connected, this tab reads and writes spool tags with the phone\'s own NFC.</p>' : ""}
       <p>LaneTag Link runs on your computer, or built into PrintWarden on a server. Pegboard looks for it on this computer and on your network; once it's found, <b>Connect</b> it here or under <b>Printers…</b> (you allow Pegboard once on Link's own page, with a code shown on both).</p>
       <p><a class="btnlink" href="${LANETAG_PAGE}" target="_blank" rel="noopener">All about LaneTag ↗</a> <span class="small">The LaneTag project page: Stations, Link, the Bridge, the Hub, tags and guides.</span></p>`;
     if ($("ltConnect")) $("ltConnect").onclick = () => { $("btnPrinters").click(); setTimeout(linkConnect, 300); };
@@ -576,9 +667,11 @@ async function showLink(t) {
     return;
   }
   if ($("linkOff")) $("linkOff").hidden = true;
+  phoneBar(true);
   if (!f) {
     const fr = document.createElement("iframe");
     fr.src = c.url + "/?embed"; fr.title = t.title;
+    if (PHONE_NFC) fr.classList.add("under-phone");
     fr.allow = "local-network-access; local-network";  // Chrome's Local Network Access, for frames
     $("frames").appendChild(fr); frames[t.id] = fr;
   }
@@ -618,6 +711,7 @@ function show(id) {
     else if (f) f.hidden = true;
   }
   if ($("linkOff") && !t.link) $("linkOff").hidden = true;
+  if (!t.link) phoneBar(false);
   if ($("smOff") && !t.sm) $("smOff").hidden = true;
   if (t.link) showLink(t);
   else if (t.sm) showSpoolman(t);
