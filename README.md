@@ -198,16 +198,16 @@ How it compares: local contrast (each pixel against its blurred surroundings) ra
 
 For testing, `POST /api/plugin/gate-test` with `{"printer": "<name>", "result": "not_clear"}` sets the answer for a printer (`clear`, `not_clear`, `unsure`, `off`), until PrintWarden restarts.
 
-## Storage and the Files page
+## Storage and the Timelapses tab
 
 Settings > **Storage** sets the timelapse folder (inside `output_dir` from config.yaml, or another folder listed under `storage: roots:`), video quality (`crf`, encoder speed), whether cancelled prints get a video, and how space is kept:
 
-- **Low-space alert:** a Discord message (and a red **Files** link on the page) when the disk the timelapses are on has less free space than the level set (10 GB by default). It alerts once, and again only after space has come back.
+- **Low-space alert:** a Discord message (and a red **Timelapses** link on the page) when the disk the timelapses are on has less free space than the level set (10 GB by default). It alerts once, and again only after space has come back.
 - **Overwrite oldest** (off by default): deletes the oldest timelapses, with their preview pictures, until free space is back above that level, and keeps them all under a size limit if one is set. Each printer's newest videos (5 by default) always stay. Discord says what was deleted. On a disk shared with other files, those can keep space low, so more old timelapses go.
 
 Changing the folder doesn't move videos already saved. In Docker the folder is a path inside the container: mount it from outside first (see [With Docker Compose](#with-docker-compose)); **Check** next to the folder says whether it is inside the container, a Docker volume or mounted from outside.
 
-The **Files** page (`/files/`, the Files link in the top bar) lists the videos by printer with their previews and size, plays them in the browser, downloads them and deletes them, one at a time, selected, or all older than some number of days. A video deleted there or by Overwrite oldest isn't copied again from a printer in Copy videos mode.
+Pegboard's **Timelapses** tab (only with the full PrintWarden; also `/files/`, and the Timelapses link in PrintWarden's top bar) lists the videos by printer with their previews and size, plays them in the browser, downloads them and deletes them, one at a time, selected, or all older than some number of days. A video deleted there or by Overwrite oldest isn't copied again from a printer in Copy videos mode.
 
 ## LaneTag Link (tag readers and a scale)
 

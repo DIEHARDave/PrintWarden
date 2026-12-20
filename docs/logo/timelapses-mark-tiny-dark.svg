@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="42 62 312 312" width="320" height="320">
+<title>Timelapses</title>
+<g id="timelapses-mark">
+<rect id="film" x="52" y="76" width="276" height="236" rx="22" fill="#3a4e63" stroke="#7590ad" stroke-width="17"/>
+<g id="sprockets" fill="#12202e">
+<rect x="74" y="92" width="26" height="18" rx="4"/><rect x="122" y="92" width="26" height="18" rx="4"/><rect x="170" y="92" width="26" height="18" rx="4"/><rect x="218" y="92" width="26" height="18" rx="4"/><rect x="266" y="92" width="26" height="18" rx="4"/>
+<rect x="74" y="278" width="26" height="18" rx="4"/><rect x="122" y="278" width="26" height="18" rx="4"/><rect x="170" y="278" width="26" height="18" rx="4"/><rect x="218" y="278" width="26" height="18" rx="4"/><rect x="266" y="278" width="26" height="18" rx="4"/>
+</g>
+<rect id="frame" x="74" y="124" width="232" height="140" rx="8" fill="#12202e" stroke="#1b2632" stroke-width="8"/>
+<path id="play" d="M142 152L214 194L142 236Z" fill="#f2b632" stroke="#1b2632" stroke-width="10" stroke-linejoin="round"/>
+<g id="clock">
+<circle cx="292" cy="290" r="58" fill="#ffffff" stroke="#1b2632" stroke-width="13"/>
+<path d="M292 290V254M292 290L318 304" fill="none" stroke="#1b2632" stroke-width="12" stroke-linecap="round"/>
+<circle cx="292" cy="290" r="8" fill="#f2b632" stroke="#1b2632" stroke-width="5"/>
+</g>
+</g>
+</svg>

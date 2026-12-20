@@ -284,7 +284,7 @@ class Storage:
                     if not self.low:
                         self.low = True
                         extra = ("" if st.overwrite_oldest else
-                                 " Delete old timelapses on the Files page, or turn on "
+                                 " Delete old timelapses in Pegboard's Timelapses tab, or turn on "
                                  "Overwrite oldest in Settings.")
                         await self._send("Low on space for timelapses",
                                          f"{d['free'] / GB:.1f} GB free of {d['total'] / GB:.0f} GB "
@@ -368,7 +368,7 @@ async def delete_files(request: web.Request) -> web.Response:
         except (OSError, web.HTTPException) as e:
             failed.append(f"{folder}/{name}: {getattr(e, 'text', None) or e}")
     if done:
-        log.info("deleted %d file(s), %.1f MB, from the Files page", done, freed / 1e6)
+        log.info("deleted %d file(s), %.1f MB, from the Timelapses page", done, freed / 1e6)
         sup.storage.wake.set()
     return web.json_response({"deleted": done, "freed": freed, "failed": failed})
 

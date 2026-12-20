@@ -84,7 +84,7 @@ dialog .bar2 { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
   <span class="meta" id="dir"></span>
   <span class="spacer"></span>
   <button type="button" id="refresh">Refresh</button>
-  <a class="btn" href="monitor/">PrintWarden</a>
+  <a class="btn" href="tools/pegboard/" id="home">Pegboard</a>
 </header>
 <main>
   <section class="panel space" id="space">
@@ -113,6 +113,8 @@ dialog .bar2 { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 </dialog>
 <script>
 const $ = (id) => document.getElementById(id);
+// Inside Pegboard (its Timelapses tab, ?embed) Pegboard's own bar has the way back
+if (new URLSearchParams(location.search).has("embed")) $("home").hidden = true;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const GB = 1024 ** 3;
 const fmtSize = (b) => b >= GB ? (b / GB).toFixed(b >= 100 * GB ? 0 : 1) + " GB" : b >= 1048576 ? (b / 1048576).toFixed(0) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
