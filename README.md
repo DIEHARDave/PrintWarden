@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/printwarden-logo-dark.svg">
+    <img src="docs/logo/printwarden-logo.svg" alt="PrintWarden logo" width="520">
+  </picture>
+</p>
+
 # PrintWarden
 
 One app that watches all your Klipper/Moonraker printers from a web page, renders their timelapses off the printer, and looks for failed prints with AI.
