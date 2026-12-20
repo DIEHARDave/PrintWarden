@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 51 320 320" width="320" height="320">
+<title>PrintWarden</title>
+<g id="printwarden-mark">
+<path id="shield" d="M80 70H320Q336 70 336 86V190Q336 300 200 360Q64 300 64 190V86Q64 70 80 70Z" fill="#f2b632" stroke="#1b2632" stroke-width="16" stroke-linejoin="round"/>
+<path id="panel" d="M96 112H304V192Q304 280 200 330Q96 280 96 192Z" fill="#3a4e63" stroke="#9a6508" stroke-width="9.6" stroke-linejoin="round"/>
+<rect id="gantry" x="64" y="70" width="272" height="34" rx="12" fill="#5a7189" stroke="#f2b632" stroke-width="11.2"/>
+<rect id="carriage" x="176" y="62" width="48" height="50" rx="8" fill="#f2b632" stroke="#1b2632" stroke-width="12.8"/>
+<g id="eye"><path d="M96 200Q200 76 304 200Q200 324 96 200Z" fill="#ffffff" stroke="#1b2632" stroke-width="16" stroke-linejoin="round"/>
+<clipPath id="s-eye"><path d="M96 200Q200 76 304 200Q200 324 96 200Z"/></clipPath><g clip-path="url(#s-eye)">
+<circle cx="200" cy="200" r="46" fill="#f5a623" stroke="#1b2632" stroke-width="12.8"/>
+<rect x="180.34" y="179.97" width="39.33" height="19.66" rx="3.5" fill="#1b2632"/><path d="M185.14 202.25H214.86L204.37 222.35H195.63Z" fill="#1b2632"/>
+</g></g>
+<circle id="status" cx="200" cy="296" r="16" fill="#3ecf6e" stroke="#1b2632" stroke-width="9.6"/>
+</g>
+</svg>
