@@ -84,6 +84,13 @@ textarea { width: 100%; min-height: 60px; font: inherit; font-size: 13px; color:
 .chip { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
 .chip.problem { color: var(--bad); } .chip.fine { color: var(--ok); } .chip.none { color: var(--warn); }
 .center { padding: 60px 16px; text-align: center; color: var(--muted); }
+/* list filters and the per-printer counts in Needs review */
+.filters { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 12px; }
+.filters label { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: 13px; }
+.filters select { font: inherit; font-size: 13px; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+.gsec .pcount { font-size: 12px; font-weight: normal; margin-left: 6px; padding: 1px 9px; border-radius: 999px; }
+.gsec .pcount.on { border-color: var(--warn); color: var(--warn); }
+.more { grid-column: 1 / -1; justify-self: start; }
 @media (max-width: 860px) {
   main { padding: 16px; }
   .work { grid-template-columns: 1fr; }
@@ -160,6 +167,10 @@ textarea { width: 100%; min-height: 60px; font: inherit; font-size: 13px; color:
 
   <section id="list" hidden>
     <p class="hint" id="listHint" style="margin-bottom:12px"></p>
+    <div class="filters" id="filters" hidden>
+      <label>Printer <select id="fPrinter"><option value="">All printers</option></select></label>
+      <label>Labelled as <select id="fVerdict"><option value="">Anything</option><option value="problem">Shows a problem</option><option value="fine">Looks fine</option><option value="unsure">Not sure</option></select></label>
+    </div>
     <div class="gallery" id="gallery"></div>
   </section>
 </main>
@@ -434,37 +445,91 @@ $("refUse").addEventListener("click", () => {
 });
 
 // ---------- list ----------
+// Filters: kept for this browser tab, so coming back from a frame keeps them
+const FKEY = "pw.training.filter";
+const filt = (() => { try { return { printer: "", verdict: "", ...JSON.parse(sessionStorage.getItem(FKEY) || "{}") }; } catch { return { printer: "", verdict: "" }; } })();
+const saveFilt = () => sessionStorage.setItem(FKEY, JSON.stringify(filt));
+const REVIEW_PAGE = 60;
+let listData = null, reviewShown = REVIEW_PAGE;
+const flaggedTime = (file) => {
+  const m = file.match(/^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})_([a-z]+)\.jpg$/);
+  return m ? { t: new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() / 1000, kind: m[7] } : { t: 0, kind: "" };
+};
 async function showList() {
   const [d, pend] = await Promise.all([api("api/training"), api("api/training/pending")]);
-  $("title").textContent = "AI Training";
-  const done = d.items.filter((i) => i.verdict).length;
-  // Flagged frames from earlier prints not labelled yet, unless already opened (a training frame)
+  // Flagged frames not labelled yet, unless already opened (then they are a training frame)
   const opened = new Set(d.items.map((i) => `${i.printer}/${i.source}`));
-  const todo = pend.items.filter((f) => !opened.has(`${f.printer}/flagged/${f.file}`));
-  const waiting = todo.length + d.items.length - done;
-  $("meta").textContent = `${d.items.length} frame${d.items.length === 1 ? "" : "s"}, ${done} labelled`
-    + (waiting ? ` · ${waiting} to review` : "");
-  $("listHint").textContent = d.items.length
-    ? "Frames taken with the camera button on PrintWarden, or copied from flagged frames. Click one to label it. Export downloads the labelled ones as a YOLO dataset."
+  const flagged = pend.items.filter((f) => !opened.has(`${f.printer}/flagged/${f.file}`))
+    .map((f) => ({ ...f, ...flaggedTime(f.file) }));
+  listData = { items: d.items, flagged };
+  $("title").textContent = "AI Training";
+  const printers = [...new Set([...d.items.map((i) => i.printer), ...flagged.map((f) => f.printer)])].filter(Boolean).sort((a, b) => a.localeCompare(b));
+  $("fPrinter").innerHTML = '<option value="">All printers</option>' + printers.map((n) => `<option>${esc(n)}</option>`).join("");
+  if (filt.printer && !printers.includes(filt.printer)) filt.printer = "";
+  $("fPrinter").value = filt.printer; $("fVerdict").value = filt.verdict;
+  $("filters").hidden = !printers.length;
+  $("listHint").textContent = d.items.length || flagged.length
+    ? "Needs review: frames the AI Monitor flagged, and frames taken with the camera button, that nobody has labelled yet. Click one to mark it a problem, fine or not sure. Export downloads the labelled ones as a YOLO dataset."
     : "No frames yet. Use the camera button at the bottom of a printer's camera on PrintWarden, or a flagged frame in its Activity list.";
-  const todoHtml = todo.map((f) => {
-    const m = f.file.match(/^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})_([a-z]+)\.jpg$/);
-    const t = m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).toLocaleString() : f.file;
-    const src = `api/printers/${encodeURIComponent(f.printer)}/flagged/${encodeURIComponent(f.file)}`;
-    return `<a class="item todo" href="label/?flagged=${encodeURIComponent(f.printer + "/" + f.file)}&back=list"><img loading="lazy" src="${src}" alt="">
-      <div><b>${esc(f.printer)}</b><span class="chip none">to review</span>${m ? `<span class="chip">${esc(KINDS[m[7]] || m[7])}</span>` : ""}<span class="chip">${esc(t)}</span></div></a>`;
-  }).join("");
-  $("gallery").innerHTML = (todo.length ? `<h2 class="gsec">To review (${todo.length})<span class="hint">Flagged frames from finished prints. Mark each as a problem, fine or not sure.</span></h2>${todoHtml}<h2 class="gsec">Training frames</h2>` : "") + d.items.map((i) => {
-    const counts = {};
-    (i.boxes || []).forEach((b) => { counts[b.label] = (counts[b.label] || 0) + 1; });
-    return `<a class="item${i.verdict ? "" : " todo"}" href="label/?id=${encodeURIComponent(i.id)}&back=list"><img loading="lazy" src="api/training/${encodeURIComponent(i.id)}.jpg" alt="">
-      <div><b>${esc(i.printer)}</b><span class="chip ${i.verdict || "none"}">${i.verdict ? esc(i.verdict) : "not labelled"}</span>
-      ${Object.entries(counts).map(([k, n]) => `<span class="chip">${esc(LABELS[k] || k)}${n > 1 ? " ×" + n : ""}</span>`).join("")}
-      ${i.reported_by === "printer_ai" ? `<span class="chip problem">Printer's AI${i.printer_ai?.name ? ": " + esc(i.printer_ai.name) : ""}</span>` : ""}
-      <span class="chip">${esc(when(i.taken))}</span></div></a>`;
-  }).join("");
+  drawList();
   $("loading").hidden = true; $("list").hidden = false;
 }
+function drawList() {
+  const { items, flagged } = listData;
+  const mine = (p) => !filt.printer || p === filt.printer;
+  // Needs review: flagged frames not opened yet + training frames without a verdict, newest first
+  const review = [
+    ...flagged.map((f) => ({ kind: "flagged", printer: f.printer, t: f.t, f })),
+    ...items.filter((i) => !i.verdict).map((i) => ({ kind: "frame", printer: i.printer, t: i.taken || 0, i })),
+  ].sort((a, b) => b.t - a.t);
+  const perPrinter = {};
+  review.forEach((r) => { perPrinter[r.printer] = (perPrinter[r.printer] || 0) + 1; });
+  const reviewMine = review.filter((r) => mine(r.printer));
+  const labelled = items.filter((i) => i.verdict && mine(i.printer) && (!filt.verdict || i.verdict === filt.verdict));
+  const total = items.filter((i) => i.verdict).length;
+  $("meta").textContent = `${items.length + flagged.length} frame${items.length + flagged.length === 1 ? "" : "s"}, ${total} labelled`
+    + (review.length ? ` · ${review.length} to review` : "");
+  const card = (r) => {
+    if (r.kind === "flagged") {
+      const f = r.f, src = `api/printers/${encodeURIComponent(f.printer)}/flagged/${encodeURIComponent(f.file)}`;
+      return `<a class="item todo" href="label/?flagged=${encodeURIComponent(f.printer + "/" + f.file)}&back=list"><img loading="lazy" src="${src}" alt="">
+        <div><b>${esc(f.printer)}</b><span class="chip ${/fail|paused|moved|printerai/.test(f.kind) ? "problem" : "none"}">${esc(KINDS[f.kind] || f.kind || "flagged")}</span><span class="chip">${esc(when(f.t))}</span></div></a>`;
+    }
+    return frameCard(r.i);
+  };
+  const counts = Object.entries(perPrinter).sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([n, c]) => `<button type="button" class="pcount${filt.printer === n ? " on" : ""}" data-pf="${esc(n)}" title="Show only ${esc(n)}">${esc(n)} ${c}</button>`).join("");
+  let html = "";
+  if (review.length) {
+    html += `<h2 class="gsec">Needs review (${reviewMine.length}${filt.printer ? ` of ${review.length}` : ""})${review.length ? counts : ""}${filt.printer ? '<button type="button" class="pcount" data-pf="">All printers</button>' : ""}</h2>`;
+    html += reviewMine.slice(0, reviewShown).map(card).join("")
+      || `<p class="hint gsec">Nothing to review for ${esc(filt.printer)}.</p>`;
+    if (reviewMine.length > reviewShown) html += `<button type="button" class="more" id="moreReview">Show ${Math.min(REVIEW_PAGE, reviewMine.length - reviewShown)} more (${reviewMine.length - reviewShown} left)</button>`;
+  } else if (items.length) {
+    html += '<h2 class="gsec">Needs review <span class="hint">Nothing waiting: every frame is labelled.</span></h2>';
+  }
+  if (items.some((i) => i.verdict)) {
+    html += `<h2 class="gsec">Labelled (${labelled.length})</h2>` + (labelled.map(frameCard).join("")
+      || '<p class="hint gsec">No labelled frames match.</p>');
+  }
+  $("gallery").innerHTML = html;
+}
+function frameCard(i) {
+  const counts = {};
+  (i.boxes || []).forEach((b) => { counts[b.label] = (counts[b.label] || 0) + 1; });
+  return `<a class="item${i.verdict ? "" : " todo"}" href="label/?id=${encodeURIComponent(i.id)}&back=list"><img loading="lazy" src="api/training/${encodeURIComponent(i.id)}.jpg" alt="">
+    <div><b>${esc(i.printer)}</b><span class="chip ${i.verdict || "none"}">${i.verdict ? esc(i.verdict) : "not labelled"}</span>
+    ${Object.entries(counts).map(([k, n]) => `<span class="chip">${esc(LABELS[k] || k)}${n > 1 ? " ×" + n : ""}</span>`).join("")}
+    ${i.reported_by === "printer_ai" ? `<span class="chip problem">Printer's AI${i.printer_ai?.name ? ": " + esc(i.printer_ai.name) : ""}</span>` : ""}
+    <span class="chip">${esc(when(i.taken))}</span></div></a>`;
+}
+$("fPrinter").addEventListener("change", () => { filt.printer = $("fPrinter").value; reviewShown = REVIEW_PAGE; saveFilt(); drawList(); });
+$("fVerdict").addEventListener("change", () => { filt.verdict = $("fVerdict").value; saveFilt(); drawList(); });
+$("gallery").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-pf]");
+  if (b) { filt.printer = b.dataset.pf; $("fPrinter").value = filt.printer; reviewShown = REVIEW_PAGE; saveFilt(); drawList(); return; }
+  if (e.target.id === "moreReview") { reviewShown += REVIEW_PAGE; drawList(); }
+});
 
 // ---------- one print's flagged frames ----------
 const KINDS = { warning: "Possible failure", failure: "Likely failure", paused: "Paused", moved: "Part detached",
