@@ -700,8 +700,8 @@
   <label><input id="logos" type="checkbox"> Logos</label>
   <details class="rowsmenu" id="rowsMenu"><summary title="Which rows each printer's column shows">Rows ▾</summary><div id="rowsList"></div></details>
   <span class="spacer"></span>
-  <a class="wlink" id="filesLink" href="tools/pegboard/#timelapses" target="_top" hidden title="Timelapse videos on the PrintWarden server: watch, download, delete">Timelapses</a>
-  <a class="wlink" id="watchLink" href="label/" target="_blank" rel="noopener" hidden title="AI Training: label frames for the next detector">AI Training<span class="wcount" id="watchCount"></span></a>
+  <a class="wlink" id="filesLink" href="tools/pegboard/#timelapses" target="_top" data-tab="timelapses" hidden title="Timelapse videos on the PrintWarden server: watch, download, delete">Timelapses</a>
+  <a class="wlink" id="watchLink" href="label/" target="_blank" rel="noopener" data-tab="ai" hidden title="AI Training: label frames for the next detector">AI Training<span class="wcount" id="watchCount"></span></a>
   <button id="settingsBtn" type="button">Settings</button>
 </div>
 
@@ -777,7 +777,7 @@
       <label title="ffmpeg preset: slower makes smaller files at the same quality and takes more CPU on the server.">Encoder speed <select id="pwPreset"><option>ultrafast</option><option>superfast</option><option>veryfast</option><option>faster</option><option>fast</option><option>medium</option><option>slow</option><option>slower</option><option>veryslow</option></select></label>
       <label>Cancelled or failed prints <select id="pwCancelled"><option value="0">No timelapse</option><option value="1">Render them too</option></select></label>
     </div>
-    <div class="actions"><a class="btn" id="pwOpenTl" href="tools/pegboard/#timelapses" target="_top">Open Timelapses</a><span class="pwmsg">watch, download and delete the videos (Pegboard's Timelapses tab)</span><span id="pwDirMsg" class="pwmsg"></span></div>
+    <div class="actions"><a class="btn" id="pwOpenTl" href="tools/pegboard/#timelapses" target="_top" data-tab="timelapses">Open Timelapses</a><span class="pwmsg">watch, download and delete the videos (Pegboard's Timelapses tab)</span><span id="pwDirMsg" class="pwmsg"></span></div>
     <p style="margin-top:10px"><b>Running PrintWarden in Docker?</b> It saves inside the container, at the folder above. Out of the box, <code>/output</code> is a Docker volume on the Docker machine's own disk; on Windows and Mac that is inside Docker Desktop's virtual disk, which grows as videos are added and doesn't give the space back by itself. If you plan to keep lots of timelapses, mount a folder or NAS share from outside the container in <code>docker-compose.yml</code> (for example <code>- D:/Timelapses:/output</code> under <code>volumes:</code>, or use <code>docker-compose.nas.yml</code> for a NAS share), then recreate the container. Folders you can pick here: <span id="pwRoots"></span> (add more under <code>storage: roots:</code> in config.yaml). Changing the folder doesn't move videos already saved: new ones go to the new folder, and the Timelapses tab shows the folder set here.</p>
   </section>
   <div class="actions">
@@ -3407,19 +3407,18 @@ async function pwStoreLoad() {
     pwStoreShow(info);
   } catch { pwStoreShow(null); }
 }
-// Timelapses is a Pegboard tab: inside Pegboard just switch to it, else open
-// Pegboard there
-function openTimelapses(e) {
+// Timelapses and AI Training are Pegboard tabs (data-tab): inside Pegboard
+// these links just switch to the tab; on their own they open as before
+function openTab(e) {
   try {
     if (window.top !== window && /\/tools\/pegboard\//.test(window.top.location.pathname)) {
       e.preventDefault();
       $("settings").open && $("settings").close();
-      window.top.location.hash = "timelapses";
+      window.top.location.hash = e.currentTarget.dataset.tab;
     }
   } catch {}
 }
-$("filesLink").addEventListener("click", openTimelapses);
-$("pwOpenTl").addEventListener("click", openTimelapses);
+["filesLink", "pwOpenTl", "watchLink"].forEach((id) => $(id).addEventListener("click", openTab));
 $("pwDirCheck").addEventListener("click", async () => {
   $("pwDirMsg").className = "pwmsg"; $("pwDirMsg").textContent = "Checking…";
   try {

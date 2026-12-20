@@ -98,10 +98,11 @@ textarea { width: 100%; min-height: 60px; font: inherit; font-size: 13px; color:
   <span class="spacer"></span>
   <a id="listLink" href="label/" hidden>All frames</a>
   <a href="api/training/export.zip" title="Every labelled frame as a YOLO dataset (images, labels, classes.txt) plus the JSON records">Export</a>
-  <a href="./">PrintWarden</a>
+  <a href="./" id="home">PrintWarden</a>
 </header>
 <main>
   <div class="center" id="loading">Loading…</div>
+  <script>/* In Pegboard's AI Monitoring tab its own bar has the way back */ if (window.top !== window) document.getElementById("home").hidden = true;</script>
 
   <section id="editor" hidden>
     <div class="work">

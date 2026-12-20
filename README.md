@@ -176,6 +176,8 @@ A second model, trained by us (`tools/train_detector.py` on public CC BY 4.0 Rob
 
 To build our own failure examples, the camera button at the bottom right of each watched printer's camera on the page takes a fresh frame from that printer and opens it on the AI Training page (`/label/`) in a new tab. Drag boxes round problems and pick their type (spaghetti, part came loose or moved, layer shift, warping, stringing, under-extrusion, over-extrusion, blob, cracks, other; keys 1–9 and 0), say whether the frame shows a problem, looks fine or you are not sure, add a note and save. The buttons above the picture (or the mouse wheel) zoom in; **Zoom to detections** fits the detected and boxed areas, and a right- or middle-button drag (or Space + drag) moves around. **Save and close** goes back to the AI Training list when the frame was opened from it, and closes the tab when it was opened from PrintWarden. Clicking a flagged frame in the AI Monitor card copies that alert frame to the AI Training page, which is how false alarms get recorded.
 
+In Pegboard on a PrintWarden server, the AI Training page is also the **AI Monitoring** tab, and the AI Training link in PrintWarden's top bar switches to it.
+
 Frames are kept in `/data/training/` (`<id>.jpg` + `<id>.json` with printer, time, print file and progress, verdict, boxes in pixels and the note). `/label/` lists them, and `/label/?frames=<printer>` shows every flagged frame of a printer's current (or last) print, whose start comes from Klipper's `total_duration`; **Export** (`/api/training/export.zip`) downloads the labelled ones as a YOLO dataset (`images/`, `labels/`, `classes.txt`; a "fine" frame has an empty label file) plus the JSON records.
 
 ### Printer's own AI detection

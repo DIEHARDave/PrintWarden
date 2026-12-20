@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="42 62 312 312" width="320" height="320">
+<title>AI Monitoring</title>
+<g id="ai-monitoring-mark">
+<rect id="camera" x="52" y="76" width="276" height="236" rx="22" fill="#3a4e63" stroke="#7590ad" stroke-width="17"/>
+<rect id="frame" x="74" y="98" width="232" height="192" rx="8" fill="#12202e" stroke="#1b2632" stroke-width="8"/>
+<path id="spaghetti" d="M110 228C126 188 150 252 166 212S204 176 214 214S246 246 262 200" fill="none" stroke="#f2b632" stroke-width="13" stroke-linecap="round"/>
+<g id="box" fill="none" stroke="#ef5b5b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<path d="M96 156V136H122M258 136H284V156M284 238V258H258M122 258H96V238"/>
+</g>
+<g id="spark">
+<circle cx="292" cy="290" r="58" fill="#ffffff" stroke="#1b2632" stroke-width="13"/>
+<path d="M292 254Q297 285 326 290Q297 295 292 326Q287 295 258 290Q287 285 292 254Z" fill="#2f8fe0" stroke="#1b2632" stroke-width="7" stroke-linejoin="round"/>
+</g>
+</g>
+</svg>
