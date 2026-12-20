@@ -1031,6 +1031,15 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 
 // camera-streamer's WebRTC player page (the Snapmaker U1's /webcam/webrtc)
 const isWebrtc = (stream) => /\/webrtc\/?$/i.test(stream || "");
+// An https:// page can't show an http:// page in a frame (the printer's WebRTC
+// player), only http:// pictures. There a WebRTC camera shows its snapshot,
+// fetched again every SNAP_MS: no live MJPEG, which a printing U1 can't take.
+const SNAP_MS = 2000;
+const frameBlocked = (url) => location.protocol === "https:" && /^http:/i.test(url);
+function snapshotUrl(t) {
+  const snap = t.cam?.snapshot_url || (t.stream || t.p.stream).replace(/webrtc\/?$/i, "snapshot.jpg");
+  return streamUrl(t.p, snap);
+}
 function streamUrl(p, stream = p.stream) {
   if (/^https?:\/\//i.test(stream)) return stream;
   const path = stream.startsWith("/") ? stream : "/" + stream;
@@ -1621,7 +1630,11 @@ function buildGrid() {
       w.classList.toggle("collapsed", view.collapsed.includes(w.dataset.row));
       w.querySelector(".rcol").addEventListener("click", (e) => { if (!e.target.closest(".rtools")) toggleCollapse(w.dataset.row); });
     });
-    t.img.addEventListener("load", () => { t.msg.style.display = "none"; });
+    t.img.addEventListener("load", () => {
+      t.msg.style.display = "none";
+      // Snapshot mode: the next picture once this one is in
+      if (t.snapMode && /^https?:/.test(t.img.src)) { clearTimeout(t.snapT); t.snapT = setTimeout(() => startStream(t), SNAP_MS); }
+    });
     t.img.addEventListener("error", () => {
       // A camera path like /webcam/... is served by the printer's web server on
       // port 80 (the one Mainsail or Fluidd comes with); without one only a
@@ -1673,6 +1686,7 @@ function setCam(t, i) {
   t.camIdx = i;
   t.stream = i ? c.stream : "";
   t.cam = c.cam;
+  t.snapMode = false; t.img.title = "";
   if (isWebrtc(c.stream) && !t.webrtc) makeWebrtc(t);
   else if (!isWebrtc(c.stream) && t.webrtc) { t.webrtc.replaceWith(t.img); t.webrtc = null; }
   applyOrientation(t);
@@ -1682,6 +1696,11 @@ function setCam(t, i) {
 // Far lighter on the printer than MJPEG; the Snapmaker U1 shuts a
 // print down under a live MJPEG viewer.
 function makeWebrtc(t) {
+  if (frameBlocked(streamUrl(t.p, t.stream || t.p.stream))) {
+    t.snapMode = true;
+    t.img.title = "Snapshots every 2 s: this page is HTTPS, and the printer's WebRTC player (HTTP) can't be shown inside it";
+    return;
+  }
   const f = document.createElement("iframe");
   f.className = "cam";
   f.allow = "autoplay";
@@ -1698,12 +1717,19 @@ function startStream(t) {
     if (t.webrtc.getAttribute("src") !== u) t.webrtc.src = u;
     return;
   }
+  if (t.snapMode) {
+    clearTimeout(t.snapT);
+    const u = snapshotUrl(t);
+    t.img.src = u + (u.includes("?") ? "&" : "?") + "_t=" + Date.now();
+    return;
+  }
   // Cache-buster so a reconnect opens a fresh stream instead of a stale one
   const url = streamUrl(t.p, t.stream || t.p.stream);
   t.img.src = url + (url.includes("?") ? "&" : "?") + "_t=" + Date.now();
 }
 function stopStream(t) {
   clearTimeout(t.retry);
+  clearTimeout(t.snapT);
   if (t.webrtc) {
     // Dropping the frame ends the session, freeing one of the printer's few WebRTC slots
     t.webrtc.removeAttribute("src");
@@ -3369,6 +3395,7 @@ function readRows() {
       name: v("name").value.trim(),
       host: v("host").value.trim(),
       stream: v("stream").value.trim() || "/webcam/?action=stream",
+      streamSet: true,  // chosen in Settings: never picked automatically again
       screen: v("screen").value.trim(),
       screenSet: true,  // chosen in Settings (None included): never picked automatically again
       logoBg: v("logoBg").value,
@@ -3542,14 +3569,19 @@ pollWatch();
 autoScreens();
 // A printer whose screen was never chosen in Settings shows the first remote
 // screen page its Moonraker lists (webcams of service "iframe"), if any.
+// Likewise a camera never chosen there, still on the default path, takes the
+// first camera the printer lists (the U1's is camera-streamer's /webcam/webrtc).
 async function autoScreens() {
-  const todo = printers.filter((p) => p.host && !p.screen && !p.screenSet);
+  const DEFAULT_STREAM = "/webcam/?action=stream";
+  const todo = printers.filter((p) => p.host && ((!p.screen && !p.screenSet) || (!p.streamSet && (p.stream || DEFAULT_STREAM) === DEFAULT_STREAM)));
   if (!todo.length) return;
   let changed = false;
   await Promise.all(todo.map(async (p) => {
     const cams = await getCams(p.host);
     const page = (cams || []).find((c) => c.service === "iframe" && c.stream_url);
     if (page && !p.screen && !p.screenSet) { p.screen = page.stream_url; changed = true; }
+    const video = (cams || []).find((c) => c.service !== "iframe" && camStream(c));
+    if (video && !p.streamSet && (p.stream || DEFAULT_STREAM) === DEFAULT_STREAM && camStream(video) !== DEFAULT_STREAM) { p.stream = camStream(video); changed = true; }
   }));
   if (!changed) return;
   store.set("printers", printers);
