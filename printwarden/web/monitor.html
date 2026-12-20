@@ -681,12 +681,6 @@
     </span>
   </div>
   <div class="pwfound" id="pwFound"></div>
-  <section class="sset" id="pwServerSet">
-    <h2>Your PrintWarden server</h2>
-    <p>Running the full PrintWarden (AI failure detection, timelapses) on your network? Enter its address and Printer Tools shows it in place of PrintWarden Lite. Leave empty to keep using Lite. Kept in this browser.</p>
-    <label class="spoolman-url">Address <input type="text" id="pwServerUrl" placeholder="http://192.168.1.10:8095 (empty = PrintWarden Lite)" spellcheck="false"></label>
-    <span id="pwServerMsg" class="pwmsg bad"></span>
-  </section>
   <section class="sset">
     <h2>Spoolman</h2>
     <label class="spoolman-url">URL <input type="text" id="spoolmanUrl" placeholder="http://192.168.1.20:7912 (empty = off)"></label>
@@ -2849,7 +2843,6 @@ async function fetchWatch() {
   // monitor only (printers, cameras, spools, console), no detection or timelapses.
   const brand = watchOn ? "PrintWarden" : "PrintWarden Lite";
   $("fullLink").hidden = watchOn;
-  showFullLink();
   if ($("brand").textContent !== brand) {
     $("brand").textContent = brand; document.title = brand;
     $("brand").title = watchOn ? "" : "The monitor without a PrintWarden server: no failure detection or timelapses. github.com/DIEHARDave/PrintWarden has the full version.";
@@ -3363,10 +3356,6 @@ $("settingsBtn").addEventListener("click", () => {
   pwSettings = null;            // reloaded fresh below, then its rows are attached
   fillRows(printers);
   $("spoolmanUrl").value = spoolmanBase;
-  // The server choice belongs to Lite; on a PrintWarden server's own page it means nothing.
-  $("pwServerSet").hidden = watchOn;
-  $("pwServerUrl").value = pwServer();
-  $("pwServerMsg").textContent = "";
   $("autoSync").checked = autoSync;
   $("hideTimelapse").checked = hideTimelapse;
   $("hideWeight").checked = hideWeight;
@@ -3416,10 +3405,7 @@ $("saveSettings").addEventListener("click", async () => {
   const { bad } = filterTests(cf);
   $("cfMsg").textContent = bad.length ? "Not a valid regular expression: " + bad.join(", ") : "";
   if (bad.length) return;
-  const srv = $("pwServerUrl").value.trim();
-  if (srv && !pwServerOk(srv)) { $("pwServerMsg").textContent = "Enter an address like http://192.168.1.10:8095"; return; }
   if (!(await pwSave())) return;
-  if (!watchOn) setPwServer(srv);
   consoleFilters = cf;
   store.set("consoleFilters", consoleFilters);
   consoleTests = filterTests(consoleFilters).tests;
@@ -3469,30 +3455,6 @@ pollAll();
 refreshSpools();
 pollWatch();
 autoScreens();
-// --- Your PrintWarden server ------------------------------------------
-// Lite can point at the user's own PrintWarden server: localStorage
-// "workshop.printwarden", read by Printer Tools, which then shows that server
-// in this page's place. Standalone, the toolbar button opens it instead of
-// pointing to the full version on GitHub.
-const PW_SERVER_KEY = "workshop.printwarden";
-function pwServer() { try { return localStorage.getItem(PW_SERVER_KEY) || ""; } catch { return ""; } }
-function pwServerOk(u) { try { const x = new URL(u); return /^https?:$/.test(x.protocol) && !!x.hostname; } catch { return false; } }
-function setPwServer(u) {
-  try { if (u) localStorage.setItem(PW_SERVER_KEY, new URL(u).href); else localStorage.removeItem(PW_SERVER_KEY); } catch {}
-  showFullLink();
-}
-function showFullLink() {
-  const a = $("fullLink"), srv = pwServer();
-  if (srv) {
-    a.href = srv; a.textContent = "Open your PrintWarden ↗";
-    a.title = "Your PrintWarden server (set in Settings). In Printer Tools it shows here in place of Lite.";
-  } else {
-    a.href = "https://github.com/DIEHARDave/PrintWarden#readme";
-    a.textContent = "Get the full PrintWarden: AI failure detection, timelapses ↗";
-    a.title = "The full PrintWarden runs on a small server on your network (Docker or Linux): AI failure detection that can pause a print before it turns to spaghetti, timelapse videos rendered for you, a bed check before every print, Discord alerts, and more. Free and open source. Already running one? Enter its address in Settings.";
-  }
-}
-showFullLink();
 // A printer whose screen was never chosen in Settings shows the first remote
 // screen page its Moonraker lists (webcams of service "iframe"), if any.
 async function autoScreens() {
