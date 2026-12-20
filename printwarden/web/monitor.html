@@ -347,9 +347,11 @@
   }
   .video .msg {
     position: absolute; inset: 0;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 0 10px; gap: 2px;
     color: #9aa0aa; font-size: 12px;
   }
+  .video .msg br { display: none; }
   .progress { height: 3px; background: transparent; }
   .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .5s; }
   /* The file line keeps its height when empty so the screen row lines up across tiles */
@@ -680,7 +682,7 @@
 
 <dialog id="settings">
   <h2>Printers</h2>
-  <p>Leave Name empty to use the name set in the printer's Mainsail. With AI Monitoring on, the name is also the printer's folder name on the server. Host is the printer's address. Camera and Screen list the cameras and screen pages set up in the printer's Mainsail (its Moonraker webcam list); pick Custom… to type a path on that host or a full URL instead. The camera picked here is also the one the server checks for failures. Changes are saved in this browser.</p>
+  <p>Leave Name empty to use the name set in the printer's Fluidd or Mainsail. With AI Monitoring on, the name is also the printer's folder name on the server. Host is the printer's address. Camera and Screen list the cameras and screen pages set up in the printer's Mainsail (its Moonraker webcam list); pick Custom… to type a path on that host or a full URL instead. The camera picked here is also the one the server checks for failures. Changes are saved in this browser.</p>
   <div class="rows" id="rows"></div>
   <!-- Add printer: a blank row to fill in by hand. Find printers: the PrintWarden
        server scans a subnet for Moonraker and offers what it finds (only offered
@@ -769,7 +771,7 @@ if (location.protocol === "https:") {
 }
 // ---------------------------------------------------------------------
 // Default printers. Edit here, or use "Settings" in the page.
-// name: "" = use the printer name set in its Mainsail; anything else overrides it
+// name: "" = use the printer name set in its Fluidd or Mainsail; anything else overrides it
 // stream: MJPEG path on the host (or a full http:// URL)
 // screen: remote screen page ("" = none). Zmod and U1 serve it at /screen/
 // screenAr: the printer's screen shape, used for the enlarged view
@@ -860,8 +862,8 @@ function wsToMonitor(shared, own) {
     const host = wsHostOf(sp.url);
     const o = (own || []).find((p) => p && p.host === host);
     const base = o || { name: "", host, stream: "/webcam/?action=stream", screen: "", screenAr: "5 / 3", rotate: 0, flip: false, show: true };
-    // An empty name shows the printer's Mainsail name; a name set in another tool wins.
-    // (A name that is only the address isn't one: the Mainsail name shows instead.)
+    // An empty name shows the printer's Fluidd/Mainsail name; a name set in another tool wins.
+    // (A name that is only the address isn't one: the Fluidd/Mainsail name shows instead.)
     const name = sp.name && sp.name !== host ? sp.name : "";
     return { ...base, name: name || base.name || "" };
   });
@@ -1026,6 +1028,14 @@ function screenUrl(p) {
   return `http://${p.host}${p.screen.startsWith("/") ? "" : "/"}${p.screen}`;
 }
 function moonrakerUrl(p, path) { return `http://${p.host}:${MOONRAKER_PORT}${path}`; }
+// Fluidd's theme logo setting: "server/files/..." is a file through Moonraker,
+// a full URL stays, anything else is one of Fluidd's own images on its web port.
+function fluiddLogo(p, src) {
+  src = String(src || "").trim();
+  if (/^https?:\/\//i.test(src)) return src;
+  if (/^\/?server\/files\//.test(src)) return moonrakerUrl(p, "/" + src.replace(/^\//, ""));
+  return `http://${p.host}/${src.replace(/^\//, "")}`;
+}
 function displayName(t) { return t.p.name || t.mainsailName || t.p.host; }
 
 async function getJson(url, ms = 5000) {
@@ -1040,9 +1050,12 @@ async function getJson(url, ms = 5000) {
   }
 }
 
-// Printer name and sidebar logo, as set in the printer's Mainsail.
-// Mainsail keeps the name in Moonraker's database and a custom logo at
-// config/.theme/sidebar-logo.*; without one it shows its own /img/logo.svg.
+// Printer name and logo, as set in the printer's Fluidd or Mainsail (either,
+// both or neither may be installed; Moonraker is all this needs).
+// Name: Fluidd's instanceName first, then Mainsail's printername (both kept
+// in Moonraker's database). Logo: Mainsail's config/.theme/sidebar-logo.*,
+// else the logo picked in Fluidd's theme settings, else Mainsail's own
+// /img/logo.svg (gone without Mainsail: the logo then hides itself).
 async function loadMainsailMeta(t) {
   // Camera orientation from the printer's Moonraker webcam settings
   getCams(t.p.host).then((cams) => {
@@ -1059,10 +1072,16 @@ async function loadMainsailMeta(t) {
     if (pick > 0) setCam(t, pick); else { t.camIdx = 0; applyOrientation(t); }
     renderCamPill(t);
   });
-  try {
-    const general = await getJson(moonrakerUrl(t.p, "/server/database/item?namespace=mainsail&key=general"));
-    if (general?.value?.printername) t.mainsailName = general.value.printername;
-  } catch {}
+  let fluidd = null;
+  try { fluidd = (await getJson(moonrakerUrl(t.p, "/server/database/item?namespace=fluidd&key=uiSettings")))?.value || null; } catch {}
+  const fluiddName = String(fluidd?.general?.instanceName || "").trim();
+  if (fluiddName) t.mainsailName = fluiddName;
+  else {
+    try {
+      const general = await getJson(moonrakerUrl(t.p, "/server/database/item?namespace=mainsail&key=general"));
+      if (general?.value?.printername) t.mainsailName = general.value.printername;
+    } catch {}
+  }
   t.nameReady = true; // auto sync waits for this, so it never writes the host as the name
   setName(t);
 
@@ -1076,9 +1095,13 @@ async function loadMainsailMeta(t) {
     const themeUrl = (f) => moonrakerUrl(t.p, "/server/files/config/.theme/" + encodeURIComponent(f.filename));
     const f = themeFile(/^sidebar-logo\.(svg|png|jpe?g|gif|webp)$/i);
     if (f) logo = themeUrl(f);
+    else if (fluidd?.theme?.logo?.src) logo = fluiddLogo(t.p, fluidd.theme.logo.src);
     const bg = themeFile(/^sidebar-background\.(png|jpe?g|gif|webp|svg)$/i);
     if (bg) t.cardBg = themeUrl(bg);
-  } catch {}
+  } catch {
+    // No Mainsail theme folder: Fluidd's logo, if one is picked there
+    if (fluidd?.theme?.logo?.src) logo = fluiddLogo(t.p, fluidd.theme.logo.src);
+  }
   t.clogo.src = logo;
   updateCardImage(t);
   // Anonymous CORS lets logoBacking read the pixels. Moonraker allows it;
@@ -1569,7 +1592,12 @@ function buildGrid() {
     });
     t.img.addEventListener("load", () => { t.msg.style.display = "none"; });
     t.img.addEventListener("error", () => {
-      t.msg.textContent = "No video, retrying…";
+      // A camera path like /webcam/... is served by the printer's web server on
+      // port 80 (the one Mainsail or Fluidd comes with); without one only a
+      // full camera address works.
+      const relative = !/^https?:\/\//i.test(t.p.stream || "");
+      t.msg.innerHTML = "No video, retrying…" + (relative ? '<br><small style="opacity:.75">No web interface on the printer? Set the camera\'s full address in Settings.</small>' : "");
+      t.msg.title = relative ? `The camera path ${t.p.stream} goes through the printer's web server on port 80 (the one Mainsail or Fluidd comes with). If the printer has none, set the camera's full address in Settings, such as http://${t.p.host}:8080/?action=stream.` : "";
       t.msg.style.display = "flex";
       t.img.removeAttribute("src");
       clearTimeout(t.retry);

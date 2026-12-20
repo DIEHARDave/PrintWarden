@@ -63,7 +63,7 @@ docker compose logs -f
 
 ### Requirements
 
-- Printers running Moonraker. For timelapse rendering: [moonraker-timelapse](https://github.com/mainsail-crew/moonraker-timelapse) installed and **enabled**, and the slicer emitting `TIMELAPSE_TAKE_FRAME` per layer.
+- Printers running Moonraker. Mainsail and Fluidd are not needed (see [Without Mainsail or Fluidd](#without-mainsail-or-fluidd)). For timelapse rendering: [moonraker-timelapse](https://github.com/mainsail-crew/moonraker-timelapse) installed and **enabled**, and the slicer emitting `TIMELAPSE_TAKE_FRAME` per layer.
 - The Docker host can reach each printer's Moonraker port (7125). If Moonraker doesn't trust the host's address, set `api_key` for that printer.
 - The page talks to Moonraker from your browser, so each printer's `moonraker.conf` has to allow the page's origin:
 
@@ -76,6 +76,15 @@ docker compose logs -f
   Spoolman needs CORS allowed as well (`SPOOLMAN_CORS_ORIGIN`).
 
 Tested with Zmod (Flashforge AD5X / Creator 5), Kiln OS, Snapmaker U1, the FLSUN T1 and a stock Klipper/Mainsail Pi.
+
+### Without Mainsail or Fluidd
+
+PrintWarden only needs Moonraker. A few things come from a web interface when there is one:
+
+- **Camera and screen paths.** Moonraker's webcam list usually gives short paths such as `/webcam/?action=stream` or `/screen/`. They are opened on the printer's port 80, the web server Mainsail or Fluidd comes with, which passes `/webcam/` on to the camera. Without a web server there, the page shows "No video" and the server gets no snapshots (no AI Monitor, no bed check). Fix: give the camera its full address in the printer's Moonraker webcam settings or in PrintWarden's Settings (**Custom…**), for example `http://192.168.1.50:8080/?action=stream`, and for the server's snapshots `http://192.168.1.50:8080/?action=snapshot`.
+- **The printer's name.** Taken from Fluidd (its instance name), else Mainsail (its printer name). Without either, the tile shows the address until you type a name in Settings.
+- **The logo.** Mainsail's theme logo (`config/.theme/sidebar-logo.*`), else the logo picked in Fluidd's theme settings, else Mainsail's own. Without one, the tile simply has no logo.
+- **OPEN PRINTER** on the card opens `http://<printer>/`, the web interface.
 
 ## The page
 
@@ -146,7 +155,7 @@ Per printer: `motion_sensitivity` (default 1.0; higher catches smaller changes).
 
 The model (~200 MB) is downloaded from obico.io into `/data/models` on first use and checked against its SHA-256. One check takes about 0.2 s of CPU on a desktop and somewhat more on a small VM; checks run one at a time across all printers. The model is licensed AGPL-3.0 by Obico and is not part of this repository.
 
-Snapshots are fetched from the printer's web port (the `snapshot_url` in its webcam config, relative URLs on port 80). Pick a different camera per printer with `webcam:`.
+Snapshots are fetched from the printer's web port (the `snapshot_url` in its webcam config, relative URLs on port 80, so through the printer's web server; see [Without Mainsail or Fluidd](#without-mainsail-or-fluidd)). Pick a different camera per printer with `webcam:`.
 
 ### Problem types (trial)
 
