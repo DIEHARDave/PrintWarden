@@ -14,6 +14,9 @@ inner rim, no eye highlight. 16 px uses the tiny mark: no carriage, nozzle
 or status light, a plain dark pupil. favicon.svg switches between the light and
 dark mark with prefers-color-scheme.
 
+PrintWarden Lite uses the same drawing as a silver badge, "Warden" in silver
+and a blue LITE tag under the wordmark; its files carry "lite" in the name.
+
 The wordmark is Poppins Bold (SIL OFL), converted to outlines.
 PNG and ICO output needs resvg-py and Pillow (pip install resvg-py pillow).
 """
@@ -38,6 +41,13 @@ GREEN = "#3ecf6e"
 WHITE = "#ffffff"
 LIGHT = "#eef2f6"
 BG_DARK = "#0f1720"
+# PrintWarden Lite: silver badge, blue tag
+SILVER = "#c3cdd8"
+SILVER_L = "#eef3f8"
+SILVER_D = "#7f8fa2"
+SILVER_DD = "#5c6b7d"
+BLUE = "#2b6cb8"
+METALS = {"gold": (GOLD, GOLD_L, GOLD_DD), "silver": (SILVER, SILVER_L, SILVER_DD)}
 
 # the shield fills x 59..341, y 57..365 (with its outline); square crop round it
 MARK_VIEW = (40, 51, 320, 320)
@@ -60,24 +70,26 @@ def nozzle(cx, cy, s, color):
             f'<path d="M{f(cx-0.34*s)} {f(cy0)}H{f(cx+0.34*s)}L{f(cx+0.1*s)} {f(cy0+0.46*s)}H{f(cx-0.1*s)}Z" fill="{color}"/>')
 
 
-def mark(uid, dark=False, small=False, tiny=False):
+def mark(uid, dark=False, small=False, tiny=False, metal="gold"):
     """the shield mark in 400x400 design units; uid keeps clip ids unique.
-    tiny (16 px) keeps only shield, panel, gantry, eye and iris."""
+    tiny (16 px) keeps only shield, panel, gantry, eye and iris.
+    metal "silver" is the PrintWarden Lite badge."""
     small = small or tiny
+    M, M_L, M_DD = METALS[metal]
     k = 1.8 if tiny else 1.6 if small else 1.0          # line weight for favicon sizes
     o = [f'<g id="printwarden-mark">']
-    o.append(f'<path id="shield" d="{SHIELD}" fill="{GOLD}" stroke="{INK}" stroke-width="{f(10*k)}" stroke-linejoin="round"/>')
+    o.append(f'<path id="shield" d="{SHIELD}" fill="{M}" stroke="{INK}" stroke-width="{f(10*k)}" stroke-linejoin="round"/>')
     if not small:
         # metallic sheen: lighter left half
         o.append(f'<clipPath id="{uid}-sh"><path d="{SHIELD}"/></clipPath>')
-        o.append(f'<path id="sheen" d="M64 60H200V370H64Z" fill="{GOLD_L}" opacity="0.55" clip-path="url(#{uid}-sh)"/>')
-    o.append(f'<path id="panel" d="{PANEL}" fill="{SLATE}" stroke="{GOLD_DD}" stroke-width="{f(6*k)}" stroke-linejoin="round"/>')
+        o.append(f'<path id="sheen" d="M64 60H200V370H64Z" fill="{M_L}" opacity="0.55" clip-path="url(#{uid}-sh)"/>')
+    o.append(f'<path id="panel" d="{PANEL}" fill="{SLATE}" stroke="{M_DD}" stroke-width="{f(6*k)}" stroke-linejoin="round"/>')
     # gantry bar + carriage
     bar_fill = SLATE_L if dark else SLATE_D
-    bar_edge = GOLD if dark else INK
+    bar_edge = M if dark else INK
     o.append(f'<rect id="gantry" x="64" y="70" width="272" height="34" rx="12" fill="{bar_fill}" stroke="{bar_edge}" stroke-width="{f(10*k if not dark else 7*k)}"/>')
     if not tiny:
-        o.append(f'<rect id="carriage" x="176" y="62" width="48" height="50" rx="8" fill="{GOLD}" stroke="{INK}" stroke-width="{f(8*k)}"/>')
+        o.append(f'<rect id="carriage" x="176" y="62" width="48" height="50" rx="8" fill="{M}" stroke="{INK}" stroke-width="{f(8*k)}"/>')
     # eye
     ex, ey, ew, eh, r = 200, 200, 96, 56, 42
     if small:
@@ -124,13 +136,28 @@ def glyphs(text, x, baseline, size, tracking=-0.01):
     return "".join(ds), box, pen_x
 
 
-def wordmark(x, baseline, size, dark):
+def wordmark(x, baseline, size, dark, lite=False):
+    """Print + Warden; Lite adds a blue LITE tag under it, right-aligned with
+    the ink (like the LaneTag WI-FI/USB/HUB tags). Returns svg and ink box."""
     d1, b1, x1 = glyphs("Print", x, baseline, size)
     d2, b2, x2 = glyphs("Warden", x1, baseline, size)
     box = (b1[0], min(b1[1], b2[1]), b2[2], max(b1[3], b2[3]))
-    svg = (f'<g id="wordmark" aria-label="PrintWarden"><path id="word-print" fill="{LIGHT if dark else SLATE_D}" d="{d1}"/>'
-           f'<path id="word-warden" fill="{GOLD}" d="{d2}"/></g>')
-    return svg, box
+    warden = (SILVER if dark else SILVER_D) if lite else GOLD
+    name = "PrintWarden Lite" if lite else "PrintWarden"
+    o = [f'<g id="wordmark" aria-label="{name}"><path id="word-print" fill="{LIGHT if dark else SLATE_D}" d="{d1}"/>',
+         f'<path id="word-warden" fill="{warden}" d="{d2}"/>']
+    if lite:
+        k = size / 128
+        ts, pad, h, gap = 40 * k, 16 * k, 56 * k, 18 * k
+        _, _, end = glyphs("LITE", 0, 0, ts, 0.02)
+        rw = end - 0.02 * ts + 2 * pad
+        rx, top = box[2] - rw, box[3] + gap
+        dt, _, _ = glyphs("LITE", rx + pad, top + h / 2 + 0.35 * ts, ts, 0.02)
+        o.append(f'<g id="lite-tag"><rect x="{f(rx)}" y="{f(top)}" width="{f(rw)}" height="{f(h)}" rx="{f(12*k)}" fill="{BLUE}"/>'
+                 f'<path fill="{WHITE}" d="{dt}"/></g>')
+        box = (box[0], box[1], box[2], top + h)
+    o.append("</g>")
+    return "".join(o), box
 
 
 def doc(vb, body, title, w=None, h=None, bg=None):
@@ -148,42 +175,39 @@ def place(svg, x, y, size):
 
 
 files = {}
+# (file prefix, favicon prefix, metal, lite, title)
+EDITIONS = [("printwarden", "", "gold", False, "PrintWarden"),
+            ("printwarden-lite", "-lite", "silver", True, "PrintWarden Lite")]
+PAD, MS, GAP, WS = 24, 240, 28, 112      # horizontal lockup
+SMS, SWS, SGAP = 260, 96, 20             # stacked lockup
 
-# marks
-for dark in (False, True):
-    sfx = "-dark" if dark else ""
-    files[f"printwarden-mark{sfx}.svg"] = doc(MARK_VIEW, mark("m", dark), "PrintWarden")
-    files[f"printwarden-mark-small{sfx}.svg"] = doc(MARK_VIEW, mark("s", dark, small=True), "PrintWarden")
-    files[f"printwarden-mark-tiny{sfx}.svg"] = doc(MARK_VIEW, mark("t", dark, tiny=True), "PrintWarden")
+for pre, fpre, metal, lite, title in EDITIONS:
+    for dark in (False, True):
+        sfx = "-dark" if dark else ""
+        files[f"{pre}-mark{sfx}.svg"] = doc(MARK_VIEW, mark("m", dark, metal=metal), title)
+        files[f"{pre}-mark-small{sfx}.svg"] = doc(MARK_VIEW, mark("s", dark, small=True, metal=metal), title)
+        files[f"{pre}-mark-tiny{sfx}.svg"] = doc(MARK_VIEW, mark("t", dark, tiny=True, metal=metal), title)
 
-# horizontal lockup: mark 240 high, wordmark centred on it
-PAD, MS, GAP, WS = 24, 240, 28, 112
-for dark in (False, True):
-    sfx = "-dark" if dark else ""
-    wm, box = wordmark(0, 0, WS, dark)
-    cy = PAD + MS / 2
-    base = cy - (box[1] + box[3]) / 2
-    wx = PAD + MS + GAP - box[0]
-    wm, box = wordmark(wx, base, WS, dark)
-    W, H = box[2] + PAD, MS + 2 * PAD
-    files[f"printwarden-logo{sfx}.svg"] = doc((0, 0, W, H), place(mark("h", dark), PAD, PAD, MS) + "\n" + wm, "PrintWarden")
+        # horizontal lockup: mark 240 high, wordmark (+ tag) centred on it
+        _, box = wordmark(0, 0, WS, dark, lite)
+        base = PAD + MS / 2 - (box[1] + box[3]) / 2
+        wm, box = wordmark(PAD + MS + GAP - box[0], base, WS, dark, lite)
+        W, H = box[2] + PAD, MS + 2 * PAD
+        files[f"{pre}-logo{sfx}.svg"] = doc((0, 0, W, H), place(mark("h", dark, metal=metal), PAD, PAD, MS) + "\n" + wm, title)
 
-# stacked lockup: mark over the wordmark
-SMS, SWS, SGAP = 260, 96, 20
-for dark in (False, True):
-    sfx = "-dark" if dark else ""
-    _, box = wordmark(0, 0, SWS, dark)
-    W = max(SMS, box[2] - box[0]) + 2 * PAD
-    base = PAD + SMS + SGAP - box[1]
-    wm, box = wordmark(W / 2 - (box[0] + box[2]) / 2, base, SWS, dark)
-    H = box[3] + PAD
-    files[f"printwarden-logo-stacked{sfx}.svg"] = doc((0, 0, W, H), place(mark("v", dark), (W - SMS) / 2, PAD, SMS) + "\n" + wm, "PrintWarden")
+        # stacked lockup: mark over the wordmark
+        _, box = wordmark(0, 0, SWS, dark, lite)
+        W = max(SMS, box[2] - box[0]) + 2 * PAD
+        base = PAD + SMS + SGAP - box[1]
+        wm, box = wordmark(W / 2 - (box[0] + box[2]) / 2, base, SWS, dark, lite)
+        H = box[3] + PAD
+        files[f"{pre}-logo-stacked{sfx}.svg"] = doc((0, 0, W, H), place(mark("v", dark, metal=metal), (W - SMS) / 2, PAD, SMS) + "\n" + wm, title)
 
-# favicon.svg: one file, follows the browser's color scheme
-fav = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(map(str, MARK_VIEW))}">\n<title>PrintWarden</title>\n'
-       '<style>.d{display:none}@media (prefers-color-scheme: dark){.l{display:none}.d{display:inline}}</style>\n'
-       f'<g class="l">{mark("fl", small=True)}</g>\n<g class="d">{mark("fd", True, small=True)}</g>\n</svg>\n')
-files["favicon.svg"] = fav
+    # favicon.svg: one file, follows the browser's color scheme
+    files[f"favicon{fpre}.svg"] = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(map(str, MARK_VIEW))}">\n<title>{title}</title>\n'
+        '<style>.d{display:none}@media (prefers-color-scheme: dark){.l{display:none}.d{display:inline}}</style>\n'
+        f'<g class="l">{mark("fl", small=True, metal=metal)}</g>\n<g class="d">{mark("fd", True, small=True, metal=metal)}</g>\n</svg>\n')
 
 for name, svg in files.items():
     open(f"{OUT}/{name}", "w", encoding="utf-8").write(svg)
@@ -207,27 +231,28 @@ def save(name, data):
     open(f"{OUT}/{name}", "wb").write(data)
 
 
-for dark in (False, True):
-    sfx = "-dark" if dark else ""
-    small = files[f"printwarden-mark-small{sfx}.svg"]
-    full = files[f"printwarden-mark{sfx}.svg"]
-    imgs = []
-    tiny = files[f"printwarden-mark-tiny{sfx}.svg"]
-    for s in (16, 32, 48):
-        data = png(tiny if s == 16 else small, s)
-        save(f"favicon{sfx}-{s}.png", data)
-        imgs.append(Image.open(io.BytesIO(data)).convert("RGBA"))
-    imgs[-1].save(f"{OUT}/favicon{sfx}.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=imgs[:-1])
-    for s in (192, 512):
-        save(f"icon{sfx}-{s}.png", png(full, s))
-    # apple-touch-icon: iOS wants a solid background and some margin
-    bg = BG_DARK if dark else LIGHT
-    m = 180 * 0.12
-    touch = doc((0, 0, 180, 180), place(mark("t", dark), m, m, 180 - 2 * m), "PrintWarden", bg=bg)
-    save(f"apple-touch-icon{sfx}.png", png(touch, 180))
-    for n in ("printwarden-logo", "printwarden-logo-stacked"):
-        svg = files[f"{n}{sfx}.svg"]
-        vb = [float(v) for v in svg.split('viewBox="')[1].split('"')[0].split()]
-        save(f"{n}{sfx}.png", png(svg, round(vb[2] * 2), round(vb[3] * 2)))
+for pre, fpre, metal, lite, title in EDITIONS:
+    for dark in (False, True):
+        sfx = "-dark" if dark else ""
+        tiny = files[f"{pre}-mark-tiny{sfx}.svg"]
+        small = files[f"{pre}-mark-small{sfx}.svg"]
+        full = files[f"{pre}-mark{sfx}.svg"]
+        imgs = []
+        for s in (16, 32, 48):
+            data = png(tiny if s == 16 else small, s)
+            save(f"favicon{fpre}{sfx}-{s}.png", data)
+            imgs.append(Image.open(io.BytesIO(data)).convert("RGBA"))
+        imgs[-1].save(f"{OUT}/favicon{fpre}{sfx}.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=imgs[:-1])
+        for s in (192, 512):
+            save(f"icon{fpre}{sfx}-{s}.png", png(full, s))
+        # apple-touch-icon: iOS wants a solid background and some margin
+        m = 180 * 0.12
+        touch = doc((0, 0, 180, 180), place(mark("t", dark, metal=metal), m, m, 180 - 2 * m), title,
+                    bg=BG_DARK if dark else LIGHT)
+        save(f"apple-touch-icon{fpre}{sfx}.png", png(touch, 180))
+        for n in (f"{pre}-logo", f"{pre}-logo-stacked"):
+            svg = files[f"{n}{sfx}.svg"]
+            vb = [float(v) for v in svg.split('viewBox="')[1].split('"')[0].split()]
+            save(f"{n}{sfx}.png", png(svg, round(vb[2] * 2), round(vb[3] * 2)))
 
 print("wrote", len(files), "SVGs + PNGs/ICOs to", OUT)
