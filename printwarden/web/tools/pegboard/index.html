@@ -74,6 +74,9 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
 
 .link-off { padding: 40px 24px; max-width: 640px; margin: 0 auto; line-height: 1.5; }
 .link-off h2 { margin-top: 0; }
+.link-off h3 { margin: 20px 0 6px; font-size: 15px; }
+.link-off ul { margin: 0 0 10px; padding-left: 20px; } .link-off li { margin: 4px 0; }
+.link-off .lt-status { padding: 8px 12px; background: var(--panel2); border-radius: 6px; }
 #linkBox { margin: 4px 0; padding: 8px 12px; background: var(--panel2); border-radius: 6px; }
 #linkCode { font-size: 22px; font-weight: 700; letter-spacing: .15em; color: var(--accent); }
 #dlgHttps { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--warn); background: rgba(240,180,41,.08); border-radius: 6px; font-size: 13px; }
@@ -99,7 +102,7 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
 </div>
 <div id="pwBanner" hidden></div>
 <main id="frames"></main>
-<div class="ws-strip">Part of <a href="https://projects.die-hard.net/" target="_blank" rel="noopener">DIEHARDave's Workshop</a> · <a href="https://projects.die-hard.net/tools" target="_blank" rel="noopener">More tools</a> · <a id="srcLink" href="https://github.com/DIEHARDave" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://projects.die-hard.net/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://ko-fi.com/DIEHARDave" target="_blank" rel="noopener">Support on Ko-fi ♥</a> · © 2026 DIEHARDave's Workshop</div>
+<div class="ws-strip">Part of <a href="https://projects.die-hard.net/" target="_blank" rel="noopener">DIEHARDave's Workshop</a> · <a href="https://projects.die-hard.net/tools" target="_blank" rel="noopener">More tools</a> · <span id="projWrap" hidden><a id="projLink" href="#" target="_blank" rel="noopener"></a> · </span><a id="srcLink" href="https://github.com/DIEHARDave" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://projects.die-hard.net/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://ko-fi.com/DIEHARDave" target="_blank" rel="noopener">Support on Ko-fi ♥</a> · © 2026 DIEHARDave's Workshop</div>
 
 <dialog id="dlgPrinters">
   <h3 style="margin-top:0">Printers</h3>
@@ -318,6 +321,7 @@ function linkConf() {
   const v = load(LINK_KEY, null); return v && v.url ? v : { url: LINK_DEFAULT, token: "" };
 }
 const LANETAG = { id: "lanetag", label: "LaneTag", title: "LaneTag Link", link: true, repo: "DIEHARDave/LaneTag",
+  page: "https://projects.die-hard.net/lanetag", pageLabel: "LaneTag project page",
   icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNiAwKSI+PGcgaWQ9InNwb29sIj48ZWxsaXBzZSBjeD0iMjMwIiBjeT0iMTk0IiByeD0iMTEyIiByeT0iMTUwIiBpZD0iYmFjay1mbGFuZ2UiIGZpbGw9IiMyNDMyNDEiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggaWQ9ImZpbGFtZW50IiBkPSJNMTUxLjAxIDcwLjcyTDIxOC4yMSA2NS42OEE5Ni4zMiAxMjkgMCAwIDEgMjI4Ljk5IDMyMy4yOEwxNjEuNzkgMzI4LjMyQTk2LjMyIDEyOSAwIDAgMSAxNTEuMDEgNzAuNzJaIiBmaWxsPSIjZjI4YTFlIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxnIGlkPSJmaWxhbWVudC1jb2lscyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzk2NTBmIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNMTY3LjA4IDY5LjUyQTk2LjMyIDEyOSAwIDAgMSAxNzcuODYgMzI3LjExIi8+PHBhdGggZD0iTTE3Ny4zMSA2OC43NUE5Ni4zMiAxMjkgMCAwIDEgMTg4LjA4IDMyNi4zNSIvPjxwYXRoIGQ9Ik0xODcuNTQgNjcuOThBOTYuMzIgMTI5IDAgMCAxIDE5OC4zMSAzMjUuNTgiLz48cGF0aCBkPSJNMTk3Ljc2IDY3LjIyQTk2LjMyIDEyOSAwIDAgMSAyMDguNTMgMzI0LjgxIi8+PHBhdGggZD0iTTIwNy45OSA2Ni40NUE5Ni4zMiAxMjkgMCAwIDEgMjE4Ljc2IDMyNC4wNSIvPjwvZz48ZWxsaXBzZSBjeD0iMTUwIiBjeT0iMjAwIiByeD0iMTEyIiByeT0iMTUwIiBpZD0iZnJvbnQtcmltIiBmaWxsPSIjNTM2OTdmIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTEgLTEpIi8+PGVsbGlwc2UgY3g9IjE1MCIgY3k9IjIwMCIgcng9IjExMiIgcnk9IjE1MCIgaWQ9ImZyb250LWZhY2UiIGZpbGw9IiMzYTRlNjMiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PGcgaWQ9IndpbmRvd3MiPjxjbGlwUGF0aCBpZD0ibWstd2luMCI+PHBhdGggZD0iTTE4MC4xIDk0Ljk3QTg0IDExMi41IDAgMCAwIDExOS45IDk0Ljk3TDEzMy45NSAxNDMuOTlBNDQuOCA2MCAwIDAgMSAxNjYuMDUgMTQzLjk5WiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTE4MC4xIDk0Ljk3QTg0IDExMi41IDAgMCAwIDExOS45IDk0Ljk3TDEzMy45NSAxNDMuOTlBNDQuOCA2MCAwIDAgMSAxNjYuMDUgMTQzLjk5WiIgZmlsbD0iIzI0MzI0MSIgc3Ryb2tlPSIjMjQzMjQxIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZyBjbGlwLXBhdGg9InVybCgjbWstd2luMCkiPjxwYXRoIGQ9Ik0xODAuMSA5NC45N0E4NCAxMTIuNSAwIDAgMCAxMTkuOSA5NC45N0wxMzMuOTUgMTQzLjk5QTQ0LjggNjAgMCAwIDEgMTY2LjA1IDE0My45OVoiIGZpbGw9IiNmMjhhMWUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcgLTAuNSkiLz48cGF0aCBkPSJNMTI5IDEzNC41NUE1NiA3NSAwIDAgMSAxODUgMTM0LjU1IiBmaWxsPSJub25lIiBzdHJva2U9IiNjOTY1MGYiIHN0cm9rZS13aWR0aD0iMi41Ii8+PHBhdGggZD0iTTEyMi4yOCAxMTguOTZBNjkuNDQgOTMgMCAwIDEgMTkxLjcyIDExOC45NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzk2NTBmIiBzdHJva2Utd2lkdGg9IjIuNSIvPjwvZz48cGF0aCBkPSJNMTgwLjEgOTQuOTdBODQgMTEyLjUgMCAwIDAgMTE5LjkgOTQuOTdMMTMzLjk1IDE0My45OUE0NC44IDYwIDAgMCAxIDE2Ni4wNSAxNDMuOTlaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNsaXBQYXRoIGlkPSJtay13aW4xIj48cGF0aCBkPSJNMjI4LjQyIDI0MC4zMkE4NCAxMTIuNSAwIDAgMCAyMjguNDIgMTU5LjY4TDE5MS44MiAxNzguNUE0NC44IDYwIDAgMCAxIDE5MS44MiAyMjEuNVoiLz48L2NsaXBQYXRoPjxwYXRoIGQ9Ik0yMjguNDIgMjQwLjMyQTg0IDExMi41IDAgMCAwIDIyOC40MiAxNTkuNjhMMTkxLjgyIDE3OC41QTQ0LjggNjAgMCAwIDEgMTkxLjgyIDIyMS41WiIgZmlsbD0iIzI0MzI0MSIgc3Ryb2tlPSIjMjQzMjQxIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZyBjbGlwLXBhdGg9InVybCgjbWstd2luMSkiPjxwYXRoIGQ9Ik0yMjguNDIgMjQwLjMyQTg0IDExMi41IDAgMCAwIDIyOC40MiAxNTkuNjhMMTkxLjgyIDE3OC41QTQ0LjggNjAgMCAwIDEgMTkxLjgyIDIyMS41WiIgZmlsbD0iI2YyOGExZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNyAtMC41KSIvPjxwYXRoIGQ9Ik0yMDUuNSAxNjJBNTYgNzUgMCAwIDEgMjA1LjUgMjM3IiBmaWxsPSJub25lIiBzdHJva2U9IiNjOTY1MGYiIHN0cm9rZS13aWR0aD0iMi41Ii8+PHBhdGggZD0iTTIxNy4xNCAxNTNBNjkuNDQgOTMgMCAwIDEgMjE3LjE0IDI0NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzk2NTBmIiBzdHJva2Utd2lkdGg9IjIuNSIvPjwvZz48cGF0aCBkPSJNMjI4LjQyIDI0MC4zMkE4NCAxMTIuNSAwIDAgMCAyMjguNDIgMTU5LjY4TDE5MS44MiAxNzguNUE0NC44IDYwIDAgMCAxIDE5MS44MiAyMjEuNVoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2xpcFBhdGggaWQ9Im1rLXdpbjIiPjxwYXRoIGQ9Ik0xMTkuOSAzMDUuMDNBODQgMTEyLjUgMCAwIDAgMTgwLjEgMzA1LjAzTDE2Ni4wNSAyNTYuMDFBNDQuOCA2MCAwIDAgMSAxMzMuOTUgMjU2LjAxWiIvPjwvY2xpcFBhdGg+PHBhdGggZD0iTTExOS45IDMwNS4wM0E4NCAxMTIuNSAwIDAgMCAxODAuMSAzMDUuMDNMMTY2LjA1IDI1Ni4wMUE0NC44IDYwIDAgMCAxIDEzMy45NSAyNTYuMDFaIiBmaWxsPSIjMjQzMjQxIiBzdHJva2U9IiMyNDMyNDEiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxnIGNsaXAtcGF0aD0idXJsKCNtay13aW4yKSI+PHBhdGggZD0iTTExOS45IDMwNS4wM0E4NCAxMTIuNSAwIDAgMCAxODAuMSAzMDUuMDNMMTY2LjA1IDI1Ni4wMUE0NC44IDYwIDAgMCAxIDEzMy45NSAyNTYuMDFaIiBmaWxsPSIjZjI4YTFlIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3IC0wLjUpIi8+PHBhdGggZD0iTTE4NSAyNjQuNDVBNTYgNzUgMCAwIDEgMTI5IDI2NC40NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzk2NTBmIiBzdHJva2Utd2lkdGg9IjIuNSIvPjxwYXRoIGQ9Ik0xOTEuNzIgMjgwLjA0QTY5LjQ0IDkzIDAgMCAxIDEyMi4yOCAyODAuMDQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M5NjUwZiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48L2c+PHBhdGggZD0iTTExOS45IDMwNS4wM0E4NCAxMTIuNSAwIDAgMCAxODAuMSAzMDUuMDNMMTY2LjA1IDI1Ni4wMUE0NC44IDYwIDAgMCAxIDEzMy45NSAyNTYuMDFaIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNsaXBQYXRoIGlkPSJtay13aW4zIj48cGF0aCBkPSJNNzEuNTggMTU5LjY4QTg0IDExMi41IDAgMCAwIDcxLjU4IDI0MC4zMkwxMDguMTggMjIxLjVBNDQuOCA2MCAwIDAgMSAxMDguMTggMTc4LjVaIi8+PC9jbGlwUGF0aD48cGF0aCBkPSJNNzEuNTggMTU5LjY4QTg0IDExMi41IDAgMCAwIDcxLjU4IDI0MC4zMkwxMDguMTggMjIxLjVBNDQuOCA2MCAwIDAgMSAxMDguMTggMTc4LjVaIiBmaWxsPSIjMjQzMjQxIiBzdHJva2U9IiMyNDMyNDEiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxnIGNsaXAtcGF0aD0idXJsKCNtay13aW4zKSI+PHBhdGggZD0iTTcxLjU4IDE1OS42OEE4NCAxMTIuNSAwIDAgMCA3MS41OCAyNDAuMzJMMTA4LjE4IDIyMS41QTQ0LjggNjAgMCAwIDEgMTA4LjE4IDE3OC41WiIgZmlsbD0iI2YyOGExZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNyAtMC41KSIvPjxwYXRoIGQ9Ik0xMDguNSAyMzdBNTYgNzUgMCAwIDEgMTA4LjUgMTYyIiBmaWxsPSJub25lIiBzdHJva2U9IiNjOTY1MGYiIHN0cm9rZS13aWR0aD0iMi41Ii8+PHBhdGggZD0iTTk2Ljg2IDI0NkE2OS40NCA5MyAwIDAgMSA5Ni44NiAxNTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M5NjUwZiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48L2c+PHBhdGggZD0iTTcxLjU4IDE1OS42OEE4NCAxMTIuNSAwIDAgMCA3MS41OCAyNDAuMzJMMTA4LjE4IDIyMS41QTQ0LjggNjAgMCAwIDEgMTA4LjE4IDE3OC41WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvZz48Y2xpcFBhdGggaWQ9Im1rLWJvcmUiPjxlbGxpcHNlIGN4PSIxNTAiIGN5PSIyMDAiIHJ4PSIyMi40IiByeT0iMzAiIC8+PC9jbGlwUGF0aD48ZyBpZD0iYm9yZSI+PGVsbGlwc2UgY3g9IjE1MCIgY3k9IjIwMCIgcng9IjIyLjQiIHJ5PSIzMCIgZmlsbD0iIzUzNjk3ZiIvPjxnIGNsaXAtcGF0aD0idXJsKCNtay1ib3JlKSI+PGVsbGlwc2UgY3g9IjE2MiIgY3k9IjE5OSIgcng9IjIyLjQiIHJ5PSIzMCIgZmlsbD0iIzE0MWMyNSIvPjwvZz48ZWxsaXBzZSBjeD0iMTUwIiBjeT0iMjAwIiByeD0iMjIuNCIgcnk9IjMwIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iMyIvPjwvZz48ZyBpZD0ibmZjLXN0aWNrZXIiPjxlbGxpcHNlIGN4PSIxMDIuNDgiIGN5PSIxMzYuMzYiIHJ4PSIyMS4yOCIgcnk9IjI4LjUiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48ZyBpZD0idGFnLXdhdmVzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDIuNDggMTM2LjM2KSBzY2FsZSgxNy4wMiAyMi44KSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWU4OGU1IiBzdHJva2Utd2lkdGg9IjAuMTMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PGNpcmNsZSByPSIwLjEzIiBmaWxsPSIjMWU4OGU1IiBzdHJva2U9Im5vbmUiLz48cGF0aCBkPSJNLTAuMjUgLTAuMjhBMC4zOCAwLjM4IDAgMCAwIC0wLjI1IDAuMjhNMC4yNSAtMC4yOEEwLjM4IDAuMzggMCAwIDEgMC4yNSAwLjI4Ii8+PHBhdGggZD0iTS0wLjQ0IC0wLjQ5QTAuNjYgMC42NiAwIDAgMCAtMC40NCAwLjQ5TTAuNDQgLTAuNDlBMC42NiAwLjY2IDAgMCAxIDAuNDQgMC40OSIvPjxwYXRoIGQ9Ik0tMC42MyAtMC43QTAuOTQgMC45NCAwIDAgMCAtMC42MyAwLjdNMC42MyAtMC43QTAuOTQgMC45NCAwIDAgMSAwLjYzIDAuNyIvPjwvZz48L2c+PC9nPjwvZz48L3N2Zz4=" };
 // The tab shows only once Link is found on this computer (see the end).
 // "off" (not running here), "browser" (Chrome won't let this page reach apps on
@@ -480,10 +484,10 @@ function useLink(url) {
   const cur = load(LINK_KEY, null);
   if (!cur || cur.url !== url) store(LINK_KEY, { url, token: "" });
   $("linkScan").innerHTML = "";
-  renderLink().then((st) => { if (st !== "off" && !TOOLS.includes(LANETAG)) { TOOLS.push(LANETAG); drawNav(); markActive(activeTool()); } });
+  renderLink();
 }
-$("btnLinkScan").onclick = async () => {
-  const box = $("linkScan"), btn = $("btnLinkScan");
+$("btnLinkScan").onclick = () => scanLinks($("linkScan"), $("btnLinkScan"));
+async function scanLinks(box, btn) {
   // The /24 networks of the printers and the Spoolman
   const nets = [...new Set([...printers.map((p) => hostOf(p.url)), hostOf(localStorage.getItem(WS_SPOOLMAN) || "")]
     .filter((h) => /^\d+\.\d+\.\d+\.\d+$/.test(h)).map((h) => h.replace(/\.\d+$/, "")))];
@@ -504,10 +508,10 @@ $("btnLinkScan").onclick = async () => {
     const b = document.createElement("button");
     const cur = linkConf().url === f.url;
     b.textContent = cur ? "In use" : "Use this one"; b.disabled = cur;
-    b.onclick = () => useLink(f.url);
+    b.onclick = () => { useLink(f.url); if (activeTool() === "lanetag") show("lanetag"); };
     row.appendChild(b); box.appendChild(row);
   }
-};
+}
 // Pegboard Online with a Link built into PrintWarden: that PrintWarden is on
 // this network, so offer the full one (the same tools plus AI failure
 // detection, timelapses and its Link), switching by itself after a few seconds
@@ -535,30 +539,39 @@ function pwOffer() {
   const timer = setInterval(() => { if (--left <= 0) { clearInterval(timer); go(); } else draw(); }, 1000);
 }
 
-// The LaneTag tab: Link's own page in the frame, or what to do when it isn't there.
+// The LaneTag tab: always there. Link's own page in the frame once Pegboard
+// is connected to it; until then what Link adds, and how to set it up (the
+// same status and buttons as in Printers…).
+const LANETAG_PAGE = "https://projects.die-hard.net/lanetag";
 async function showLink(t) {
   const st = await linkState(), c = linkConf();
   const f = frames[t.id];
-  if (st === "found" && !PW_LINK) {
-    // Link shows its page in Pegboard's frame only once Pegboard is paired with it.
+  if (!(st === "paired" || (st === "found" && PW_LINK))) {
     if (f) { f.remove(); delete frames[t.id]; }
     let box = $("linkOff");
     if (!box) { box = document.createElement("div"); box.id = "linkOff"; box.className = "link-off"; $("frames").appendChild(box); }
     box.hidden = false;
-    box.innerHTML = `<h2>LaneTag Link</h2><p>${esc(linkWhat("found").replace(/ Connect it.*$/, ""))} at <code>${esc(c.url)}</code>. Connect it to Pegboard to see it here: you allow Pegboard once on LaneTag Link's own page, with a code shown on both.</p>
-      <div class="row"><button id="linkGoConnect" class="primary">Connect…</button><a class="btnlink" href="${esc(c.url)}/" target="_blank" rel="noopener">Open LaneTag Link ↗</a></div>`;
-    $("linkGoConnect").onclick = () => { $("btnPrinters").click(); setTimeout(linkConnect, 300); };
-    return;
-  }
-  if (st === "off" || st === "blocked" || st === "browser") {
-    if (f) { f.remove(); delete frames[t.id]; }
-    let box = $("linkOff");
-    if (!box) { box = document.createElement("div"); box.id = "linkOff"; box.className = "link-off"; $("frames").appendChild(box); }
-    box.hidden = false;
-    box.innerHTML = `<h2>LaneTag Link</h2><p>${esc(LINK_SAYS[st])}</p>
-      <p>LaneTag Link sends your spools' NFC tags and weights to your printers' slots and Spoolman, from a PN532 board or a LaneTag Bridge on USB, or from your LaneTag Stations. It runs on your computer, or built into PrintWarden on a server; Pegboard looks for it at <code>${esc(c.url)}</code>. If it runs elsewhere, use <b>Look on the network</b> under Printers….</p>
-      <div class="row"><button id="linkRetry" class="primary">Try again</button></div>`;
-    $("linkRetry").onclick = () => show(t.id);
+    box.innerHTML = `<h2>LaneTag Link</h2>
+      <p class="lt-status"><b>${esc(c.url.replace(/^https?:\/\//, ""))}</b>: ${esc(linkWhat(st))}</p>
+      <div class="row">
+        ${st === "found" ? '<button id="ltConnect" class="primary">Connect…</button>' : ""}
+        ${st === "found" || st === "blocked" ? `<a class="btnlink" href="${esc(c.url)}/" target="_blank" rel="noopener">Open LaneTag Link ↗</a>` : ""}
+        ${PW_LINK ? "" : '<button id="ltScan">Look on the network</button>'}
+        <button id="ltRetry">Try again</button>
+      </div>
+      <div id="ltScanBox"></div>
+      <h3>What LaneTag Link adds to Pegboard</h3>
+      <ul>
+        <li>Scan a spool's NFC tag with a USB reader (a PN532 board or a LaneTag Bridge) and send it to a printer's slot and to Spoolman.</li>
+        <li>Weigh spools on a scale and keep what's left up to date in Spoolman.</li>
+        <li>Run your LaneTag Stations (the Wi-Fi readers) from here.</li>
+        <li>Find your printers, and reach the ones whose Moonraker doesn't allow this page yet, without editing <code>cors_domains</code>.</li>
+      </ul>
+      <p>LaneTag Link runs on your computer, or built into PrintWarden on a server. Pegboard looks for it on this computer and on your network; once it's found, <b>Connect</b> it here or under <b>Printers…</b> (you allow Pegboard once on Link's own page, with a code shown on both).</p>
+      <p><a class="btnlink" href="${LANETAG_PAGE}" target="_blank" rel="noopener">All about LaneTag ↗</a> <span class="small">The LaneTag project page: Stations, Link, the Bridge, the Hub, tags and guides.</span></p>`;
+    if ($("ltConnect")) $("ltConnect").onclick = () => { $("btnPrinters").click(); setTimeout(linkConnect, 300); };
+    if ($("ltScan")) $("ltScan").onclick = () => scanLinks($("ltScanBox"), $("ltScan"));
+    $("ltRetry").onclick = () => show(t.id);
     return;
   }
   if ($("linkOff")) $("linkOff").hidden = true;
@@ -616,6 +629,8 @@ function show(id) {
   document.querySelectorAll("#toolNav a").forEach((a) => a.classList.toggle("active", a.dataset.id === t.id));
   document.title = `${t.title} · ${EDITION}`;
   $("srcLink").href = "https://github.com/" + t.repo;
+  $("projWrap").hidden = !t.page;
+  if (t.page) { $("projLink").href = t.page; $("projLink").textContent = t.pageLabel || "Project page"; }
   store("pt.tool", t.id);
   if (location.hash !== "#" + t.id) history.replaceState(null, "", "#" + t.id);
 }
@@ -849,6 +864,12 @@ markEmpty();
 const wanted = location.hash.slice(1) || load("pt.tool", TOOLS[0].id);
 onPrintWarden().then((pw) => {
   if (pw) { TOOLS[0] = PW_FULL; TOOLS.splice(1, 0, TIMELAPSES, AI_TAB); drawNav(); fullEdition(); document.documentElement.classList.add("on-printwarden"); }
+  // The LaneTag tab is always there (it explains Link until one is connected).
+  // Link built into PrintWarden: in its group, after AI Monitoring; otherwise
+  // its own tab at the end
+  LANETAG.pw = PW_LINK;
+  if (PW_LINK) TOOLS.splice(TOOLS.indexOf(AI_TAB) + 1, 0, LANETAG); else TOOLS.push(LANETAG);
+  drawNav();
   syncSpoolmanTab();
   show(wanted);
   // The LaneTag tab: only when LaneTag Link answers on this computer (running,
@@ -860,13 +881,7 @@ onPrintWarden().then((pw) => {
       if (f) { store(LINK_KEY, { url: f.url, token: "" }); st = await linkState(); }
     }
     if (st === "paired") { linkShare(); pwOffer(); }
-    if (st === "off" || TOOLS.includes(LANETAG)) return;
-    // Link built into PrintWarden: in its group, after AI Monitoring; Link on
-    // this computer (or Pegboard Online): its own tab at the end
-    LANETAG.pw = PW_LINK;
-    if (PW_LINK) TOOLS.splice(TOOLS.indexOf(AI_TAB) + 1, 0, LANETAG); else TOOLS.push(LANETAG);
-    drawNav();
-    show(wanted === LANETAG.id ? LANETAG.id : location.hash.slice(1));
+    if (activeTool() === LANETAG.id) show(LANETAG.id);  // a Link was found meanwhile
   });
 });
 
