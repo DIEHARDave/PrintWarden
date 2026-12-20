@@ -1022,7 +1022,18 @@ const fitting = () => view.fitMode === "width" || view.fitMode === "height";
 // What the rest of the page asks: is this row shown (on, and offered)?
 const showRow = (r) => !view.off.includes(r) && (r !== "ai" || watchOn);
 const rowOpen = (r) => showRow(r) && !view.collapsed.includes(r);
-let spoolmanBase = store.get("spoolman", DEFAULT_SPOOLMAN);
+// The Spoolman address is shared with the other Workshop tools (Spool Rack,
+// Pegboard's Printers…) in localStorage "workshop.spoolman".
+const WS_SPOOLMAN = "workshop.spoolman";
+const wsSpoolman = () => { try { return (localStorage.getItem(WS_SPOOLMAN) || "").trim(); } catch (e) { return ""; } };
+function setWsSpoolman(u) { try { if (wsSpoolman() !== u) { if (u) localStorage.setItem(WS_SPOOLMAN, u); else localStorage.removeItem(WS_SPOOLMAN); } } catch (e) {} }
+let spoolmanBase = wsSpoolman() || store.get("spoolman", DEFAULT_SPOOLMAN);
+if (spoolmanBase && !wsSpoolman()) setWsSpoolman(spoolmanBase);
+window.addEventListener("storage", (e) => {
+  if (e.key !== WS_SPOOLMAN) return;
+  const u = wsSpoolman();
+  if (u && u !== spoolmanBase) { spoolmanBase = u; store.set("spoolman", u); if (typeof loadSpoolman === "function") loadSpoolman(); }
+});
 // Write Spoolman locations on each spools refresh, not only on Sync
 let autoSync = store.get("autoSync", true);
 // Leave moonraker-timelapse's per-layer commands out of the console row
@@ -3562,6 +3573,7 @@ $("saveSettings").addEventListener("click", async () => {
   store.set("printers", printers);
   spoolmanBase = $("spoolmanUrl").value.trim();
   store.set("spoolman", spoolmanBase);
+  setWsSpoolman(spoolmanBase);
   autoSync = $("autoSync").checked;
   store.set("autoSync", autoSync);
   hideTimelapse = $("hideTimelapse").checked;
