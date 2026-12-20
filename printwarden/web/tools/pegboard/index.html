@@ -340,7 +340,8 @@ const LINK_SAYS = {
 };
 async function renderLink() {
   const st = await linkState(), c = linkConf();
-  $("linkStatus").innerHTML = `<b>${esc(c.url.replace(/^https?:\/\//, ""))}</b>: ${esc(LINK_SAYS[PW_LINK && st === "paired" ? "builtin" : st])}`;
+  $("linkStatus").innerHTML = `<b>${esc(c.url.replace(/^https?:\/\//, ""))}</b>: ${esc(LINK_SAYS[PW_LINK && st === "paired" ? "builtin" : st])}` +
+    (st === "paired" && linkShareNote ? ` <span class="small">${esc(linkShareNote)}</span>` : "");
   $("btnLinkConnect").hidden = st !== "found";
   $("btnLinkFind").hidden = st !== "paired";
   $("btnLinkForget").hidden = !c.token;
@@ -362,7 +363,10 @@ async function linkConnect() {
       try { p = await (await fetch(c.url + "/api/pair/" + req.id, { cache: "no-store" })).json(); } catch (e) { return; }
       if (p.state === "pending" && Date.now() < until) return;
       clearInterval(pairing);
-      if (p.state === "allowed") { store(LINK_KEY, { url: c.url, token: p.token }); $("linkPair").hidden = true; linkShare(); }
+      if (p.state === "allowed") {
+        store(LINK_KEY, { url: c.url, token: p.token }); $("linkPair").hidden = true; linkShare();
+        if ((document.querySelector("#toolNav a.active") || {}).dataset?.id === "lanetag") show("lanetag");
+      }
       else $("linkPair").innerHTML = `<p class="small">Not connected: ${p.state === "denied" ? "denied on LaneTag Link's page" : "the request ran out; press Connect again"}.</p>`;
       renderLink();
     }, 1000);
@@ -371,9 +375,14 @@ async function linkConnect() {
 $("btnLinkConnect").onclick = linkConnect;
 // Connected: Link gets this list too (addresses and names only), so the tools
 // can reach these printers through it when the browser can't.
+let linkShareNote = "";
 async function linkShare() {
   if (!linkConf().token && !PW_LINK) return;  // PrintWarden's own Link needs no token
-  try { await linkApi("/api/printers/share", { printers: wsRead() || [], spoolman: localStorage.getItem(WS_SPOOLMAN) || "" }); } catch (e) {}
+  try {
+    const r = await linkApi("/api/printers/share", { printers: wsRead() || [], spoolman: localStorage.getItem(WS_SPOOLMAN) || "" });
+    // Printers (and a Spoolman) shared from here wait for approval on Link's own page.
+    if (!PW_LINK && ((r.added && r.added.length) || r.spoolman)) linkShareNote = "Approve what Pegboard shared on LaneTag Link's own page, so the tools can use it through Link.";
+  } catch (e) {}
 }
 $("btnLinkForget").onclick = () => { store(LINK_KEY, { url: linkConf().url, token: "" }); $("linkFound").innerHTML = ""; renderLink(); };
 // Find printers through Link: its own search (Moonraker, and which LaneTag
@@ -408,6 +417,17 @@ $("btnLinkFind").onclick = async () => {
 async function showLink(t) {
   const st = await linkState(), c = linkConf();
   const f = frames[t.id];
+  if (st === "found" && !PW_LINK) {
+    // Link shows its page in Pegboard's frame only once Pegboard is paired with it.
+    if (f) { f.remove(); delete frames[t.id]; }
+    let box = $("linkOff");
+    if (!box) { box = document.createElement("div"); box.id = "linkOff"; box.className = "link-off"; $("frames").appendChild(box); }
+    box.hidden = false;
+    box.innerHTML = `<h2>LaneTag Link</h2><p>LaneTag Link is running on this computer. Connect it to Pegboard to see it here: you allow Pegboard once on LaneTag Link's own page, with a code shown on both.</p>
+      <div class="row"><button id="linkGoConnect" class="primary">Connect…</button><a class="btnlink" href="${esc(c.url)}/" target="_blank" rel="noopener">Open LaneTag Link ↗</a></div>`;
+    $("linkGoConnect").onclick = () => { $("btnPrinters").click(); setTimeout(linkConnect, 300); };
+    return;
+  }
   if (st === "off" || st === "blocked" || st === "browser") {
     if (f) { f.remove(); delete frames[t.id]; }
     let box = $("linkOff");
