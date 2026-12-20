@@ -78,6 +78,12 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
 #linkCode { font-size: 22px; font-weight: 700; letter-spacing: .15em; color: var(--accent); }
 #dlgHttps { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--warn); background: rgba(240,180,41,.08); border-radius: 6px; font-size: 13px; }
 #dlgHttps[hidden] { display: none; }
+/* Pegboard Online found a PrintWarden on the network (through its LaneTag Link) */
+#pwBanner { flex: none; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 16px;
+  background: color-mix(in srgb, #f2b632 12%, var(--panel)); border-bottom: 1px solid color-mix(in srgb, #f2b632 45%, transparent); font-size: 13px; }
+#pwBanner[hidden] { display: none; }
+#pwBanner .spacer { flex: 1; }
+#btnFullPw[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -87,9 +93,11 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
   <span class="tagline" id="tagline" title="Pegboard Online runs on PrintWarden Lite in your browser; the full Pegboard comes with PrintWarden">powered by <b>PrintWarden Lite</b></span>
   <nav class="tools" id="toolNav"></nav>
   <span class="spacer"></span>
+  <a class="btnlink" id="btnFullPw" hidden href="#" title="PrintWarden on your network: the full Pegboard, with AI failure detection, timelapses and its LaneTag Link">Full PrintWarden ↗</a>
   <button id="btnAbout" title="What these tools do, and how to get a plugin added">About · Add a plugin</button>
   <button id="btnPrinters" title="The printers and the Spoolman the tools use">Printers…</button>
 </div>
+<div id="pwBanner" hidden></div>
 <main id="frames"></main>
 <div class="ws-strip">Part of <a href="https://projects.die-hard.net/" target="_blank" rel="noopener">DIEHARDave's Workshop</a> · <a href="https://projects.die-hard.net/tools" target="_blank" rel="noopener">More tools</a> · <a id="srcLink" href="https://github.com/DIEHARDave" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://projects.die-hard.net/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://ko-fi.com/DIEHARDave" target="_blank" rel="noopener">Support on Ko-fi ♥</a> · © 2026 DIEHARDave's Workshop</div>
 
@@ -104,8 +112,8 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
   <p class="small" style="margin:0 0 4px">For Spool Rack and PrintWarden Lite's spools. Leave it empty if you don't use <a href="https://github.com/Donkie/Spoolman" target="_blank" rel="noopener">Spoolman</a>.</p>
   <div class="row"><input id="smUrl" placeholder="http://192.168.1.20:7912" style="flex:1"><button id="btnSmTest">Test</button><span id="smStatus" class="small"></span></div>
   <h4 style="margin:14px 0 4px">LaneTag Link</h4>
-  <p class="small" style="margin:0 0 4px">LaneTag Link runs on this computer: NFC tag readers and a spool scale for your printers and Spoolman, in Pegboard's LaneTag tab. Connected, it also finds printers for Pegboard, including ones whose Moonraker doesn't allow this page yet.</p>
-  <div id="linkBox"><div class="row"><span id="linkStatus" class="small">Looking for LaneTag Link…</span><span class="spacer" style="flex:1"></span><button id="btnLinkConnect" hidden>Connect</button><button id="btnLinkFind" hidden>Find printers with Link</button><button id="btnLinkForget" hidden title="Forget the connection in this browser (remove Pegboard on Link's page too)">Disconnect</button></div><div id="linkPair" hidden></div><div id="linkFound" style="max-height:30vh;overflow-y:auto"></div></div>
+  <p class="small" style="margin:0 0 4px">LaneTag Link sends your spools' NFC tags and weights to your printers and Spoolman, from a reader and scale on USB or from your LaneTag Stations; it is Pegboard's LaneTag tab. It runs on your computer, or built into PrintWarden on a server. Connected, it also finds printers for Pegboard and reaches the ones whose Moonraker doesn't allow this page yet.</p>
+  <div id="linkBox"><div class="row"><span id="linkStatus" class="small">Looking for LaneTag Link…</span><span class="spacer" style="flex:1"></span><button id="btnLinkConnect" hidden>Connect</button><button id="btnLinkFind" hidden>Find printers with Link</button><button id="btnLinkForget" hidden title="Forget the connection in this browser (remove Pegboard on Link's page too)">Disconnect</button><button id="btnLinkScan" hidden title="Look for LaneTag Link on your network: on its own (port 7140) or built into PrintWarden (port 8095)">Look on the network</button></div><div id="linkScan" style="max-height:30vh;overflow-y:auto"></div><div id="linkPair" hidden></div><div id="linkFound" style="max-height:30vh;overflow-y:auto"></div></div>
   <div class="row" style="justify-content:space-between;margin-top:10px"><button id="btnAddPrinter">Add printer</button><button id="btnClosePrinters" class="primary">Done</button></div>
 </dialog>
 
@@ -319,13 +327,18 @@ async function loopbackDenied() {
   try { return (await navigator.permissions.query({ name: "loopback-network" })).state === "denied"; }
   catch (e) { return false; }  // browsers without that permission
 }
+// What the Link at linkConf().url says about itself: {embedded, readers, stations}
+// (before pairing only {embedded}); null when nothing readable answers.
+let linkInfo = null;
 async function linkState() {
   const c = linkConf();
+  linkInfo = null;
   try {
     const r = await fetch(c.url + "/api/status", { cache: "no-store", signal: AbortSignal.timeout(2500),
       headers: c.token ? { Authorization: "Bearer " + c.token } : {} });
+    if (r.ok || r.status === 401) linkInfo = await r.json().catch(() => null);
     if (r.ok) return "paired";
-    if (r.status === 401) return "found";
+    if (r.status === 401) { pwOffer(); return "found"; }
     return "blocked";
   } catch (e) {
     if (await loopbackDenied()) return "browser";
@@ -343,21 +356,38 @@ async function linkApi(path, body) {
   if (!r.ok) throw new Error(j.error || `LaneTag Link answered HTTP ${r.status}`);
   return j;
 }
+const linkLocal = () => /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(linkConf().url + "/");
 const LINK_SAYS = {
-  off: "Not running on this computer.",
+  off: "Not running on this computer. If it runs elsewhere (on its own, or built into PrintWarden), Look on the network.",
   browser: "Your browser blocks this page from reaching apps on this computer. Click the icon left of the address bar, open Site settings, and allow access to apps and services on this device (local network access); then reload.",
   blocked: "Something answers there but doesn't let this page in. If LaneTag Link was updated, close the old one and start it again (an older Link keeps the port). Then check that its Settings › Web pages that use Link lists " + location.origin + ".",
-  found: "Running on this computer. Connect it to let Pegboard use it.",
+  found: "Found. Connect it to let Pegboard use it.",
   paired: "Connected.",
-  builtin: "Built into this PrintWarden server: readers and a scale on its USB.",
 };
+// What this Link does, from its own status: where it runs, its own reader and
+// scale (a server in a container usually has none), its Stations
+function linkWhat(st) {
+  if (st !== "paired" && st !== "found") return LINK_SAYS[st];
+  const i = linkInfo || {};
+  const where = PW_LINK ? "Built into this PrintWarden server" : i.embedded ? "Built into PrintWarden on that server"
+    : linkLocal() ? "Running on this computer" : "Running on that computer";
+  if (st === "found") return `${where}. Connect it to let Pegboard use it.`;
+  const n = i.stations || 0;
+  const does = [
+    i.readers ? "reads tags with the reader and scale on its USB" : "no reader or scale of its own",
+    n ? `runs your ${n === 1 ? "LaneTag Station" : n + " LaneTag Stations"}` : "runs LaneTag Stations once you add them on its Printers tab",
+    "reaches printers for Pegboard",
+  ];
+  return `${where}: ${does[0]}; it ${does[1]} and ${does[2]}.`;
+}
 async function renderLink() {
   const st = await linkState(), c = linkConf();
-  $("linkStatus").innerHTML = `<b>${esc(c.url.replace(/^https?:\/\//, ""))}</b>: ${esc(LINK_SAYS[PW_LINK && st === "paired" ? "builtin" : st])}` +
+  $("linkStatus").innerHTML = `<b>${esc(c.url.replace(/^https?:\/\//, ""))}</b>: ${esc(linkWhat(st))}` +
     (st === "paired" && linkShareNote ? ` <span class="small">${esc(linkShareNote)}</span>` : "");
   $("btnLinkConnect").hidden = st !== "found";
   $("btnLinkFind").hidden = st !== "paired";
   $("btnLinkForget").hidden = !c.token;
+  $("btnLinkScan").hidden = PW_LINK;
   return st;
 }
 let pairing = null;
@@ -426,6 +456,85 @@ $("btnLinkFind").onclick = async () => {
     }
   } catch (e) { box.innerHTML = `<p class="small">${esc(e.message)}</p>`; }
 };
+// --- LaneTag Link elsewhere on the network ---------------------------------
+// Link answers /api/status to this page (401 before pairing) when its
+// Settings list this page (Pegboard Online is listed out of the box). On its
+// own it is on port 7140; built into PrintWarden, on 8095 under /lanetag.
+async function probeLink(url) {
+  try {
+    const r = await fetch(url + "/api/status", { cache: "no-store", signal: AbortSignal.timeout(1500) });
+    if (!r.ok && r.status !== 401) return null;
+    const j = await r.json();
+    return j && j.product === "LaneTag Link" ? { url, embedded: !!j.embedded, paired: r.ok } : null;
+  } catch (e) { return null; }
+}
+const linkUrls = (host) => [`http://${host}:7140`, `http://${host}:8095/lanetag`];
+function hostOf(u) { try { return new URL(u).hostname; } catch (e) { return ""; } }
+// Quick guesses, no scan: the Spoolman's host (often the PrintWarden server)
+async function linkGuess() {
+  const hosts = [...new Set([hostOf(localStorage.getItem(WS_SPOOLMAN) || "")].filter((h) => h && !/^(localhost|127\.)/.test(h)))];
+  for (const h of hosts) for (const u of linkUrls(h)) { const f = await probeLink(u); if (f) return f; }
+  return null;
+}
+function useLink(url) {
+  const cur = load(LINK_KEY, null);
+  if (!cur || cur.url !== url) store(LINK_KEY, { url, token: "" });
+  $("linkScan").innerHTML = "";
+  renderLink().then((st) => { if (st !== "off" && !TOOLS.includes(LANETAG)) { TOOLS.push(LANETAG); drawNav(); markActive(activeTool()); } });
+}
+$("btnLinkScan").onclick = async () => {
+  const box = $("linkScan"), btn = $("btnLinkScan");
+  // The /24 networks of the printers and the Spoolman
+  const nets = [...new Set([...printers.map((p) => hostOf(p.url)), hostOf(localStorage.getItem(WS_SPOOLMAN) || "")]
+    .filter((h) => /^\d+\.\d+\.\d+\.\d+$/.test(h)).map((h) => h.replace(/\.\d+$/, "")))];
+  if (!nets.length) { box.innerHTML = '<p class="small">Add a printer first: Pegboard looks on the network your printers are on.</p>'; return; }
+  btn.disabled = true;
+  const urls = nets.flatMap((n) => Array.from({ length: 254 }, (_, i) => linkUrls(`${n}.${i + 1}`)).flat());
+  const found = [];
+  let done = 0, next = 0;
+  const work = async () => { while (next < urls.length) { const u = urls[next++]; const f = await probeLink(u); if (f) found.push(f); done++;
+    box.innerHTML = `<p class="small">Looking on ${esc(nets.map((n) => n + ".0/24").join(", "))}… ${Math.round(100 * done / urls.length)}%${found.length ? ` · found ${found.length}` : ""}</p>`; } };
+  await Promise.all(Array.from({ length: 48 }, work));
+  btn.disabled = false;
+  if (!found.length) { box.innerHTML = '<p class="small">No LaneTag Link found that lets this page in. A Link must list this page under Settings › Web pages that use Link (Pegboard Online is listed out of the box).</p>'; return; }
+  box.innerHTML = "";
+  for (const f of found) {
+    const row = document.createElement("div"); row.className = "pal";
+    row.innerHTML = `<span><b>${esc(f.url.replace(/^http:\/\//, ""))}</b> <span class="small">${f.embedded ? "built into PrintWarden" : "LaneTag Link on its own"}</span></span>`;
+    const b = document.createElement("button");
+    const cur = linkConf().url === f.url;
+    b.textContent = cur ? "In use" : "Use this one"; b.disabled = cur;
+    b.onclick = () => useLink(f.url);
+    row.appendChild(b); box.appendChild(row);
+  }
+};
+// Pegboard Online with a Link built into PrintWarden: that PrintWarden is on
+// this network, so offer the full one (the same tools plus AI failure
+// detection, timelapses and its Link), switching by itself after a few seconds
+// unless "Stay on Pegboard Online" was chosen for that server once.
+const STAY_KEY = "pegboard.stayOnline";
+let pwOffered = "";
+function pwOffer() {
+  if (PW_LINK || !(linkInfo && linkInfo.embedded)) return;
+  const url = linkConf().url.replace(/\/lanetag\/?$/, "");
+  if (!/^http:\/\//.test(url) || pwOffered === url) return;
+  pwOffered = url;
+  const go = () => { location.href = url + "/tools/pegboard/" + location.hash; };
+  $("btnFullPw").hidden = false; $("btnFullPw").href = url + "/tools/pegboard/";
+  $("btnFullPw").onclick = (e) => { e.preventDefault(); go(); };
+  if (load(STAY_KEY, "") === url) return;
+  const ban = $("pwBanner");
+  let left = 8;
+  const draw = () => {
+    ban.innerHTML = `<span><b>PrintWarden is on your network</b> at <code>${esc(url.replace(/^http:\/\//, ""))}</code>: the full Pegboard, with AI failure detection, timelapses and its LaneTag Link. Switching in ${left} s…</span>
+      <span class="spacer"></span><button id="pwGo" class="primary">Switch now</button><button id="pwStay">Stay on Pegboard Online</button>`;
+    $("pwGo").onclick = go;
+    $("pwStay").onclick = () => { clearInterval(timer); store(STAY_KEY, url); ban.hidden = true; };
+  };
+  ban.hidden = false; draw();
+  const timer = setInterval(() => { if (--left <= 0) { clearInterval(timer); go(); } else draw(); }, 1000);
+}
+
 // The LaneTag tab: Link's own page in the frame, or what to do when it isn't there.
 async function showLink(t) {
   const st = await linkState(), c = linkConf();
@@ -436,7 +545,7 @@ async function showLink(t) {
     let box = $("linkOff");
     if (!box) { box = document.createElement("div"); box.id = "linkOff"; box.className = "link-off"; $("frames").appendChild(box); }
     box.hidden = false;
-    box.innerHTML = `<h2>LaneTag Link</h2><p>LaneTag Link is running on this computer. Connect it to Pegboard to see it here: you allow Pegboard once on LaneTag Link's own page, with a code shown on both.</p>
+    box.innerHTML = `<h2>LaneTag Link</h2><p>${esc(linkWhat("found").replace(/ Connect it.*$/, ""))} at <code>${esc(c.url)}</code>. Connect it to Pegboard to see it here: you allow Pegboard once on LaneTag Link's own page, with a code shown on both.</p>
       <div class="row"><button id="linkGoConnect" class="primary">Connect…</button><a class="btnlink" href="${esc(c.url)}/" target="_blank" rel="noopener">Open LaneTag Link ↗</a></div>`;
     $("linkGoConnect").onclick = () => { $("btnPrinters").click(); setTimeout(linkConnect, 300); };
     return;
@@ -447,7 +556,7 @@ async function showLink(t) {
     if (!box) { box = document.createElement("div"); box.id = "linkOff"; box.className = "link-off"; $("frames").appendChild(box); }
     box.hidden = false;
     box.innerHTML = `<h2>LaneTag Link</h2><p>${esc(LINK_SAYS[st])}</p>
-      <p>LaneTag Link is the LaneTag reader for your computer: a PN532 board or a LaneTag Bridge on USB reads your spools' NFC tags, sends them to your printers' slots and Spoolman, and weighs spools on a scale. It runs on this computer at <code>${esc(c.url)}</code> and shows here once it's running.</p>
+      <p>LaneTag Link sends your spools' NFC tags and weights to your printers' slots and Spoolman, from a PN532 board or a LaneTag Bridge on USB, or from your LaneTag Stations. It runs on your computer, or built into PrintWarden on a server; Pegboard looks for it at <code>${esc(c.url)}</code>. If it runs elsewhere, use <b>Look on the network</b> under Printers….</p>
       <div class="row"><button id="linkRetry" class="primary">Try again</button></div>`;
     $("linkRetry").onclick = () => show(t.id);
     return;
@@ -744,8 +853,13 @@ onPrintWarden().then((pw) => {
   show(wanted);
   // The LaneTag tab: only when LaneTag Link answers on this computer (running,
   // even if it doesn't list this page yet: the tab then says what to do).
-  linkState().then((st) => {
-    if (st === "paired") linkShare();
+  linkState().then(async (st) => {
+    // Nothing here and nothing saved: try the usual places on the network
+    if (st === "off" && !PW_LINK && !(load(LINK_KEY, null) || {}).token) {
+      const f = await linkGuess();
+      if (f) { store(LINK_KEY, { url: f.url, token: "" }); st = await linkState(); }
+    }
+    if (st === "paired") { linkShare(); pwOffer(); }
     if (st === "off" || TOOLS.includes(LANETAG)) return;
     // Link built into PrintWarden: in its group, after AI Monitoring; Link on
     // this computer (or Pegboard Online): its own tab at the end
