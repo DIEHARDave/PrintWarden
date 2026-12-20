@@ -11,6 +11,8 @@ One app that watches all your Klipper/Moonraker printers from a web page, render
 
 It brings three earlier projects together: Printer Monitor (the multi-printer page), Print Watch (failure detection) and TimelapseOffload (timelapse rendering). It runs in Docker on another machine. Nothing is installed on the printers.
 
+PrintWarden comes with **the full Pegboard**, the Workshop's printer tools in one window (Printer Plugins Manager, HelixScreen Layout Editor, Spool Rack), as its front page. The online version, **[Pegboard Online](https://projects.die-hard.net/tools/pegboard/)**, runs in your browser with no server and has **PrintWarden Lite**, the monitor without detection or timelapses, in place of PrintWarden.
+
 ![PrintWarden showing five printers: camera, AI Monitor card, remote screen, print preview, temperatures and spools for each](docs/ai-monitor-overview.png)
 
 ## What it does
@@ -90,7 +92,7 @@ PrintWarden only needs Moonraker. A few things come from a web interface when th
 
 ![One printer column during a detached-part alert, with flagged frames in the activity list and a Printer Error dialog on the remote screen](docs/moved-part-alert.png)
 
-`http://<docker host>:8095/` opens **[Pegboard](https://projects.die-hard.net/tools/pegboard/)**, the Workshop's printer tools in one window, with PrintWarden as its first tab: the full version, since it runs on this server. Next to it are Printer Plugins Manager, the HelixScreen Layout Editor and Spool Rack, all sharing one printer list and one Spoolman address. PrintWarden on its own is at `/monitor/`; the tools are at `/tools/<name>/`. `tools/sync-pegboard.sh` refreshes the bundled copies from the site.
+`http://<docker host>:8095/` opens **the full Pegboard**, which is part of PrintWarden: the Workshop's printer tools in one window, with PrintWarden as its first tab (the full version, since it runs on this server). Its online version, **[Pegboard Online](https://projects.die-hard.net/tools/pegboard/)**, needs no server and has PrintWarden Lite in that place. Next to it are Printer Plugins Manager, the HelixScreen Layout Editor and Spool Rack, all sharing one printer list and one Spoolman address. PrintWarden on its own is at `/monitor/`; the tools are at `/tools/<name>/`. `tools/sync-pegboard.sh` refreshes the bundled copies from the site.
 
 - **A column per printer** with Camera, Screen, Card, Spools and AI Monitor rows. The slim bar on the left of each row has a grip (drag it onto another row to move it) and a fold arrow (fold the row to a thin strip; it keeps running). The toolbar's **Rows** menu switches rows on or off; rows switched off stop their streams and polling. Every row is as tall as its tallest copy, so rows and columns stay level. Click a tile to enlarge it.
 - **Fit to window**: **Width** sizes the tiles to fill the window's width in one line and lets the page scroll down; **Height** fits everything in the window without scrolling.
