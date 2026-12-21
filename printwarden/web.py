@@ -220,6 +220,55 @@ async def webcams(request: web.Request) -> web.Response:
                               if c.get("snapshot_url") and c.get("service") != "iframe"])
 
 
+CAMERA_IDLE = 20          # seconds without a frame before an RTSP relay gives up
+CAMERA_FPS = 5
+
+
+async def camera_stream(request: web.Request) -> web.StreamResponse:
+    """An RTSP camera (one not attached to a printer) as MJPEG, which the page's
+    <img> can show: browsers can't play RTSP. ffmpeg runs while someone watches."""
+    url = request.query.get("url", "").strip()
+    if (not re.match(r"rtsps?://[^\s]+$", url, re.I)) or len(url) > 2000:
+        raise web.HTTPBadRequest(text="url must be rtsp:// or rtsps://")
+    binary = request.app["sup"].cfg.ffmpeg.binary
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            binary, "-hide_banner", "-loglevel", "error", "-rtsp_transport", "tcp", "-i", url,
+            "-an", "-vf", f"fps={CAMERA_FPS}", "-q:v", "5",
+            "-f", "mpjpeg", "-boundary_tag", "pwframe", "pipe:1",
+            stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL)
+    except OSError as e:
+        raise web.HTTPServiceUnavailable(text=f"ffmpeg: {e}")
+    resp = None
+    try:
+        # Wait for the first bytes before answering, so a dead camera is an
+        # error (the page retries) rather than an empty stream
+        first = await asyncio.wait_for(proc.stdout.read(65536), CAMERA_IDLE)
+        if not first:
+            raise web.HTTPBadGateway(text="the camera sent no video")
+        resp = web.StreamResponse(headers={
+            "Content-Type": "multipart/x-mixed-replace;boundary=pwframe",
+            "Cache-Control": "no-cache"})
+        await resp.prepare(request)
+        await resp.write(first)
+        while True:
+            chunk = await asyncio.wait_for(proc.stdout.read(65536), CAMERA_IDLE)
+            if not chunk:
+                break
+            await resp.write(chunk)
+    except asyncio.TimeoutError:
+        if resp is None:
+            raise web.HTTPGatewayTimeout(text="the camera sent no video")
+    except (ConnectionResetError, ConnectionError):
+        pass    # the viewer left
+    finally:
+        if proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+    return resp
+
+
 async def flagged_info(request: web.Request) -> web.Response:
     """What was detected on a flagged frame: boxes to draw, and why it alerted. Frames
     saved before this was recorded get the two models run on them once (moved-part
@@ -444,6 +493,7 @@ async def start(sup) -> web.AppRunner:
         web.post("/api/printers/{name}/unignore", unignore),
         web.post("/api/printers/{name}/detect", set_detect),
         web.get("/api/webcams", webcams),
+        web.get("/api/camera.mjpg", camera_stream),
         web.get("/api/printers/{name}/flagged/{file}", flagged),
         web.get("/api/printers/{name}/flagged-info/{file}", flagged_info),
         web.get("/api/settings", get_settings),

@@ -733,7 +733,7 @@
 
 <dialog id="settings">
   <h2>Printers</h2>
-  <p>Leave Name empty to use the name set in the printer's Fluidd or Mainsail. With AI Monitoring on, the name is also the printer's folder name on the server. Host is the printer's address. Camera and Screen list the cameras and screen pages set up in the printer's Mainsail (its Moonraker webcam list); pick Custom… to type a path on that host or a full URL instead. The camera picked here is also the one the server checks for failures. Changes are saved in this browser.</p>
+  <p>Leave Name empty to use the name set in the printer's Fluidd or Mainsail. With AI Monitoring on, the name is also the printer's folder name on the server. Host is the printer's address. Camera and Screen list the cameras and screen pages set up in the printer's Mainsail (its Moonraker webcam list); pick Custom… to type a path on that host or a full URL instead, or None for a printer without one. A camera that isn't attached to a printer works too: type its address in Custom…, such as <code>http://192.168.1.50:8080/stream.mjpg</code> (MJPEG) or <code>rtsp://user:pass@192.168.1.50:554/stream1</code> (RTSP; the PrintWarden server turns it into MJPEG, so it doesn't play in PrintWarden Lite). A bare <code>192.168.1.50:8080/stream</code> means http://. The camera picked here is also the one the server checks for failures. Changes are saved in this browser.</p>
   <div class="rows" id="rows"></div>
   <!-- Add printer: a blank row to fill in by hand. Find printers: the PrintWarden
        server scans a subnet for Moonraker and offers what it finds (only offered
@@ -1194,8 +1194,15 @@ function snapshotUrl(t) {
   const snap = t.cam?.snapshot_url || (t.stream || t.p.stream).replace(/webrtc\/?$/i, "snapshot.jpg");
   return streamUrl(t.p, snap);
 }
+// A camera not attached to a printer: an RTSP stream goes through the
+// PrintWarden server (api/camera.mjpg turns it into MJPEG; browsers can't play
+// RTSP), and a bare address like 192.168.1.50:8080/stream means http://
+const isRtsp = (stream) => /^rtsps?:\/\//i.test(stream || "");
+const isBareHost = (stream) => /^(\d{1,3}(\.\d{1,3}){3}|[a-z0-9-]+(\.[a-z0-9-]+)+)(:\d+)?(\/|\?|$)/i.test(stream || "");
 function streamUrl(p, stream = p.stream) {
   if (/^https?:\/\//i.test(stream)) return stream;
+  if (isRtsp(stream)) return "api/camera.mjpg?url=" + encodeURIComponent(stream);
+  if (isBareHost(stream)) return "http://" + stream;
   const path = stream.startsWith("/") ? stream : "/" + stream;
   return `http://${p.host}${path}`;
 }
@@ -1799,8 +1806,11 @@ function buildGrid() {
       // A camera path like /webcam/... is served by the printer's web server on
       // port 80 (the one Mainsail or Fluidd comes with); without one only a
       // full camera address works.
-      const relative = !/^https?:\/\//i.test(t.p.stream || "");
-      t.msg.innerHTML = "No video, retrying…" + (relative ? '<br><small style="opacity:.75">No web interface on the printer? Set the camera\'s full address in Settings.</small>' : "");
+      const cur = t.stream || t.p.stream || "";
+      const relative = !/^https?:\/\//i.test(cur) && !isRtsp(cur) && !isBareHost(cur);
+      const rtspNote = !isRtsp(cur) ? "" : watchOn ? '<br><small style="opacity:.75">The PrintWarden server gets no video from this RTSP address.</small>'
+        : '<br><small style="opacity:.75">RTSP cameras play only on a PrintWarden server, not in PrintWarden Lite.</small>';
+      t.msg.innerHTML = "No video, retrying…" + rtspNote + (relative ? '<br><small style="opacity:.75">No web interface on the printer? Set the camera\'s full address in Settings.</small>' : "");
       t.msg.title = relative ? `The camera path ${t.p.stream} goes through the printer's web server on port 80 (the one Mainsail or Fluidd comes with). If the printer has none, set the camera's full address in Settings, such as http://${t.p.host}:8080/?action=stream.` : "";
       t.msg.style.display = "flex";
       t.img.removeAttribute("src");
@@ -3651,7 +3661,7 @@ function rowHtml(p) {
       <input type="checkbox" data-k="show" ${p.show === false ? "" : "checked"} title="Show">
       <input type="text" data-k="name" value="${esc(p.name)}" placeholder="${esc(mainsailNameFor(p.host) || "From Mainsail")}">
       <input type="text" data-k="host" value="${esc(p.host)}" placeholder="192.168.1.x">
-      <span class="wide pick"><select data-pick="cam" title="Camera from the printer's webcam list"><option value="__custom">Custom…</option></select><input type="text" data-k="stream" value="${esc(p.stream)}" placeholder="/webcam/?action=stream"></span>
+      <span class="wide pick"><select data-pick="cam" title="Camera from the printer's webcam list"><option value="__custom">Custom…</option></select><input type="text" data-k="stream" value="${esc(p.stream)}" placeholder="/webcam/?action=stream" title="A path on the printer (/webcam/?action=stream), or any camera on the network: http://IP:port/… for MJPEG, rtsp://IP:554/… for RTSP (needs the PrintWarden server), or just IP:port/path"></span>
       <span class="wide pick"><select data-pick="screen" title="Screen page from the printer's webcam list"><option value="__custom">Custom…</option></select><input type="text" data-k="screen" value="${esc(p.screen || "")}" placeholder="none"></span>
       <select data-k="logoBg" class="wide" title="Box behind the logo">
         ${[["auto", "Auto"], ["light", "Light"], ["dark", "Dark"], ["none", "None"]].map(([v, l]) => `<option value="${v}" ${(p.logoBg || "auto") === v ? "selected" : ""}>${l}</option>`).join("")}
