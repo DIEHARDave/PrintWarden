@@ -1238,6 +1238,7 @@ async function loadMainsailMeta(t) {
   // Camera orientation from the printer's Moonraker webcam settings
   getCams(t.p.host).then((cams) => {
     const videos = (cams || []).filter((c) => c.service !== "iframe");
+    if (!t.p.stream) { t.cams = []; renderCamPill(t); return; }   // Camera: None
     t.cam = videos.find((c) => samePath(c.stream_url, t.p.stream, t.p.host) || samePath(camStream(c), t.p.stream, t.p.host)) || videos[0];
     // Cameras the pill cycles through: the one from Settings first, then the
     // printer's other video cameras. Never its screen (it has its own row).
@@ -1871,6 +1872,12 @@ function makeWebrtc(t) {
 }
 function startStream(t) {
   if (t.p.show === false || document.hidden || !showRow("cam")) return;
+  if (!(t.stream || t.p.stream)) {   // Camera: None in Settings
+    t.msg.textContent = "No camera";
+    t.msg.title = "Camera is set to None in Settings";
+    t.msg.style.display = "flex";
+    return;
+  }
   if (t.webrtc) {
     const u = streamUrl(t.p, t.stream || t.p.stream);
     if (t.webrtc.getAttribute("src") !== u) t.webrtc.src = u;
@@ -3235,6 +3242,8 @@ async function loadPick(r) {
   const stream = r.querySelector('[data-k="stream"]'), screen = r.querySelector('[data-k="screen"]');
   if (!cams) {   // no Moonraker answer: typed values only
     camSel.innerHTML = scrSel.innerHTML = '<option value="__custom">Custom…</option>';
+    camSel.insertAdjacentHTML("afterbegin", '<option value="">None</option>');
+    if (!stream.value.trim()) camSel.value = "";
     showPick(camSel); showPick(scrSel);
     return;
   }
@@ -3251,8 +3260,9 @@ async function loadPick(r) {
     const want = pwSettings?.printers.find((x) => x.host === host)?.webcam;
     pick = videos.find((c) => camStream(c) && (want ? c.name === want : true));
   }
-  camSel.innerHTML = videos.map((c) => `<option value="${esc(c.name)}" data-stream="${esc(camStream(c))}"${camStream(c) ? "" : " disabled"}${c === pick ? " selected" : ""}>${esc(c.name)}${camStream(c) ? "" : " (no stream this page can show)"}</option>`).join("")
-    + `<option value="__custom"${pick ? "" : " selected"}>Custom…</option>`;
+  const noCam = !stream.value.trim();
+  camSel.innerHTML = `<option value=""${noCam ? " selected" : ""}>None</option>` + videos.map((c) => `<option value="${esc(c.name)}" data-stream="${esc(camStream(c))}"${camStream(c) ? "" : " disabled"}${c === pick ? " selected" : ""}>${esc(c.name)}${camStream(c) ? "" : " (no stream this page can show)"}</option>`).join("")
+    + `<option value="__custom"${pick || noCam ? "" : " selected"}>Custom…</option>`;
   if (pick) stream.value = camStream(pick);
   const saved = printers.find((x) => x.host === host);
   if (!screen.value.trim() && !(saved && saved.screenSet) && pages[0]) screen.value = pages[0].stream_url;
@@ -3267,7 +3277,7 @@ $("rows").addEventListener("change", (e) => {
   const sel = e.target.closest("[data-pick]");
   if (sel) {
     const input = sel.nextElementSibling, opt = sel.selectedOptions[0];
-    if (sel.dataset.pick === "cam" && opt.dataset.stream) input.value = opt.dataset.stream;
+    if (sel.dataset.pick === "cam") input.value = sel.value === "" ? "" : opt.dataset.stream || input.value;
     if (sel.dataset.pick === "screen") input.value = sel.value === "" ? "" : opt.dataset.url ?? input.value;
     showPick(sel);
     if (sel.value === "__custom") input.focus();
@@ -3326,7 +3336,7 @@ function pwReadPrinters(renames = []) {
       p[k] = v;
     });
     const cam = r.querySelector('[data-pick="cam"]').value;
-    if (cam !== "__custom") p.webcam = cam;
+    if (cam && cam !== "__custom") p.webcam = cam;   // None: the server keeps its webcam
     // One name: the row's Name, else the printer's Mainsail name. While that
     // is not known yet (printer offline) the server keeps the name it has.
     const old = sub.dataset.wname || "";
@@ -3518,6 +3528,7 @@ async function pwSave() {
 
 // --- enlarged view ----------------------------------------------------
 function openZoom(t) {
+  if (!(t.stream || t.p.stream)) return;   // Camera: None
   if (t.webrtc) {
     // The printer's player, enlarged. The tile's own session pauses meanwhile,
     // so zooming takes no extra WebRTC slot (the U1 serves four).
@@ -3664,7 +3675,7 @@ function readRows() {
     return {
       name: v("name").value.trim(),
       host: v("host").value.trim(),
-      stream: v("stream").value.trim() || "/webcam/?action=stream",
+      stream: r.querySelector('[data-pick="cam"]').value === "" ? "" : v("stream").value.trim() || "/webcam/?action=stream",
       streamSet: true,  // chosen in Settings: never picked automatically again
       screen: v("screen").value.trim(),
       screenSet: true,  // chosen in Settings (None included): never picked automatically again
