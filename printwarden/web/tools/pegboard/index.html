@@ -410,7 +410,7 @@ async function linkApi(path, body) {
 }
 const linkLocal = () => /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(linkConf().url + "/");
 const LINK_SAYS = {
-  off: "Not running on this computer. If it runs elsewhere (on its own, or built into PrintWarden), Look on the network.",
+  off: (/Android|iPhone|iPad/i.test(navigator.userAgent) ? "Not found yet." : "Not running on this computer.") + " If it runs elsewhere (on its own, or built into PrintWarden), Look on the network.",
   browser: "Your browser blocks this page from reaching apps on this computer. Click the icon left of the address bar, open Site settings, and allow access to apps and services on this device (local network access); then reload.",
   blocked: "Something answers there but doesn't let this page in. If LaneTag Link was updated, close the old one and start it again (an older Link keeps the port). Then check that its Settings › Web pages that use Link lists " + location.origin + ".",
   found: "Found. Connect it to let Pegboard use it.",
@@ -512,9 +512,9 @@ $("btnLinkFind").onclick = async () => {
 // Link answers /api/status to this page (401 before pairing) when its
 // Settings list this page (Pegboard Online is listed out of the box). On its
 // own it is on port 7140; built into PrintWarden, on 8095 under /lanetag.
-async function probeLink(url) {
+async function probeLink(url, wait = 2000) {
   try {
-    const r = await fetch(url + "/api/status", { cache: "no-store", signal: AbortSignal.timeout(1500) });
+    const r = await fetch(url + "/api/status", { cache: "no-store", signal: AbortSignal.timeout(wait) });
     if (!r.ok && r.status !== 401) return null;
     const j = await r.json();
     return j && j.product === "LaneTag Link" ? { url, embedded: !!j.embedded, paired: r.ok } : null;
@@ -535,21 +535,62 @@ function useLink(url) {
   renderLink();
 }
 $("btnLinkScan").onclick = () => scanLinks($("linkScan"), $("btnLinkScan"));
+// Look on the network: first a small form (which network, or Link's address
+// typed in), then the search. On a phone Pegboard may know no printers yet, so
+// the network is shown and can be changed; Chrome asks for local network
+// access before the first request, so that is asked once and waited for
+// (otherwise every probe times out while the prompt is up).
+function linkNets() {
+  const ip4 = (h) => /^\d+\.\d+\.\d+\.\d+$/.test(h);
+  const hosts = [...printers.map((p) => hostOf(p.url)), hostOf(localStorage.getItem(WS_SPOOLMAN) || ""), hostOf(linkConf().url), location.hostname];
+  return [...new Set(hosts.filter(ip4).map((h) => h.replace(/\.\d+$/, "")))];
+}
 async function scanLinks(box, btn) {
-  // The /24 networks of the printers and the Spoolman
-  const nets = [...new Set([...printers.map((p) => hostOf(p.url)), hostOf(localStorage.getItem(WS_SPOOLMAN) || "")]
-    .filter((h) => /^\d+\.\d+\.\d+\.\d+$/.test(h)).map((h) => h.replace(/\.\d+$/, "")))];
-  if (!nets.length) { box.innerHTML = '<p class="small">Add a printer first: Pegboard looks on the network your printers are on.</p>'; return; }
-  btn.disabled = true;
+  const nets = linkNets();
+  box.innerHTML = `<div class="row" style="margin-top:6px"><label class="small">Network <input class="ls-net" size="14" value="${esc(nets.join(", ") || "192.168.1")}" placeholder="192.168.1"></label><span class="small">.1 – .254</span><button class="ls-go primary">Search</button></div>
+    <div class="row"><label class="small">or its address <input class="ls-addr" size="18" placeholder="192.168.1.20:8095"></label><button class="ls-use">Use</button></div>
+    <p class="small" style="margin:2px 0">Built into PrintWarden: the server's address with :8095. On its own: the computer's address (:7140 is added).</p>
+    <div class="ls-out"></div>`;
+  const out = box.querySelector(".ls-out");
+  box.querySelector(".ls-use").onclick = async () => {
+    let a = box.querySelector(".ls-addr").value.trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
+    if (!a) return;
+    const host = a.split(/[:/]/)[0];
+    const tries = /:8095|\/lanetag/.test(a) ? [`http://${host}:8095/lanetag`] : /:\d+/.test(a) ? [`http://${a.replace(/\/.*$/, "")}`] : linkUrls(host);
+    out.innerHTML = '<p class="small">Asking…</p>';
+    await localAccess(out);
+    for (const u of tries) { const f = await probeLink(u, 8000); if (f) { useLink(f.url); if (activeTool() === "lanetag") show("lanetag"); return; } }
+    out.innerHTML = `<p class="small">No LaneTag Link answered at ${esc(a)} that lets this page in.</p>`;
+  };
+  box.querySelector(".ls-go").onclick = () => searchLinks(box.querySelector(".ls-net").value, out, btn);
+}
+// Chrome's local network access: ask once (one request, waited for) before searching
+async function localAccess(out) {
+  let st = "";
+  for (const name of ["local-network", "local-network-access"]) {
+    try { st = (await navigator.permissions.query({ name })).state; break; } catch (e) {}
+  }
+  if (!st) return;  // a browser without the permission
+  if (st === "granted") return;
+  if (st === "denied") { out.innerHTML = '<p class="small">Chrome blocks this page from your local network. Tap the icon left of the address, open Site settings and allow local network access, then try again.</p>'; throw new Error("denied"); }
+  out.innerHTML = '<p class="small">Chrome asks to let this page reach devices on your local network: allow it.</p>';
+  try { await fetch("http://" + (linkNets()[0] || "192.168.1") + ".1/", { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(30000) }); } catch (e) {}
+}
+async function searchLinks(netText, out, btn) {
+  const nets = [...new Set(String(netText).split(/[\s,]+/).map((n) => n.replace(/\/\d+$/, "").split(".").slice(0, 3).join("."))
+    .filter((n) => /^\d+\.\d+\.\d+$/.test(n)))];
+  if (!nets.length) { out.innerHTML = '<p class="small">Type the network as its first three numbers, for example 192.168.1.</p>'; return; }
+  try { await localAccess(out); } catch (e) { return; }
+  if (btn) btn.disabled = true;
   const urls = nets.flatMap((n) => Array.from({ length: 254 }, (_, i) => linkUrls(`${n}.${i + 1}`)).flat());
   const found = [];
   let done = 0, next = 0;
   const work = async () => { while (next < urls.length) { const u = urls[next++]; const f = await probeLink(u); if (f) found.push(f); done++;
-    box.innerHTML = `<p class="small">Looking on ${esc(nets.map((n) => n + ".0/24").join(", "))}… ${Math.round(100 * done / urls.length)}%${found.length ? ` · found ${found.length}` : ""}</p>`; } };
-  await Promise.all(Array.from({ length: 48 }, work));
-  btn.disabled = false;
-  if (!found.length) { box.innerHTML = '<p class="small">No LaneTag Link found that lets this page in. A Link must list this page under Settings › Web pages that use Link (Pegboard Online is listed out of the box).</p>'; return; }
-  box.innerHTML = "";
+    out.innerHTML = `<p class="small">Looking on ${esc(nets.map((n) => n + ".0/24").join(", "))}… ${Math.round(100 * done / urls.length)}%${found.length ? ` · found ${found.length}` : ""}</p>`; } };
+  await Promise.all(Array.from({ length: 32 }, work));
+  if (btn) btn.disabled = false;
+  if (!found.length) { out.innerHTML = '<p class="small">No LaneTag Link found that lets this page in. A Link must list this page under Settings › Web pages that use Link (Pegboard Online is listed out of the box). You can also type its address above.</p>'; return; }
+  out.innerHTML = "";
   for (const f of found) {
     const row = document.createElement("div"); row.className = "pal";
     row.innerHTML = `<span><b>${esc(f.url.replace(/^http:\/\//, ""))}</b> <span class="small">${f.embedded ? "built into PrintWarden" : "LaneTag Link on its own"}</span></span>`;
@@ -557,7 +598,7 @@ async function scanLinks(box, btn) {
     const cur = linkConf().url === f.url;
     b.textContent = cur ? "In use" : "Use this one"; b.disabled = cur;
     b.onclick = () => { useLink(f.url); if (activeTool() === "lanetag") show("lanetag"); };
-    row.appendChild(b); box.appendChild(row);
+    row.appendChild(b); out.appendChild(row);
   }
 }
 // Pegboard Online with a Link built into PrintWarden: that PrintWarden is on
