@@ -109,7 +109,8 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
   <span class="spacer"></span>
   <a class="btnlink" id="btnFullPw" hidden href="#" title="PrintWarden on your network: the full Pegboard, with AI failure detection, timelapses and its LaneTag Link">Full PrintWarden ↗</a>
   <button id="btnAbout" title="What these tools do, and how to get a plugin added">About · Add a plugin</button>
-  <button id="btnPrinters" title="The printers and the Spoolman the tools use">Printers…</button>
+  <button id="btnPrinters" title="The printers the tools use">Printers…</button>
+  <button id="btnSettings" title="Spoolman and LaneTag Link">Settings…</button>
 </div>
 <div id="pwBanner" hidden></div>
 <main id="frames"></main>
@@ -122,19 +123,26 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
   <table class="plist"><tbody id="plistBody"></tbody></table>
   <div class="row"><label class="small">Subnet <input id="scanNet" size="12" placeholder="192.168.1"></label><span class="small">.1 – .254, port</span><input id="scanPort" type="number" value="7125" style="width:70px"><button id="btnScanGo">Find printers</button><button id="btnScanAll" class="primary" hidden title="Add every printer found here that this page can read and that isn't in the list yet">Add all</button><span id="scanStatus" class="small"></span></div>
   <div id="scanList" style="max-height:40vh;overflow-y:auto"></div>
-  <h4 style="margin:14px 0 4px">Spoolman</h4>
+  <div class="row" id="linkFindRow"><button id="btnLinkFind" hidden title="LaneTag Link searches your network itself: it also finds printers whose Moonraker doesn't allow this page">Find printers with LaneTag Link</button></div>
+  <div id="linkFound" style="max-height:30vh;overflow-y:auto"></div>
+  <div class="row" style="justify-content:space-between;margin-top:10px"><button id="btnAddPrinter">Add printer</button><button id="btnClosePrinters" class="primary">Done</button></div>
+</dialog>
+
+<dialog id="dlgSettings">
+  <h3 style="margin-top:0">Settings</h3>
+  <p class="small">Kept in this browser, for all the tools.</p>
+  <h4 style="margin:4px 0 4px">Spoolman</h4>
   <p class="small" style="margin:0 0 4px">For Spool Rack and PrintWarden Lite's spools. Leave it empty if you don't use <a href="https://github.com/Donkie/Spoolman" target="_blank" rel="noopener">Spoolman</a>.</p>
   <div class="row"><input id="smUrl" placeholder="http://192.168.1.20:7912" style="flex:1"><button id="btnSmTest">Test</button><span id="smStatus" class="small"></span></div>
   <h4 style="margin:14px 0 4px">LaneTag Link</h4>
   <p class="small" style="margin:0 0 4px">LaneTag Link sends your spools' NFC tags and weights to your printers and Spoolman, from a reader and scale on USB or from your LaneTag Stations; it is Pegboard's LaneTag tab. It runs on your computer, or built into PrintWarden on a server. Connected, it also finds printers for Pegboard and reaches the ones whose Moonraker doesn't allow this page yet.</p>
-  <div id="linkBox"><div class="row"><span id="linkStatus" class="small">Looking for LaneTag Link…</span><span class="spacer" style="flex:1"></span><button id="btnLinkConnect" hidden>Connect</button><button id="btnLinkFind" hidden>Find printers with Link</button><button id="btnLinkForget" hidden title="Forget the connection in this browser (remove Pegboard on Link's page too)">Disconnect</button><button id="btnLinkScan" hidden title="Look for LaneTag Link on your network: on its own (port 7140) or built into PrintWarden (port 8095)">Look on the network</button></div><div id="linkScan" style="max-height:30vh;overflow-y:auto"></div><div id="linkPair" hidden></div><div id="linkFound" style="max-height:30vh;overflow-y:auto"></div></div>
-  <div class="row" style="justify-content:space-between;margin-top:10px"><button id="btnAddPrinter">Add printer</button><button id="btnClosePrinters" class="primary">Done</button></div>
+  <div id="linkBox"><div class="row"><span id="linkStatus" class="small">Looking for LaneTag Link…</span><span class="spacer" style="flex:1"></span><button id="btnLinkConnect" hidden>Connect</button><button id="btnLinkForget" hidden title="Forget the connection in this browser (remove Pegboard on Link's page too)">Disconnect</button><button id="btnLinkScan" hidden title="Look for LaneTag Link on your network: on its own (port 7140) or built into PrintWarden (port 8095)">Look on the network</button></div><div id="linkScan" style="max-height:30vh;overflow-y:auto"></div><div id="linkPair" hidden></div></div>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><button id="btnCloseSettings" class="primary">Done</button></div>
 </dialog>
-
 <dialog id="dlgAbout">
   <h3 style="margin-top:0" id="aboutTitle">About Pegboard Online</h3>
   <p id="aboutEdition"><b>Pegboard is powered by PrintWarden.</b> <b>Pegboard Online</b> is the online version, nothing to install, powered by PrintWarden Lite. <b>The full Pegboard</b> is part of <a href="https://github.com/DIEHARDave/PrintWarden#readme" target="_blank" rel="noopener"><b>PrintWarden</b></a>, which runs on a small server on your network: the same tools, with the full PrintWarden in place of PrintWarden Lite.</p>
-  <p><b>All your printer tools, hung in one place.</b> Tools for Klipper printers and Spoolman that run in your browser and talk to the printer's Moonraker (and your Spoolman) over your own network. Nothing is installed on the printer for them, and nothing changes until you press a button and confirm. They share one printer list and one Spoolman address (<b>Printers…</b>).</p>
+  <p><b>All your printer tools, hung in one place.</b> Tools for Klipper printers and Spoolman that run in your browser and talk to the printer's Moonraker (and your Spoolman) over your own network. Nothing is installed on the printer for them, and nothing changes until you press a button and confirm. They share one printer list (<b>Printers…</b>) and one Spoolman address (<b>Settings…</b>).</p>
   <ul>
     <li id="aboutPw"><b>PrintWarden Lite</b>: all your printers on one page: cameras, temperatures, progress, spools and console. It's the monitor from PrintWarden, without its server. <a href="https://github.com/DIEHARDave/PrintWarden#readme" target="_blank" rel="noopener"><b>The full PrintWarden</b></a> runs on a small server on your network, comes with the full Pegboard, and adds AI failure detection that can pause a print, timelapse videos rendered for you, a bed check before every print and Discord alerts. Free and open source.</li>
     <li><b>Printer Plugins Manager</b>: install and update HelixScreen plugins from their GitHub releases, and turn the printer's own plugins on or off, update and install them (Zmod, DeltaKit, Kiln OS, Snapmaker U1).</li>
@@ -166,7 +174,7 @@ if (location.protocol === "https:") {
 // The same block in every Workshop tool (Pegboard, PrintWarden Lite, Printer
 // Plugins Manager, HelixScreen Layout Editor, Spool Rack): keep them identical.
 // With Pegboard connected to LaneTag Link on this computer (localStorage
-// "workshop.link" = {url, token}, set by Pegboard's Printers… > Connect), a
+// "workshop.link" = {url, token}, set by Pegboard's Settings… > LaneTag Link > Connect), a
 // read from a printer's Moonraker that the browser blocks (the printer's
 // cors_domains doesn't list this page, or no local network access) is tried
 // again through Link, and that printer goes through Link for the rest of the
@@ -319,7 +327,7 @@ const TIMELAPSES = { id: "timelapses", label: "Timelapses", title: "Timelapses (
 const AI_TAB = { id: "ai", label: "AI Monitoring", title: "AI Monitoring: training (PrintWarden)", src: "/label/", repo: "DIEHARDave/PrintWarden", pw: true,
   icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQyIDYyIDMxMiAzMTIiIHdpZHRoPSIzMjAiIGhlaWdodD0iMzIwIj4KPHRpdGxlPkFJIE1vbml0b3Jpbmc8L3RpdGxlPgo8ZyBpZD0iYWktbW9uaXRvcmluZy1tYXJrIj4KPHJlY3QgaWQ9ImNhbWVyYSIgeD0iNTIiIHk9Ijc2IiB3aWR0aD0iMjc2IiBoZWlnaHQ9IjIzNiIgcng9IjIyIiBmaWxsPSIjM2E0ZTYzIiBzdHJva2U9IiM3NTkwYWQiIHN0cm9rZS13aWR0aD0iMTciLz4KPHJlY3QgaWQ9ImZyYW1lIiB4PSI3NCIgeT0iOTgiIHdpZHRoPSIyMzIiIGhlaWdodD0iMTkyIiByeD0iOCIgZmlsbD0iIzEyMjAyZSIgc3Ryb2tlPSIjMWIyNjMyIiBzdHJva2Utd2lkdGg9IjgiLz4KPHBhdGggaWQ9InNwYWdoZXR0aSIgZD0iTTExMCAyMjhDMTI2IDE4OCAxNTAgMjUyIDE2NiAyMTJTMjA0IDE3NiAyMTQgMjE0UzI0NiAyNDYgMjYyIDIwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjJiNjMyIiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgaWQ9ImJveCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWY1YjViIiBzdHJva2Utd2lkdGg9IjExIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgo8cGF0aCBkPSJNOTYgMTU2VjEzNkgxMjJNMjU4IDEzNkgyODRWMTU2TTI4NCAyMzhWMjU4SDI1OE0xMjIgMjU4SDk2VjIzOCIvPgo8L2c+CjxnIGlkPSJzcGFyayI+CjxjaXJjbGUgY3g9IjI5MiIgY3k9IjI5MCIgcj0iNTgiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzFiMjYzMiIgc3Ryb2tlLXdpZHRoPSIxMyIvPgo8cGF0aCBkPSJNMjkyIDI1NFEyOTcgMjg1IDMyNiAyOTBRMjk3IDI5NSAyOTIgMzI2UTI4NyAyOTUgMjU4IDI5MFEyODcgMjg1IDI5MiAyNTRaIiBmaWxsPSIjMmY4ZmUwIiBzdHJva2U9IiMxYjI2MzIiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L2c+CjwvZz4KPC9zdmc+Cg==" };  // PrintWarden docs/logo/ai-monitoring-mark-tiny-dark.svg
 // LaneTag Link on this computer (lanetag-link): its own page is the LaneTag
-// tab. Paired ("Connect" in Printers…), Pegboard can also use Link's API:
+// tab. Paired ("Connect" in Settings…), Pegboard can also use Link's API:
 // localStorage "workshop.link" = {url, token}.
 const LINK_KEY = "workshop.link";
 const LINK_DEFAULT = "http://localhost:7140";
@@ -631,7 +639,7 @@ async function phoneWrite() {
 
 // The LaneTag tab: always there. Link's own page in the frame once Pegboard
 // is connected to it; until then what Link adds, and how to set it up (the
-// same status and buttons as in Printers…).
+// same status and buttons as in Settings…).
 const LANETAG_PAGE = "https://projects.die-hard.net/lanetag";
 async function showLink(t) {
   const st = await linkState(), c = linkConf();
@@ -659,9 +667,9 @@ async function showLink(t) {
         <li>On an Android phone (Chrome, in Pegboard Online): read and write spool tags with the phone's own NFC.</li>
       </ul>
       ${PHONE_NFC ? '<p><b>On this phone:</b> once LaneTag Link is connected, this tab reads and writes spool tags with the phone\'s own NFC.</p>' : ""}
-      <p>LaneTag Link runs on your computer, or built into PrintWarden on a server. Pegboard looks for it on this computer and on your network; once it's found, <b>Connect</b> it here or under <b>Printers…</b> (you allow Pegboard once on Link's own page, with a code shown on both).</p>
+      <p>LaneTag Link runs on your computer, or built into PrintWarden on a server. Pegboard looks for it on this computer and on your network; once it's found, <b>Connect</b> it here or under <b>Settings…</b> (you allow Pegboard once on Link's own page, with a code shown on both).</p>
       <p><a class="btnlink" href="${LANETAG_PAGE}" target="_blank" rel="noopener">All about LaneTag ↗</a> <span class="small">The LaneTag project page: Stations, Link, the Bridge, the Hub, tags and guides.</span></p>`;
-    if ($("ltConnect")) $("ltConnect").onclick = () => { $("btnPrinters").click(); setTimeout(linkConnect, 300); };
+    if ($("ltConnect")) $("ltConnect").onclick = () => { $("btnSettings").click(); setTimeout(linkConnect, 300); };
     if ($("ltScan")) $("ltScan").onclick = () => scanLinks($("ltScanBox"), $("ltScan"));
     $("ltRetry").onclick = () => show(t.id);
     return;
@@ -750,7 +758,7 @@ function savePrinters(replace = false) { wsWrite(printers, replace); markEmpty()
 function markEmpty() {
   const none = !(wsRead() || []).length;
   $("btnPrinters").classList.toggle("attention", none);
-  $("btnPrinters").title = none ? "Start here: add your printers (Find printers scans your network)" : "The printers and the Spoolman the tools use";
+  $("btnPrinters").title = none ? "Start here: add your printers (Find printers scans your network)" : "The printers the tools use";
 }
 function renderPrinterTable() {
   const tb = $("plistBody"); tb.innerHTML = "";
@@ -874,10 +882,13 @@ async function runScan() {
   $("scanStatus").textContent = `Done: ${found} Moonraker found.`;
   $("btnScanGo").disabled = false;
 }
-$("btnPrinters").onclick = () => { printers = (wsRead() || []).map((p) => ({ ...p })); renderPrinterTable(); $("smUrl").value = localStorage.getItem(WS_SPOOLMAN) || ""; $("smStatus").textContent = ""; $("scanNet").value = load("pt.scanNet", "") || guessSubnet(); $("linkFound").innerHTML = ""; renderLink(); $("dlgPrinters").showModal(); };
+$("btnPrinters").onclick = () => { printers = (wsRead() || []).map((p) => ({ ...p })); renderPrinterTable(); $("scanNet").value = load("pt.scanNet", "") || guessSubnet(); $("linkFound").innerHTML = ""; renderLink(); $("dlgPrinters").showModal(); };
+// Settings: the Spoolman and LaneTag Link every tool uses
+$("btnSettings").onclick = () => { $("smUrl").value = localStorage.getItem(WS_SPOOLMAN) || ""; $("smStatus").textContent = ""; $("linkScan").innerHTML = ""; renderLink(); $("dlgSettings").showModal(); };
+$("btnCloseSettings").onclick = () => { saveSpoolman(); $("dlgSettings").close(); };
 $("btnAddPrinter").onclick = () => { printers.push({ name: "", url: "http://" }); renderPrinterTable(); };
 $("btnScanGo").onclick = runScan;
-$("btnClosePrinters").onclick = () => { savePrinters(); saveSpoolman(); $("dlgPrinters").close(); };
+$("btnClosePrinters").onclick = () => { savePrinters(); $("dlgPrinters").close(); };
 // Spoolman: one address for every tool, localStorage "workshop.spoolman"
 const WS_SPOOLMAN = "workshop.spoolman";
 function smNorm(u) { u = (u || "").trim().replace(/\/+$/, ""); if (u && !/^https?:\/\//i.test(u)) u = "http://" + u; return u; }
