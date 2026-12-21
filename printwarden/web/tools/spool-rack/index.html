@@ -502,7 +502,7 @@ let S = Object.assign({}, DEFAULTS, load("settings", {}));
 // Spoolman Dashboard refreshed every 30 s by default; Spool Rack reads once (once per browser)
 if (!load("rackDefaults", false)) { if (S.dashRefresh === 30) S.dashRefresh = 0; save("settings", S); save("rackDefaults", true); }
 // The Spoolman address is shared with the other Workshop tools (Pegboard's
-// Printers…, PrintWarden Lite) in localStorage "workshop.spoolman".
+// Settings…, PrintWarden Lite) in localStorage "workshop.spoolman".
 const WS_SPOOLMAN = "workshop.spoolman";
 function wsSpoolman() { try { return (localStorage.getItem(WS_SPOOLMAN) || "").trim(); } catch { return ""; } }
 // Cleared is "" (not removed): this tool's own older address is copied over
@@ -1855,7 +1855,7 @@ function needUrl() {
   if (!none) return false;
   $("welcome").innerHTML = `<h2>Where is your Spoolman?</h2>
     <p>Spool Rack shows your <a href="https://github.com/Donkie/Spoolman" target="_blank" rel="noopener">Spoolman</a> spools by printer and lane.
-      Enter Spoolman's address, for example <code>http://192.168.1.20:7912</code>${EMBEDDED ? " (it's also under <b>Printers…</b> in Pegboard's top bar)" : ""}.</p>
+      Enter Spoolman's address, for example <code>http://192.168.1.20:7912</code>${EMBEDDED ? " (it's also under <b>Settings…</b> in Pegboard's top bar)" : ""}.</p>
     <div class="row"><input id="wUrl" placeholder="http://192.168.1.20:7912"><button class="primary" id="wGo">Connect</button></div>
     <p class="muted">Lanes come from each spool's <b>Location</b> in Spoolman: <code>&lt;printer&gt; lane1</code>, <code>T0</code>, <code>slot2</code>…
       (LaneTag, PrintWarden's Sync and AFC write them this way). Spools without a printer location wait in the <b>Unassigned</b> column.</p>`;
@@ -1873,7 +1873,7 @@ function setSpoolman(u) {
   if (needUrl()) return;
   setTab(document.body.dataset.tab || "dash");
 }
-// Pegboard's Printers… (or another tool) changed the address
+// Pegboard's Settings… (or another tool) changed the address
 window.addEventListener("storage", (e) => { if (e.key === WS_SPOOLMAN) { const u = wsSpoolman(); if (u && u !== S.url) setSpoolman(u); } });
 
 if (location.protocol === "https:") {
