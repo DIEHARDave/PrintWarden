@@ -631,6 +631,8 @@
   .row .pick select { flex: 1 1 auto; min-width: 0; width: 100%; }
   .row .pick input { flex: 1 1 55%; }
   .row .pick input[hidden] { display: none; }
+  .row .pick label.onprinter { display: flex; align-items: center; gap: 3px; white-space: nowrap; font-size: 12px; }
+  .row .pick label.onprinter[hidden] { display: none; }
   /* Per-printer server settings, under each printer's row */
   .row .wsub {
     grid-column: 1 / -1;
@@ -733,7 +735,7 @@
 
 <dialog id="settings">
   <h2>Printers</h2>
-  <p>Leave Name empty to use the name set in the printer's Fluidd or Mainsail. With AI Monitoring on, the name is also the printer's folder name on the server. Host is the printer's address. Camera and Screen list the cameras and screen pages set up in the printer's Mainsail (its Moonraker webcam list); pick Custom… to type a path on that host or a full URL instead, or None for a printer without one. A camera that isn't attached to a printer works too: type its address in Custom…, such as <code>http://192.168.1.50:8080/stream.mjpg</code> (MJPEG) or <code>rtsp://user:pass@192.168.1.50:554/stream1</code> (RTSP; the PrintWarden server turns it into MJPEG, so it doesn't play in PrintWarden Lite). A bare <code>192.168.1.50:8080/stream</code> means http://. The camera picked here is also the one the server checks for failures. Changes are saved in this browser.</p>
+  <p>Leave Name empty to use the name set in the printer's Fluidd or Mainsail. With AI Monitoring on, the name is also the printer's folder name on the server. Host is the printer's address. Camera and Screen list the cameras and screen pages set up in the printer's Mainsail (its Moonraker webcam list); pick Custom… to type a path on that host or a full URL instead, or None for a printer without one. A camera that isn't attached to a printer works too: type its address in Custom…, such as <code>http://192.168.1.50:8080/stream.mjpg</code> (MJPEG) or <code>rtsp://user:pass@192.168.1.50:554/stream1</code> (RTSP; the PrintWarden server turns it into MJPEG, so it doesn't play in PrintWarden Lite). A bare <code>192.168.1.50:8080/stream</code> means http://. On a PrintWarden server, tick <b>On printer</b> next to such a camera to add it to the printer's own webcam list: the printer's timelapse then takes its frames from it (through this server), and AI Monitoring and the bed check use it too. The camera picked here is also the one the server checks for failures. Changes are saved in this browser.</p>
   <div class="rows" id="rows"></div>
   <!-- Add printer: a blank row to fill in by hand. Find printers: the PrintWarden
        server scans a subnet for Moonraker and offers what it finds (only offered
@@ -1199,6 +1201,16 @@ function snapshotUrl(t) {
 // RTSP), and a bare address like 192.168.1.50:8080/stream means http://
 const isRtsp = (stream) => /^rtsps?:\/\//i.test(stream || "");
 const isBareHost = (stream) => /^(\d{1,3}(\.\d{1,3}){3}|[a-z0-9-]+(\.[a-z0-9-]+)+)(:\d+)?(\/|\?|$)/i.test(stream || "");
+// "On printer": a camera not attached to the printer goes into the printer's
+// Moonraker webcam list under this name, with the PrintWarden server's snapshot
+// address, so its timelapse, AI Monitoring and the bed check use it too
+const PW_CAM = "PrintWarden camera";
+const notPwCam = (c) => c.name !== PW_CAM;
+function isExternalCam(url, host) {
+  if (isRtsp(url) || isBareHost(url)) return true;
+  const m = /^https?:\/\/([^/:?#]+)/i.exec(url || "");
+  return !!m && m[1].toLowerCase() !== (host || "").toLowerCase();
+}
 function streamUrl(p, stream = p.stream) {
   if (/^https?:\/\//i.test(stream)) return stream;
   if (isRtsp(stream)) return "api/camera.mjpg?url=" + encodeURIComponent(stream);
@@ -1244,7 +1256,7 @@ async function getJson(url, ms = 5000) {
 async function loadMainsailMeta(t) {
   // Camera orientation from the printer's Moonraker webcam settings
   getCams(t.p.host).then((cams) => {
-    const videos = (cams || []).filter((c) => c.service !== "iframe");
+    const videos = (cams || []).filter((c) => c.service !== "iframe" && notPwCam(c));
     if (!t.p.stream) { t.cams = []; renderCamPill(t); return; }   // Camera: None
     t.cam = videos.find((c) => samePath(c.stream_url, t.p.stream, t.p.host) || samePath(camStream(c), t.p.stream, t.p.host)) || videos[0];
     // Cameras the pill cycles through: the one from Settings first, then the
@@ -3241,6 +3253,15 @@ function getCams(host) {
 function showPick(sel) {
   const input = sel.nextElementSibling;
   input.hidden = sel.value !== "__custom";
+  if (sel.dataset.pick === "cam") showOnPrinter(sel.closest("[data-row]"));
+}
+// The "On printer" box: a Custom… camera that isn't the printer's own, on a
+// page served by PrintWarden (the server answers the printer's snapshot requests)
+function showOnPrinter(r) {
+  const box = r.querySelector("label.onprinter");
+  if (!box) return;
+  const sel = r.querySelector('[data-pick="cam"]'), url = r.querySelector('[data-k="stream"]').value.trim();
+  box.hidden = !(watchOn && sel.value === "__custom" && isExternalCam(url, rowHost(r)));
 }
 async function loadPick(r) {
   const host = rowHost(r);
@@ -3257,7 +3278,7 @@ async function loadPick(r) {
     showPick(camSel); showPick(scrSel);
     return;
   }
-  const videos = cams.filter((c) => c.service !== "iframe");
+  const videos = cams.filter((c) => c.service !== "iframe" && notPwCam(c));
   const pages = cams.filter((c) => c.service === "iframe");
   // The camera whose stream this row already uses; a row still on the page's
   // default guess takes the server's webcam, or else the first camera
@@ -3293,6 +3314,9 @@ $("rows").addEventListener("change", (e) => {
     if (sel.value === "__custom") input.focus();
   }
   if (e.target.dataset.k === "host") loadPick(e.target.closest("[data-row]"));
+});
+$("rows").addEventListener("input", (e) => {
+  if (e.target.dataset.k === "stream" || e.target.dataset.k === "host") showOnPrinter(e.target.closest("[data-row]"));
 });
 function pwHookShow() {
   const set = pwSettings.notify.discord_webhook_set && !pwHookClear;
@@ -3347,6 +3371,7 @@ function pwReadPrinters(renames = []) {
     });
     const cam = r.querySelector('[data-pick="cam"]').value;
     if (cam && cam !== "__custom") p.webcam = cam;   // None: the server keeps its webcam
+    if (cam === "__custom" && !r.querySelector("label.onprinter").hidden && r.querySelector('[data-k="camOnPrinter"]').checked) p.webcam = PW_CAM;
     // One name: the row's Name, else the printer's Mainsail name. While that
     // is not known yet (printer offline) the server keeps the name it has.
     const old = sub.dataset.wname || "";
@@ -3650,6 +3675,30 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeZoom(
 function mainsailNameFor(host) {
   return tiles.find((t) => t.p.host === host)?.mainsailName || "";
 }
+// Put "On printer" cameras into (or take them out of) the printers' Moonraker
+// webcam lists, through the PrintWarden server (no CORS needed on the printer)
+async function syncPrinterCams(prev, next) {
+  const errs = [];
+  const base = (pwSettings?.web?.url || location.origin).replace(/\/+$/, "");
+  for (const p of next) {
+    if (!p.host) continue;
+    const old = prev.find((x) => x.host === p.host);
+    const key = encodeURIComponent(p.host);
+    try {
+      if (p.camOnPrinter && !(old?.camOnPrinter && old.stream === p.stream)) {
+        const r = await fetch(`api/cameras/${key}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: p.stream, base }) });
+        if (!r.ok) throw new Error(await r.text());
+      } else if (!p.camOnPrinter && old?.camOnPrinter) {
+        await fetch(`api/cameras/${key}`, { method: "DELETE" });
+      } else continue;
+      delete camLists[p.host];
+    } catch (e) { errs.push(`${p.name || p.host}: ${e.message || e}`); }
+  }
+  for (const old of prev) {
+    if (old.camOnPrinter && !next.some((x) => x.host === old.host)) fetch(`api/cameras/${encodeURIComponent(old.host)}`, { method: "DELETE" }).catch(() => {});
+  }
+  return errs;
+}
 function rowHtml(p) {
   return `
     <div class="row" data-row>
@@ -3661,7 +3710,7 @@ function rowHtml(p) {
       <input type="checkbox" data-k="show" ${p.show === false ? "" : "checked"} title="Show">
       <input type="text" data-k="name" value="${esc(p.name)}" placeholder="${esc(mainsailNameFor(p.host) || "From Mainsail")}">
       <input type="text" data-k="host" value="${esc(p.host)}" placeholder="192.168.1.x">
-      <span class="wide pick"><select data-pick="cam" title="Camera from the printer's webcam list"><option value="__custom">Custom…</option></select><input type="text" data-k="stream" value="${esc(p.stream)}" placeholder="/webcam/?action=stream" title="A path on the printer (/webcam/?action=stream), or any camera on the network: http://IP:port/… for MJPEG, rtsp://IP:554/… for RTSP (needs the PrintWarden server), or just IP:port/path"></span>
+      <span class="wide pick"><select data-pick="cam" title="Camera from the printer's webcam list"><option value="__custom">Custom…</option></select><input type="text" data-k="stream" value="${esc(p.stream)}" placeholder="/webcam/?action=stream" title="A path on the printer (/webcam/?action=stream), or any camera on the network: http://IP:port/… for MJPEG, rtsp://IP:554/… for RTSP (needs the PrintWarden server), or just IP:port/path"><label class="onprinter"${p.camOnPrinter ? "" : " hidden"} title="Add this camera to the printer's Moonraker webcam list as '${PW_CAM}', with a snapshot address on this PrintWarden server. The printer's timelapse then takes its frames from it, and AI Monitoring and the bed check use it."><input type="checkbox" data-k="camOnPrinter"${p.camOnPrinter ? " checked" : ""}> On printer</label></span>
       <span class="wide pick"><select data-pick="screen" title="Screen page from the printer's webcam list"><option value="__custom">Custom…</option></select><input type="text" data-k="screen" value="${esc(p.screen || "")}" placeholder="none"></span>
       <select data-k="logoBg" class="wide" title="Box behind the logo">
         ${[["auto", "Auto"], ["light", "Light"], ["dark", "Dark"], ["none", "None"]].map(([v, l]) => `<option value="${v}" ${(p.logoBg || "auto") === v ? "selected" : ""}>${l}</option>`).join("")}
@@ -3687,6 +3736,7 @@ function readRows() {
       host: v("host").value.trim(),
       stream: r.querySelector('[data-pick="cam"]').value === "" ? "" : v("stream").value.trim() || "/webcam/?action=stream",
       streamSet: true,  // chosen in Settings: never picked automatically again
+      camOnPrinter: !r.querySelector("label.onprinter").hidden && v("camOnPrinter").checked,
       screen: v("screen").value.trim(),
       screenSet: true,  // chosen in Settings (None included): never picked automatically again
       logoBg: v("logoBg").value,
@@ -3810,6 +3860,8 @@ $("saveSettings").addEventListener("click", async () => {
   const { bad } = filterTests(cf);
   $("cfMsg").textContent = bad.length ? "Not a valid regular expression: " + bad.join(", ") : "";
   if (bad.length) return;
+  const camErrs = await syncPrinterCams(printers, readRows());
+  if (camErrs.length && !confirm("The camera could not be set on the printer:\n\n" + camErrs.join("\n") + "\n\nSave the other settings anyway?")) return;
   if (!(await pwSave())) return;
   consoleFilters = cf;
   store.set("consoleFilters", consoleFilters);
@@ -3882,7 +3934,7 @@ async function autoScreens() {
     const cams = await getCams(p.host);
     const page = (cams || []).find((c) => c.service === "iframe" && c.stream_url);
     if (page && !p.screen && !p.screenSet) { p.screen = page.stream_url; changed = true; }
-    const video = (cams || []).find((c) => c.service !== "iframe" && camStream(c));
+    const video = (cams || []).find((c) => c.service !== "iframe" && notPwCam(c) && camStream(c));
     if (video && !p.streamSet && (p.stream || DEFAULT_STREAM) === DEFAULT_STREAM && camStream(video) !== DEFAULT_STREAM) { p.stream = camStream(video); changed = true; }
   }));
   if (!changed) return;

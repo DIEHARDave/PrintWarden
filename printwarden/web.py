@@ -11,7 +11,7 @@ from importlib import resources
 import aiohttp
 from aiohttp import web
 
-from . import config, faults, plugin, storage, training
+from . import camera, config, faults, plugin, storage, training
 from .detect import VISUALIZATION_THRESH
 from .detect import Snapshot
 from .moonraker import MoonrakerError
@@ -479,6 +479,11 @@ def _mount_lanetag(app: web.Application, port: int) -> bool:
 async def start(sup) -> web.AppRunner:
     app = web.Application()
     app["sup"] = sup
+    app["cameras"] = camera.Cameras(sup.session, sup.cfg.ffmpeg.binary)
+
+    async def close_cameras(app: web.Application) -> None:
+        await app["cameras"].close()
+    app.on_cleanup.append(close_cameras)
     app.add_routes([
         web.get("/", front),
         web.get("/monitor", to_monitor),
@@ -507,6 +512,7 @@ async def start(sup) -> web.AppRunner:
         *training.routes(),
         *plugin.routes(),
         *storage.routes(),
+        *camera.routes(),
     ])
     app["lanetag"] = _mount_lanetag(app, sup.cfg.web.port)
     runner = web.AppRunner(app, access_log=None)
