@@ -36,6 +36,32 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 syst
 .topbar .tagline b { color: var(--text); font-weight: 600; }
 .topbar .spacer { flex: 1; }
 nav.tools { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+/* Phones: one short bar; the tools, Printers…, Settings… and About in a menu */
+#navBtn { display: none; }
+#navMenu { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: rgba(0,0,0,.55); }
+#navMenu[hidden] { display: none; }
+#navMenu .nm-panel { background: var(--panel); border-bottom: 1px solid var(--line); padding: 8px; max-height: 100%; overflow-y: auto; display: grid; gap: 4px; }
+#navMenu a, #navMenu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 8px 12px; border-radius: 8px; border: 1px solid transparent;
+  background: none; color: var(--text); font: 600 15px/1.2 system-ui, sans-serif; text-decoration: none; text-align: left; cursor: pointer; }
+#navMenu a.active { background: #1f4f86; border-color: #2d6bb3; }
+#navMenu a img { width: 22px; height: 22px; flex: none; }
+#navMenu .nm-group { border: 1px solid color-mix(in srgb, #f2b632 55%, transparent); border-radius: 10px; padding: 4px; display: grid; gap: 2px;
+  background: color-mix(in srgb, #f2b632 6%, transparent); }
+#navMenu .nm-cap { font-size: 11px; color: var(--dim); padding: 2px 8px 0; text-transform: uppercase; letter-spacing: .06em; }
+#navMenu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100%; }
+#navMenu button { background: var(--panel2); border-color: var(--line); }
+@media (max-width: 720px) {
+  .topbar { flex-wrap: nowrap; gap: 8px; padding: 6px 10px; }
+  .topbar .home img, .topbar h1.brand img { height: 28px; width: auto; }
+  .topbar h1.brand { margin: 0; }
+  .topbar .tagline, nav.tools, .topbar .spacer, #btnAbout, #btnPrinters, #btnSettings, #btnFullPw { display: none !important; }
+  #navBtn { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; max-width: 60vw; min-height: 38px; padding: 6px 10px;
+    font-weight: 600; background: #1f4f86; border-color: #2d6bb3; }
+  #navBtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #navBtn img { width: 20px; height: 20px; flex: none; }
+  #navBtn.attention { box-shadow: 0 0 0 2px var(--warn); }
+  .ws-strip { font-size: 10px; }
+}
 /* The tabs that are PrintWarden itself (full Pegboard only): one outlined group */
 nav.tools .pwgroup { display: inline-flex; gap: 4px; align-items: center; padding: 2px; margin-right: 4px;
   border: 1px solid color-mix(in srgb, #f2b632 55%, transparent); border-radius: 9px;
@@ -111,7 +137,9 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
   <button id="btnAbout" title="What these tools do, and how to get a plugin added">About · Add a plugin</button>
   <button id="btnPrinters" title="The printers the tools use">Printers…</button>
   <button id="btnSettings" title="Spoolman and LaneTag Link">Settings…</button>
+  <button id="navBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Tools, printers and settings"></button>
 </div>
+<div id="navMenu" hidden><div class="nm-panel" id="navPanel"></div></div>
 <div id="pwBanner" hidden></div>
 <main id="frames"></main>
 <div class="ws-strip">Part of <a href="https://projects.die-hard.net/" target="_blank" rel="noopener">DIEHARDave's Workshop</a> · <a href="https://projects.die-hard.net/tools" target="_blank" rel="noopener">More tools</a> · <span id="projWrap" hidden><a id="projLink" href="#" target="_blank" rel="noopener"></a> · </span><a id="srcLink" href="https://github.com/DIEHARDave" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://projects.die-hard.net/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://ko-fi.com/DIEHARDave" target="_blank" rel="noopener">Support on Ko-fi ♥</a> · © 2026 DIEHARDave's Workshop</div>
@@ -730,6 +758,7 @@ function show(id) {
   }
   if (frames[t.id] && !t.link && !t.sm) frames[t.id].hidden = false;
   document.querySelectorAll("#toolNav a").forEach((a) => a.classList.toggle("active", a.dataset.id === t.id));
+  markNavBtn();
   document.title = `${t.title} · ${EDITION}`;
   $("srcLink").href = "https://github.com/" + t.repo;
   $("projWrap").hidden = !t.page;
@@ -744,7 +773,38 @@ function drawNav() {
   const pw = TOOLS.filter((t) => t.pw);
   $("toolNav").innerHTML = (pw.length ? `<span class="pwgroup" title="Part of PrintWarden on this server">${pw.map(tab).join("")}</span>` : "")
     + TOOLS.filter((t) => !t.pw).map(tab).join("");
+  drawNavMenu();
 }
+// Phones: the same tabs and buttons, in a menu under the bar
+function drawNavMenu() {
+  const tab = (t) => `<a href="#${t.id}" data-id="${t.id}">${t.icon ? `<img src="${t.icon}" alt="">` : ""}${esc(t.label)}</a>`;
+  const pw = TOOLS.filter((t) => t.pw);
+  const acts = [["btnFullPw", "Full PrintWarden ↗"], ["btnPrinters", "Printers…"], ["btnSettings", "Settings…"], ["btnAbout", "About · Add a plugin"]]
+    .filter(([id]) => !$(id).hidden).map(([id, label]) => `<button type="button" data-act="${id}">${label}</button>`).join("");
+  $("navPanel").innerHTML = (pw.length ? `<div class="nm-group"><div class="nm-cap">PrintWarden</div>${pw.map(tab).join("")}</div>` : "")
+    + TOOLS.filter((t) => !t.pw).map(tab).join("") + "<hr>" + acts;
+  markNavBtn();
+}
+function markNavBtn() {
+  const id = (document.querySelector("#toolNav a.active") || {}).dataset?.id;
+  const t = TOOLS.find((x) => x.id === id) || TOOLS[0];
+  $("navBtn").innerHTML = `${t.icon ? `<img src="${t.icon}" alt="">` : ""}<span>${esc(t.label)}</span> ▾`;
+  document.querySelectorAll("#navPanel a").forEach((a) => a.classList.toggle("active", a.dataset.id === t.id));
+}
+function navMenu(open) {
+  const m = $("navMenu");
+  if (open) { drawNavMenu(); m.style.top = document.querySelector(".topbar").getBoundingClientRect().bottom + "px"; }
+  m.hidden = !open;
+  $("navBtn").setAttribute("aria-expanded", String(!!open));
+}
+$("navBtn").onclick = () => navMenu($("navMenu").hidden);
+$("navMenu").onclick = (e) => {
+  const a = e.target.closest("a[data-id]"), b = e.target.closest("[data-act]");
+  if (a) { e.preventDefault(); navMenu(false); show(a.dataset.id); return; }
+  if (b) { navMenu(false); $(b.dataset.act).click(); return; }
+  if (e.target === $("navMenu")) navMenu(false);
+};
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("navMenu").hidden) navMenu(false); });
 drawNav();
 $("toolNav").onclick = (e) => { const a = e.target.closest("a[data-id]"); if (!a) return; e.preventDefault(); show(a.dataset.id); };
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
@@ -758,6 +818,7 @@ function savePrinters(replace = false) { wsWrite(printers, replace); markEmpty()
 function markEmpty() {
   const none = !(wsRead() || []).length;
   $("btnPrinters").classList.toggle("attention", none);
+  $("navBtn").classList.toggle("attention", none);
   $("btnPrinters").title = none ? "Start here: add your printers (Find printers scans your network)" : "The printers the tools use";
 }
 function renderPrinterTable() {
@@ -910,7 +971,7 @@ const SPOOLMAN_TAB = { id: "spoolman", label: "Spoolman", title: "Spoolman", sm:
   icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3QgeD0iMyIgeT0iNiIgd2lkdGg9IjUiIGhlaWdodD0iMjAiIHJ4PSIyIiBmaWxsPSIjNTM2OTdmIi8+PHJlY3QgeD0iMjQiIHk9IjYiIHdpZHRoPSI1IiBoZWlnaHQ9IjIwIiByeD0iMiIgZmlsbD0iIzUzNjk3ZiIvPjxyZWN0IHg9IjgiIHk9IjkiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNCIgZmlsbD0iIzJmOGZlMCIvPjxwYXRoIGQ9Ik04IDEzaDE2TTggMTdoMTZNOCAyMWgxNiIgc3Ryb2tlPSIjMWI1ZmEwIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTYiIHI9IjIuMiIgZmlsbD0iIzE0MWMyNSIvPjwvc3ZnPg==" };
 const smUrlNow = () => smNorm(localStorage.getItem(WS_SPOOLMAN) || "");
 const activeTool = () => (document.querySelector("#toolNav a.active") || {}).dataset?.id || location.hash.slice(1);
-function markActive(id) { document.querySelectorAll("#toolNav a").forEach((a) => a.classList.toggle("active", a.dataset.id === id)); }
+function markActive(id) { document.querySelectorAll("#toolNav a").forEach((a) => a.classList.toggle("active", a.dataset.id === id)); markNavBtn(); }
 function syncSpoolmanTab() {
   const u = smUrlNow(), has = TOOLS.includes(SPOOLMAN_TAB), cur = activeTool();
   if (u && !has) {
