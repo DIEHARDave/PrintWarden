@@ -36,7 +36,8 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 syst
 .topbar .tagline b { color: var(--text); font-weight: 600; }
 .topbar .spacer { flex: 1; }
 nav.tools { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-/* Phones: one short bar; the tools, Printers…, Settings… and About in a menu */
+/* Phones (and any short screen, like a phone on its side): one short bar; the tools,
+   Printers…, Settings… and About in a menu; no footer */
 #navBtn { display: none; }
 #navMenu { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: rgba(0,0,0,.55); }
 #navMenu[hidden] { display: none; }
@@ -50,9 +51,9 @@ nav.tools { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 #navMenu .nm-cap { font-size: 11px; color: var(--dim); padding: 2px 8px 0; text-transform: uppercase; letter-spacing: .06em; }
 #navMenu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100%; }
 #navMenu button { background: var(--panel2); border-color: var(--line); }
-@media (max-width: 720px) {
-  .topbar { flex-wrap: nowrap; gap: 8px; padding: 6px 10px; }
-  .topbar .home img, .topbar h1.brand img { height: 28px; width: auto; }
+@media (max-width: 720px), (max-height: 520px) {
+  .topbar { flex-wrap: nowrap; gap: 8px; padding: 4px 10px; }
+  .topbar .home img, .topbar h1.brand img { height: 26px; width: auto; }
   .topbar h1.brand { margin: 0; }
   .topbar .tagline, nav.tools, .topbar .spacer, #btnAbout, #btnPrinters, #btnSettings, #btnFullPw { display: none !important; }
   #navBtn { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; max-width: 60vw; min-height: 38px; padding: 6px 10px;
@@ -60,7 +61,7 @@ nav.tools { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
   #navBtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #navBtn img { width: 20px; height: 20px; flex: none; }
   #navBtn.attention { box-shadow: 0 0 0 2px var(--warn); }
-  .ws-strip { font-size: 10px; }
+  .ws-strip { display: none; }
 }
 /* The tabs that are PrintWarden itself (full Pegboard only): one outlined group */
 nav.tools .pwgroup { display: inline-flex; gap: 4px; align-items: center; padding: 2px; margin-right: 4px;

@@ -344,9 +344,11 @@
   .bar a.pwfull:hover { background: #2a62a3; }
   #fullBanner { display: flex; align-items: center; gap: 10px; padding: 6px 12px; font-size: 13px; background: #16263a; border-bottom: 1px solid #2d4f78; }
   #fullBanner[hidden] { display: none; }
-  /* Phones: the view controls fold behind View ▾; the banner wraps */
+  /* Phones (and short screens, like a phone on its side): the view controls fold behind
+     View ▾; the banner wraps; no footer */
   #viewBtn { display: none; }
-  @media (max-width: 720px) {
+  @media (max-width: 720px), (max-height: 520px) {
+    .ws-strip { display: none !important; }
     .bar { gap: 6px 10px; padding: 6px 8px; }
     #viewBtn { display: inline-block; }
     .bar > label, .bar > .rowsmenu { display: none; }
