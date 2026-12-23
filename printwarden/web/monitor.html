@@ -489,11 +489,24 @@
     border: 1px solid transparent; border-radius: 6px;
     color: inherit; text-decoration: none; text-align: center;
   }
-  a.lane:hover { border-color: var(--accent); }
+  .spools .lane:has(a:hover) { border-color: var(--accent); }
   .spools .lane.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
   .spools .lane.empty { opacity: .5; }
-  .spools .lane svg { width: clamp(28px, calc(var(--tile-w, 360px) * 0.11), 48px); height: auto; margin-bottom: 2px; }
-  .spools .lane > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .spools .lane svg { width: clamp(28px, calc(var(--tile-w, 360px) * 0.11), 48px); height: auto; margin-bottom: 2px; display: block; }
+  /* The spool between its load/unload arrows (bottom left and right) */
+  .spools .lspool { display: flex; align-items: flex-end; justify-content: center; gap: 2px; max-width: 100%; }
+  .spools .lsvg { display: block; color: inherit; min-width: 0; }
+  .spools .lsvg svg { max-width: 100%; }
+  .spools .lbtn {
+    flex: none; width: 16px; height: 16px; padding: 0; margin-bottom: 2px;
+    font-size: 9px; line-height: 1; border-radius: 4px; cursor: pointer;
+    background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+  }
+  .spools .lbtn:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+  .spools .lbtn:disabled { opacity: .35; cursor: default; }
+  .spools .lbtn.none { visibility: hidden; }
+  .spools .ltext { display: flex; flex-direction: column; align-items: center; gap: 1px; max-width: 100%; min-width: 0; color: inherit; text-decoration: none; }
+  .spools .lane > *, .spools .ltext > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .spools .lkey { font-weight: 600; font-size: 12px; }
   .spools .lkey .sid { font-weight: 400; color: var(--muted); }
   /* min-height: an empty line still takes its row, so every printer's
@@ -1768,6 +1781,9 @@ function buildGrid() {
       autoKey: "",       // changes auto sync saw last refresh, written once seen twice
       activeSpool: null, // Moonraker's active Spoolman spool
       activeTool: null,  // 0-based head in use on multi-head printers
+      printState: "",    // print_stats state ("printing", "paused", ...)
+      gcodeCmds: null,   // Set of the printer's G-code commands (load/unload arrows)
+      laneBusy: "",      // lane whose load/unload command is still running
       syncMsg: "",
       clog: el.querySelector(".console .clog"),
       cinput: el.querySelector(".console input"),
@@ -1781,6 +1797,10 @@ function buildGrid() {
       screenNative(t).then((n) => { t.screenSize = n; fitFrame(t.frame.parentElement, t.frame, n); });
     }
     t.ssync.addEventListener("click", () => syncSpools(t));
+    t.lanesEl.addEventListener("click", (e) => {
+      const b = e.target.closest("button.lbtn");
+      if (b) { e.preventDefault(); laneAction(t, b.dataset.lane, b.dataset.act); }
+    });
     t.touchpill?.addEventListener("click", () => toggleTouch(t));
     t.campill.addEventListener("click", () => nextCam(t));
     el.querySelector(".console form").addEventListener("submit", (e) => { e.preventDefault(); sendGcode(t); });
@@ -2010,6 +2030,7 @@ async function pollOne(t) {
     const klippy = s.webhooks?.state;
     let state = s.print_stats?.state || "standby";
     if (klippy && klippy !== "ready") state = "error";
+    t.printState = state;
     const pct = Math.round((s.virtual_sdcard?.progress || 0) * 100);
 
     dot.className = "dot " + state;
@@ -2377,7 +2398,7 @@ async function loadLanes(t) {
     // mapped to it right now.
     const idx = /^\d+$/.test(String(l.lane)) ? +l.lane : null;
     const afcLane = idx === null ? undefined : order[idx];
-    if (afcLane) { l.key = afcLane; l.tools = tools.get(afcLane) || []; }
+    if (afcLane) { l.key = afcLane; l.tools = tools.get(afcLane) || []; l.afcLane = afcLane; l.inTool = !!spools.get(afcLane)?.tool_loaded; }
     // AFC's own spool_id is the live assignment (SpoolLink, SET_SPOOL_ID).
     // lane_data can lag behind it: on the U1 HelixScreen left spool 79 in T0
     // after SpoolLink put spool 17 in E0. AFC wins when it names a spool.
@@ -2412,6 +2433,7 @@ async function loadLanes(t) {
     const absent = afc.get(name) === false;
     t.lanes.push({
       key: name, lane: idx, tools: tools.get(name) || [], absent,
+      afcLane: name, inTool: !!a.tool_loaded,
       spool_id: a.spool_id,
       color: absent ? "" : a.color,
       material: a.material && a.material !== "NONE" ? a.material : "",
@@ -2420,6 +2442,11 @@ async function loadLanes(t) {
   if (order.length) t.lanes.sort((a, b) => (+a.lane - +b.lane) || a.key.localeCompare(b.key, undefined, { numeric: true }));
   if (t.lanes.length && t.laneState === "none") t.laneState = "ok";
   if (!(await loadTagUids(t))) ok = false;
+  if (!t.gcodeCmds) {
+    try {
+      t.gcodeCmds = new Set(Object.keys((await getJson(moonrakerUrl(t.p, "/printer/gcode/help"), 4000)) || {}));
+    } catch { t.gcodeCmds = null; }
+  }
   try {
     t.activeSpool = (await getJson(moonrakerUrl(t.p, "/server/spoolman/spool_id"), 4000))?.spool_id ?? null;
   } catch (e) {
@@ -2428,6 +2455,9 @@ async function loadLanes(t) {
     if (e.message !== "404") ok = false;
   }
   t.lanesOk = ok;
+  // Read the command list again after a failed read (Klipper restarted,
+  // macros may have changed)
+  if (!ok) t.gcodeCmds = null;
 }
 // AFC lane name and mapped tools -> filament present (prep, load or in the
 // toolhead), AFC's lanes in physical order, and lane -> tools mapped to it
@@ -2455,7 +2485,7 @@ async function loadAfcPresence(t) {
       const present = !!(v.prep || v.load || v.tool_loaded);
       const name = obj.slice(9);
       m.set(name, present);
-      spools.set(name, { spool_id: v.spool_id, color: v.color, material: v.material });
+      spools.set(name, { spool_id: v.spool_id, color: v.color, material: v.material, tool_loaded: !!v.tool_loaded });
       const mapped = [].concat(v.map || []).filter(Boolean).map(String);
       tools.set(name, mapped);
       mapped.forEach((tool) => { if (!m.has(tool)) m.set(tool, present); });
@@ -2593,12 +2623,89 @@ async function autoSyncTile(t) {
   await syncSpools(t, true);
 }
 
+// The commands behind a lane's load/unload arrows, from the commands this
+// printer has: AFC (Zmod AFC, Kiln, FLSUN_AFC, the U1) loads with CHANGE_TOOL
+// and unloads the toolhead with TOOL_UNLOAD, or ejects a lane that is not in
+// the toolhead with LANE_UNLOAD. Zmod's multi-head printers (Creator 5) take
+// LOAD_FILAMENT / UNLOAD_FILAMENT T=<head>. A single-head printer's one spool
+// uses plain LOAD_FILAMENT / UNLOAD_FILAMENT. null: no arrow.
+function laneCommands(t, l, lanes) {
+  const c = t.gcodeCmds;
+  const out = { load: null, unload: null, unloadText: "Unload" };
+  if (!c || t.laneState === "offline") return out;
+  if (l.afcLane && c.has("CHANGE_TOOL")) {
+    if (l.absent) return out;
+    const lane = l.afcLane;
+    if (!l.inTool) out.load = `CHANGE_TOOL LANE=${lane}`;
+    if (l.inTool && c.has("TOOL_UNLOAD")) out.unload = `TOOL_UNLOAD LANE=${lane}`;
+    else if (!l.inTool && c.has("LANE_UNLOAD")) { out.unload = `LANE_UNLOAD LANE=${lane}`; out.unloadText = "Eject"; }
+    return out;
+  }
+  if (!c.has("LOAD_FILAMENT") || !c.has("UNLOAD_FILAMENT")) return out;
+  const heads = t.heaters?.extruders?.length || 0;
+  const idx = /^\d+$/.test(String(l.lane)) ? +l.lane : null;
+  let arg = null;
+  if (heads > 1 && t.heaters?.zmodColor && idx !== null && idx < heads) arg = ` T=${idx}`;
+  else if (heads === 1 && lanes.length === 1) arg = "";
+  if (arg === null) return out;
+  if (!l.absent) out.unload = "UNLOAD_FILAMENT" + arg;
+  out.load = "LOAD_FILAMENT" + arg;
+  return out;
+}
+async function laneAction(t, key, act) {
+  const lanes = t.renderedLanes || [];
+  const l = lanes.find((x) => x.key === key);
+  if (!l || t.laneBusy) return;
+  const cmds = laneCommands(t, l, lanes);
+  const script = act === "load" ? cmds.load : cmds.unload;
+  if (!script) return;
+  if (t.printState === "printing") { alert(`${displayName(t)} is printing. Pause the print first.`); return; }
+  const what = act === "load" ? "Load" : cmds.unloadText;
+  if (!confirm(`${what} ${l.key} on ${displayName(t)}?\n\nThe printer heats and moves the filament.\nSends: ${script}`)) return;
+  t.laneBusy = key;
+  t.syncMsg = `${what} ${l.key}…`;
+  renderSpools(t);
+  setTimeout(() => pollConsole(t), 400);
+  try {
+    // Moonraker answers when the command is done (a tool change takes a while)
+    const res = await fetch(moonrakerUrl(t.p, "/printer/gcode/script?script=" + encodeURIComponent(script)), { method: "POST" });
+    t.syncMsg = res.ok ? `${what} ${l.key} done` : `${what} ${l.key} failed (see Console)`;
+  } catch {
+    t.syncMsg = `${what} ${l.key}: no answer from the printer`;
+  }
+  t.laneBusy = "";
+  pollConsole(t);
+  refreshSpools();
+  renderSpools(t);
+}
+// The spool picture (a Spoolman link when it has a spool) between its arrows
+function spoolRow(t, l, lanes, svg, link) {
+  const pic = link ? `<a class="lsvg" href="${link}" target="_blank" rel="noopener">${svg}</a>` : `<span class="lsvg">${svg}</span>`;
+  const arrows = laneArrows(t, l, lanes);
+  if (!arrows) return `<span class="lspool">${pic}</span>`;
+  const [left, right] = arrows.split("</button>");
+  return `<span class="lspool">${left}</button>${pic}${right}</button></span>`;
+}
+// The two arrows beside a lane's spool: unload/eject left, load right
+function laneArrows(t, l, lanes) {
+  const c = laneCommands(t, l, lanes);
+  if (!c.load && !c.unload) return "";
+  const busy = !!t.laneBusy, printing = t.printState === "printing";
+  const btn = (act, cmd, glyph, text) => {
+    const off = !cmd || busy || printing;
+    const tip = !cmd ? "" : printing ? `${text}: not while printing` : busy ? "A load/unload is running" : `${text} ${l.key} (${cmd})`;
+    return `<button type="button" class="lbtn ${act}${cmd ? "" : " none"}" data-lane="${esc(l.key)}" data-act="${act}"${off ? " disabled" : ""}${tip ? ` title="${esc(tip)}"` : ""}>${glyph}</button>`;
+  };
+  return btn("unload", c.unload, "◀", c.unloadText) + btn("load", c.load, "▶", "Load");
+}
+
 function renderSpools(t) {
   if (t.lanes === null) return;
   const base = spoolmanBase.replace(/\/+$/, "");
   let lanes = t.lanes;
   // No lane_data but an active spool (single-head printer): show that one
   if (!lanes.length && isId(t.activeSpool)) lanes = [{ key: "Active", spool_id: t.activeSpool }];
+  t.renderedLanes = lanes;
 
   // Folded row: one line per lane, "● E1 → T0 #29 · 539 g"
   const compact = [];
@@ -2617,7 +2724,7 @@ function renderSpools(t) {
       // No filament in the lane: show it empty
       if (l.absent) {
         compact.push(`<span class="sl empty" title="${esc(l.key + toolTip + " · no filament")}"><span class="cdot"></span><span><b>${esc(l.key)}</b>${toolTxt ? " → " + esc(toolTxt) : ""} empty</span></span>`);
-        return `<div class="lane empty" title="${esc(l.key + toolTip + " · no filament")}">${spoolSvg([], "", false)}
+        return `<div class="lane empty" title="${esc(l.key + toolTip + " · no filament")}">${spoolRow(t, l, lanes, spoolSvg([], "", false), "")}
           <span class="lkey">${esc(l.key)}${toolTag}</span><span class="lname">Empty</span><span class="lmeta"></span></div>`;
       }
       const id = isId(l.spool_id) ? l.spool_id : null;
@@ -2650,14 +2757,15 @@ function renderSpools(t) {
       compact.push(id && base
         ? `<a class="${lcls}" href="${esc(base)}/spool/show/${id}" target="_blank" rel="noopener" title="${esc(tip)}">${line}</a>`
         : `<span class="${lcls}" title="${esc(tip)}">${line}</span>`);
+      const link = id && base ? `${esc(base)}/spool/show/${id}` : "";
       const inner = `
-        ${spoolSvg(colors, mode, active)}
         <span class="lkey">${esc(l.key)}${toolTag}${id ? ` <span class="sid">#${id}${dup.length ? " ⚠" : ""}${spoolmanOk && !s ? "?" : ""}</span>` : ""}</span>
         <span class="lname">${esc(empty ? "Empty" : name || (id ? "" : "No spool"))}</span>
         <span class="lmeta">${esc([material, weight].filter(Boolean).join(" · "))}</span>`;
-      return id && base
-        ? `<a class="${cls}" href="${esc(base)}/spool/show/${id}" target="_blank" rel="noopener" title="${esc(tip)}">${inner}</a>`
-        : `<div class="${cls}" title="${esc(tip)}">${inner}</div>`;
+      // The spool and its text open Spoolman; the arrows beside the spool don't
+      return `<div class="${cls}" title="${esc(tip)}">${spoolRow(t, l, lanes, spoolSvg(colors, mode, active), link)}${link
+        ? `<a class="ltext" href="${link}" target="_blank" rel="noopener">${inner}</a>`
+        : `<span class="ltext">${inner}</span>`}</div>`;
     }).join("");
   }
 
