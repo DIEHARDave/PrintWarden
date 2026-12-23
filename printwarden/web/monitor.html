@@ -2383,6 +2383,14 @@ async function loadLanes(t) {
     if (afcOk && !order.length) entries = entries.filter((e) => !(/^T\d+$/.test(e.key) && blankLane(e)));
     t.lanes = mergeLanes(entries)
       .sort((a, b) => (+a.lane - +b.lane) || a.key.localeCompare(b.key, undefined, { numeric: true }));
+    // Kiln writes empty lane1..lane4 records even on a printer with no IFS
+    // and no tool changer (the FLSUN T1 and V400, one extruder): no lanes
+    // there, so its one spool shows as the active spool instead. A lane1
+    // can keep an old scan_time with nothing else: still empty.
+    if (afcOk && !order.length && t.lanes.length && t.lanes.every((l) => l.writer === "kiln" && blankLane({ ...l, scan_time: "" }))) {
+      if (!t.objNames) t.objNames = (await getJson(moonrakerUrl(t.p, "/printer/objects/list"), 4000))?.objects || [];
+      if (!t.objNames.includes("ifs") && !t.objNames.includes("kiln_materials")) t.lanes = [];
+    }
     t.laneState = "ok";
   } catch (e) {
     // 404: Moonraker is up but nothing writes lane_data on this printer
@@ -2457,7 +2465,7 @@ async function loadLanes(t) {
   t.lanesOk = ok;
   // Read the command list again after a failed read (Klipper restarted,
   // macros may have changed)
-  if (!ok) t.gcodeCmds = null;
+  if (!ok) { t.gcodeCmds = null; t.objNames = null; }
 }
 // AFC lane name and mapped tools -> filament present (prep, load or in the
 // toolhead), AFC's lanes in physical order, and lane -> tools mapped to it
