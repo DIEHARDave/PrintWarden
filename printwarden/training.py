@@ -180,10 +180,27 @@ async def save(request: web.Request) -> web.Response:
 
 
 async def delete(request: web.Request) -> web.Response:
-    img, js = _paths(request.app["sup"], request.match_info["id"])
+    """Discard: the training frame, and when it was copied from a flagged frame (an
+    alert's snapshot), that flagged frame too, so it stops waiting for review."""
+    sup = request.app["sup"]
+    img, js = _paths(sup, request.match_info["id"])
+    rec = _read(js)
     img.unlink(missing_ok=True)
     js.unlink(missing_ok=True)
+    discard_flagged(sup, rec)
     return web.json_response({"ok": True})
+
+
+def discard_flagged(sup, rec: dict) -> None:
+    src, printer = str(rec.get("source", "")), str(rec.get("printer", ""))
+    name = src[len("flagged/"):] if src.startswith("flagged/") else ""
+    if not (re.fullmatch(r"[\w.-]+\.jpg", name) and printer
+            and any(p.name == printer for p in sup.cfg.printers)):
+        return
+    f = sup.cfg.detection.flagged_dir / printer / name
+    f.unlink(missing_ok=True)
+    f.with_suffix(".json").unlink(missing_ok=True)
+    log.info("%s: flagged frame %s discarded", printer, name)
 
 
 async def listing(request: web.Request) -> web.Response:

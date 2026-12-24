@@ -76,6 +76,17 @@ nav.tools a:hover { color: var(--text); border-color: var(--line); }
 nav.tools a { display: inline-flex; align-items: center; gap: 6px; }
 nav.tools a img { display: block; }
 nav.tools a.active { color: var(--text); background: #1f4f86; border-color: #2d6bb3; }
+/* AI Monitoring tab: frames waiting on the AI Training page glow, with how many;
+   Timelapses tab: red when the server is low on space for them */
+nav.tools a.pending, #navPanel a.pending, #navBtn.pending { border-color: var(--warn); animation: wglow 1.6s ease-in-out infinite; }
+nav.tools a .wcount, #navPanel a .wcount { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px;
+  background: var(--warn); color: #000; font-size: 11px; font-weight: 600; text-align: center; }
+nav.tools a.low, #navPanel a.low { color: #ff6b6b; }
+@keyframes wglow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warn) 0%, transparent); }
+  50% { box-shadow: 0 0 10px 2px color-mix(in srgb, var(--warn) 70%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { nav.tools a.pending, #navPanel a.pending, #navBtn.pending { animation: none; box-shadow: 0 0 6px 1px color-mix(in srgb, var(--warn) 60%, transparent); } }
 button, input { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; }
 button { padding: 5px 10px; cursor: pointer; }
 button:hover:not(:disabled) { border-color: var(--accent); }
@@ -855,6 +866,35 @@ function markNavBtn() {
   const t = TOOLS.find((x) => x.id === id) || TOOLS[0];
   $("navBtn").innerHTML = `${t.icon ? `<img src="${t.icon}" alt="">` : ""}<span>${esc(t.label)}</span> ▾`;
   document.querySelectorAll("#navPanel a").forEach((a) => a.classList.toggle("active", a.dataset.id === t.id));
+  markAlerts();
+}
+// PrintWarden's alerts on its tabs (full Pegboard only): frames to review on
+// the AI Training page, and low space for timelapses. From its /api/status,
+// every 15 s while this page is shown.
+let pwDue = 0, pwLow = false;
+function markAlerts() {
+  for (const a of document.querySelectorAll('#toolNav a[data-id="ai"], #navPanel a[data-id="ai"]')) {
+    a.classList.toggle("pending", pwDue > 0);
+    let c = a.querySelector(".wcount");
+    if (pwDue && !c) { c = document.createElement("span"); c.className = "wcount"; a.appendChild(c); }
+    if (c) { c.textContent = pwDue || ""; c.hidden = !pwDue; }
+    a.title = pwDue ? `${pwDue} frame${pwDue > 1 ? "s" : ""} to review on the AI Training page` : AI_TAB.title;
+  }
+  for (const a of document.querySelectorAll('#toolNav a[data-id="timelapses"], #navPanel a[data-id="timelapses"]')) {
+    a.classList.toggle("low", pwLow);
+    a.title = pwLow ? "Low on space for timelapses: delete old ones here, or turn on Overwrite oldest in Settings" : TIMELAPSES.title;
+  }
+  $("navBtn").classList.toggle("pending", pwDue > 0);
+}
+async function pollPwAlerts() {
+  if (!document.hidden) {
+    try {
+      const d = await (await fetch("/api/status", { cache: "no-store" })).json();
+      pwDue = +d.to_review || 0; pwLow = !!d.storage_low;
+      markAlerts();
+    } catch (e) {}
+  }
+  setTimeout(pollPwAlerts, 15000);
 }
 function navMenu(open) {
   const m = $("navMenu");
@@ -1235,7 +1275,7 @@ markEmpty();
 
 const wanted = location.hash.slice(1) || load("pt.tool", TOOLS[0].id);
 onPrintWarden().then((pw) => {
-  if (pw) { TOOLS[0] = PW_FULL; TOOLS.splice(1, 0, TIMELAPSES, AI_TAB); drawNav(); fullEdition(); document.documentElement.classList.add("on-printwarden"); }
+  if (pw) { TOOLS[0] = PW_FULL; TOOLS.splice(1, 0, TIMELAPSES, AI_TAB); drawNav(); fullEdition(); document.documentElement.classList.add("on-printwarden"); pollPwAlerts(); }
   // The LaneTag tab is always there (it explains Link until one is connected).
   // Link built into PrintWarden: in its group, after AI Monitoring; otherwise
   // its own tab at the end

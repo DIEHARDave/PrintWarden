@@ -1285,6 +1285,8 @@ let consoleTests = filterTests(consoleFilters).tests;
 const $ = (id) => document.getElementById(id);
 // ?settings: this page is only the Settings window (Pegboard opens it over itself)
 const SETTINGS_ONLY = document.documentElement.classList.contains("settings-only");
+// Inside Pegboard: its tabs (Timelapses, AI Monitoring) and buttons take over some of this page's
+const IN_PEGBOARD = (() => { try { return window.parent !== window && !!window.parent.document.getElementById("pegFrame"); } catch { return false; } })();
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // camera-streamer's WebRTC player page (the Snapmaker U1's /webcam/webrtc)
@@ -3395,8 +3397,9 @@ async function fetchWatch() {
     if (watchOn) tiles.forEach((t) => { t.watch = null; renderWatch(t); });
     watchOn = false;
   }
-  $("watchLink").hidden = !watchOn;
-  $("filesLink").hidden = !watchOn;
+  // Inside Pegboard these are its Timelapses and AI Monitoring tabs (which glow there instead)
+  $("watchLink").hidden = !watchOn || IN_PEGBOARD;
+  $("filesLink").hidden = !watchOn || IN_PEGBOARD;
   $("filesLink").classList.toggle("low", !!(watchOn && watchMeta?.storage_low));
   $("filesLink").title = watchOn && watchMeta?.storage_low ? "Low on space for timelapses: delete old ones in Timelapses, or turn on Overwrite oldest in Settings"
     : "Timelapse videos on the PrintWarden server: watch, download, delete";
@@ -4141,7 +4144,6 @@ $("viewBtn").addEventListener("click", () => {
 });
 // Inside Pegboard, its one Settings window (this page with ?settings, over
 // everything) is the place to edit: the button asks Pegboard to open it
-const IN_PEGBOARD = (() => { try { return window.parent !== window && !!window.parent.document.getElementById("pegFrame"); } catch { return false; } })();
 let settingsSaved = false;
 // Inside Pegboard its Printers… and Settings… buttons open that window: no button of our own
 if (IN_PEGBOARD && !SETTINGS_ONLY) $("settingsBtn").style.display = "none";
