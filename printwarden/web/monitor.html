@@ -99,16 +99,25 @@
   option { background-color: var(--panel); color: var(--text); }
   button:hover { border-color: var(--accent); }
 
-  /* Main area: the printers, and to their right a narrow bar with the layout
-     settings (fold it with » to a thin strip) */
-  .main { display: flex; align-items: flex-start; }
-  .main > .grid { flex: 1; min-width: 0; }
+  /* Layout settings: a narrow bar that slides out over the printers from the
+     right edge. Hidden on every load; the rounded tab in the bottom-right
+     corner opens and closes it. It floats, so the tiles don't move or resize. */
   .side {
-    position: sticky; top: var(--barh, 40px); flex: none; width: 150px;
-    max-height: calc(100vh - var(--barh, 40px)); overflow-y: auto;
-    background: var(--panel); border-left: 1px solid var(--border);
-    padding: 6px 8px 10px; display: flex; flex-direction: column; gap: 6px;
+    position: fixed; right: 0; top: var(--barh, 40px); bottom: 0; z-index: 6; width: 170px;
+    overflow-y: auto; background: var(--panel); border-left: 1px solid var(--border);
+    box-shadow: -6px 0 20px rgba(0, 0, 0, .3);
+    padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px;
+    transform: translateX(100%); visibility: hidden; transition: transform .2s ease, visibility 0s .2s;
   }
+  .side.open { transform: none; visibility: visible; transition: transform .2s ease; }
+  .sidetab {
+    position: fixed; right: 0; bottom: 16px; z-index: 7; width: 22px; height: 46px; padding: 0;
+    border: 1px solid var(--border); border-right: 0; border-radius: 12px 0 0 12px;
+    background: var(--panel); color: var(--text); font-size: 18px; font-weight: 600; line-height: 1;
+    box-shadow: -2px 2px 8px rgba(0, 0, 0, .25); transition: right .2s ease;
+  }
+  .sidetab:hover { color: var(--accent); border-color: var(--accent); }
+  .sidetab.open { right: 170px; }
   .side h3 { margin: 0; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   .side .sidebody { display: flex; flex-direction: column; gap: 8px; }
   .side label { display: flex; flex-direction: column; align-items: stretch; gap: 2px; color: var(--muted); font-size: 12px; }
@@ -118,10 +127,6 @@
   .side select { width: 100%; padding: 2px 4px; }
   .side .rowsmenu > summary { text-align: center; }
   .side .rowsmenu > div { position: static; box-shadow: none; min-width: 0; margin-top: 4px; padding: 6px; }
-  .side .sidefold { align-self: flex-end; padding: 0 6px; line-height: 18px; color: var(--muted); }
-  .side.folded { width: 26px; padding: 6px 2px; }
-  .side.folded .sidebody { display: none; }
-  .side.folded .sidefold { align-self: center; }
   /* Printers menu in the top bar: one checkbox per printer */
   .pmenu > div { max-height: 70vh; overflow-y: auto; }
   .pmenu .pall { display: flex; gap: 6px; }
@@ -386,12 +391,11 @@
     .ws-strip { display: none !important; }
     .bar { gap: 6px 10px; padding: 6px 8px; }
     #viewBtn { display: inline-block; }
-    .main { flex-direction: column-reverse; }
-    .side { display: none; position: static; width: auto; max-height: none; border-left: 0; border-bottom: 1px solid var(--border); }
+    .main { display: flex; flex-direction: column-reverse; }
+    .side { display: none; position: static; width: auto; transform: none; visibility: visible; transition: none;
+      box-shadow: none; border-left: 0; border-bottom: 1px solid var(--border); padding: 6px 8px 10px; }
     body.showview .side { display: flex; }
-    .side.folded { width: auto; padding: 6px 8px 10px; }
-    .side.folded .sidebody { display: flex; }
-    .side .sidefold, .side h3 { display: none; }
+    .sidetab, .side h3 { display: none; }
     .side .sidebody { flex-direction: row; flex-wrap: wrap; gap: 8px 14px; }
     .side .sidebody > label { flex: 1 1 100%; flex-direction: row; justify-content: space-between; align-items: center; }
     .side .sidebody > label:has(input[type=checkbox]) { flex: 0 1 auto; justify-content: flex-start; }
@@ -762,7 +766,6 @@
 <div class="main" id="main">
 <div class="grid" id="grid"></div>
 <aside class="side" id="side">
-  <button type="button" id="sideFold" class="sidefold" title="Fold the layout bar">»</button>
   <div class="sidebody">
   <h3>Layout</h3>
   <label>Size <input id="size" type="range" min="160" max="1200" step="10"><span class="val" id="sizeVal"></span></label>
@@ -793,6 +796,7 @@
   <details class="rowsmenu" id="rowsMenu"><summary title="Which rows each printer's column shows">Rows ▾</summary><div id="rowsList"></div></details>
   </div>
 </aside>
+<button type="button" id="sideTab" class="sidetab" aria-expanded="false" aria-controls="side" title="Layout: tile size, fit, gap, shape and rows">‹</button>
 </div>
 <div class="ws-strip">Part of <a href="https://projects.die-hard.net/" target="_blank" rel="noopener">DIEHARDave's Workshop</a> · <a href="https://projects.die-hard.net/tools" target="_blank" rel="noopener">More tools</a> · <a href="https://github.com/DIEHARDave/PrintWarden" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://projects.die-hard.net/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://ko-fi.com/DIEHARDave" target="_blank" rel="noopener">Support on Ko-fi ♥</a> · © 2026 DIEHARDave's Workshop</div>
 
@@ -1438,7 +1442,6 @@ function applyView() {
   root.setProperty("--fit", view.fit);
   document.body.classList.toggle("compact", view.compact);
   document.body.classList.toggle("no-logos", !view.logos);
-  applySideFold();
   $("logos").checked = view.logos;
   applyTouch();
   applyRows();
@@ -1522,17 +1525,13 @@ $("grid").addEventListener("click", (e) => {
   const t = tiles.find((x) => x.el === b.closest(".tile"));
   if (t) setShown(t, false);
 });
-// Layout bar on the right: » folds it to a thin strip (kept in view.sideFold)
-function applySideFold() {
-  $("side").classList.toggle("folded", !!view.sideFold);
-  $("sideFold").textContent = view.sideFold ? "«" : "»";
-  $("sideFold").title = view.sideFold ? "Open the layout bar" : "Fold the layout bar";
-}
-$("sideFold").addEventListener("click", () => {
-  view.sideFold = !view.sideFold;
-  store.set("view", view);
-  applySideFold();
-  if (fitting()) scheduleFit();
+// Layout bar: the corner tab slides it out over the printers and back.
+// Closed on every load (not saved).
+$("sideTab").addEventListener("click", () => {
+  const on = $("side").classList.toggle("open");
+  $("sideTab").classList.toggle("open", on);
+  $("sideTab").textContent = on ? "›" : "‹";
+  $("sideTab").setAttribute("aria-expanded", String(on));
 });
 // The layout bar sticks just under the top bar, whatever its height
 new ResizeObserver(() => document.documentElement.style.setProperty("--barh", $("bar").offsetHeight + "px")).observe($("bar"));
