@@ -52,7 +52,28 @@ main { padding: 16px; }
 .zoombar button { padding: 3px 10px; }
 .zoombar .zv { min-width: 46px; text-align: center; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .stage rect { fill-opacity: .12; stroke-width: 2; vector-effect: non-scaling-stroke; cursor: pointer; }
-.stage rect.sel { stroke-width: 3.5; fill-opacity: .25; stroke-dasharray: 6 4; }
+.stage rect.pend { stroke-dasharray: 8 5; fill-opacity: .04; }
+.stage rect.sel { stroke-width: 4; fill-opacity: .28; }
+/* Each box's own buttons, at its top-left corner: Select, ✕ (hide), ✓ (accept) */
+.btools { position: absolute; inset: 0; pointer-events: none; line-height: 1.2; }
+.btool { position: absolute; display: flex; gap: 2px; pointer-events: auto; transform-origin: 0 0; white-space: nowrap; }
+.btool:hover, .btool.sel { z-index: 2; }
+.btool button { padding: 1px 6px; font-size: 11.5px; border-radius: 4px; background: rgba(20, 22, 26, .85); color: #fff; border-color: rgba(255, 255, 255, .35); }
+.btool button:hover { border-color: #fff; }
+.btool button.on { background: var(--ok); border-color: var(--ok); }
+.btool.sel button[data-act="sel"] { background: var(--accent); border-color: var(--accent); }
+/* Under the picture: box tools, the verdict, then save / skip */
+.acts { display: grid; gap: 10px; margin-top: 10px; }
+.acts .row { gap: 8px; }
+.verdictbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 640px; }
+.verdictbtns button { padding: 12px 16px; font-size: 16px; font-weight: 650; border-width: 2px; opacity: .55; }
+.verdictbtns button.on { opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 35%, transparent); }
+.verdictbtns button:hover { opacity: .85; }
+#vAccurate { background: var(--ok); border-color: var(--ok); color: #fff; }
+#vFalse { background: var(--bad); border-color: var(--bad); color: #fff; }
+button.skip { background: var(--warn); border-color: var(--warn); color: #1b1e23; }
+.boxes li .st { font-size: 11px; color: var(--muted); }
+.boxes li.pend { opacity: .75; }
 .stage text { font: 600 13px system-ui, sans-serif; paint-order: stroke; stroke: #000; stroke-width: 3px; fill: #fff; pointer-events: none; }
 .side { display: grid; gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
 .side h2 { font-size: 13px; margin: 0 0 6px; color: var(--muted); font-weight: 600; }
@@ -126,21 +147,36 @@ textarea { width: 100%; min-height: 60px; font: inherit; font-size: 13px; color:
           <button type="button" id="zoomDet" title="Zoom in on the detected and boxed areas">Zoom to detections</button>
           <span class="hint">Mouse wheel zooms at the pointer. Drag with the right or middle button, or hold Space, to move around.</span>
         </div>
-        <div class="stage" id="stage"><div class="zoomer" id="zoomer"><img id="img" alt="Camera frame"><svg id="svg"></svg></div></div>
+        <div class="stage" id="stage"><div class="zoomer" id="zoomer"><img id="img" alt="Camera frame"><svg id="svg"></svg><div class="btools" id="btools"></div></div></div>
+        <div class="acts">
+          <div class="row">
+            <button type="button" id="acceptAi" title="Accept every detection box (solid)">Accept AI</button>
+            <button type="button" id="unhide" title="Bring back the boxes hidden with ✕">Unhide boxes</button>
+            <button type="button" id="reset" title="Undo your changes: back to the alert's own boxes and label">Reset</button>
+            <span class="hint">Dashed = not decided yet. ✓ accepts a box (solid), ✕ hides it, Select picks it to change its type on the right. Drag on the picture to add a box.</span>
+          </div>
+          <div class="verdictbtns">
+            <button type="button" id="vAccurate" data-v="problem" title="The picture shows a real problem; the accepted boxes say where">Accurate Detection</button>
+            <button type="button" id="vFalse" data-v="fine" title="False alarm: nothing wrong in the picture (saved without boxes)">False Positive</button>
+          </div>
+          <div class="row">
+            <button class="primary" id="save" title="Ctrl+S">Save</button>
+            <button id="saveClose">Save and close</button>
+            <button class="skip" id="skip" title="Close this frame without saving and go back">Skip</button>
+            <button class="danger" id="discard" title="Delete this frame from the training data">Discard</button>
+            <span class="msg" id="msg"></span>
+          </div>
+        </div>
       </div>
       <aside class="side">
         <div id="refBox" hidden>
           <h2>What the detectors saw</h2>
           <p class="hint" id="refText" style="white-space: pre-line"></p>
-          <div class="row" style="margin-top:6px">
-            <label style="font-size:12.5px; display:flex; gap:6px; align-items:center"><input type="checkbox" id="refShow" checked> Show them</label>
-            <button type="button" id="refUse" title="Copy the detected boxes as your own boxes, to keep, change or delete">Use as my boxes</button>
-          </div>
         </div>
         <div>
           <h2>Problem type</h2>
           <div class="types" id="types"></div>
-          <p class="hint" style="margin-top:6px">Drag on the picture to box a problem. Click a box to select it; pick a type to change it; Delete removes it.</p>
+          <p class="hint" style="margin-top:6px">Select a box (or click it), then pick its type here. Drag on the picture to add a box of the type picked. Delete hides the selected box.</p>
         </div>
         <div>
           <h2>Boxes</h2>
@@ -148,23 +184,9 @@ textarea { width: 100%; min-height: 60px; font: inherit; font-size: 13px; color:
           <p class="hint" id="noBoxes">None yet.</p>
         </div>
         <div>
-          <h2>This frame</h2>
-          <div class="verdict" id="verdict">
-            <label><input type="radio" name="verdict" value="problem"> Shows a problem</label>
-            <label><input type="radio" name="verdict" value="fine"> Looks fine (false alarm or good print)</label>
-            <label><input type="radio" name="verdict" value="unsure"> Not sure</label>
-          </div>
-        </div>
-        <div>
           <h2>Note</h2>
           <textarea id="note" placeholder="Optional: what happened, filament, anything that helps later"></textarea>
         </div>
-        <div class="row">
-          <button class="primary" id="save" title="Ctrl+S">Save</button>
-          <button id="saveClose">Save and close</button>
-          <button class="danger" id="discard" title="Delete this frame from the training data">Discard</button>
-        </div>
-        <span class="msg" id="msg"></span>
       </aside>
     </div>
   </section>
@@ -173,7 +195,7 @@ textarea { width: 100%; min-height: 60px; font: inherit; font-size: 13px; color:
     <p class="hint" id="listHint" style="margin-bottom:12px"></p>
     <div class="filters" id="filters" hidden>
       <label>Printer <select id="fPrinter"><option value="">All printers</option></select></label>
-      <label>Labelled as <select id="fVerdict"><option value="">Anything</option><option value="problem">Shows a problem</option><option value="fine">Looks fine</option><option value="unsure">Not sure</option></select></label>
+      <label>Labelled as <select id="fVerdict"><option value="">Anything</option><option value="problem">Accurate detection</option><option value="fine">False positive</option><option value="unsure">Not sure (older)</option></select></label>
     </div>
     <div class="gallery" id="gallery"></div>
   </section>
@@ -182,7 +204,10 @@ textarea { width: 100%; min-height: 60px; font: inherit; font-size: 13px; color:
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const COLORS = ["#ff4d4f", "#ffa940", "#fadb14", "#73d13d", "#36cfc9", "#4096ff", "#9254de", "#f759ab", "#bae637", "#d4b106"];
-let LABELS = {}, KEYS = [], frame = null, boxes = [], current = null, sel = -1, dirty = false;
+// boxes: {x, y, w, h, label, ai, state}; ai = from the detectors; state "pending"
+// (dashed, not decided), "ok" (accepted, solid, saved) or "hidden" (✕ on an AI box)
+let LABELS = {}, KEYS = [], frame = null, boxes = [], current = null, sel = -1, dirty = false, verdict = null;
+const VNAME = { problem: "Accurate detection", fine: "False positive", unsure: "Not sure" };
 
 const color = (label) => COLORS[Math.max(0, KEYS.indexOf(label)) % COLORS.length];
 const when = (t) => t ? new Date(t * 1000).toLocaleString() : "";
@@ -204,25 +229,50 @@ function drawBoxes() {
   $("svg").setAttribute("viewBox", `0 0 ${w} ${h}`);
   $("svg").setAttribute("preserveAspectRatio", "none");
   const fs = Math.max(12, w / 70) / zoom.z;   // labels keep their size on screen when zoomed in
-  // What the detectors found (a flagged frame), thin and dashed under the user's boxes
-  const ref = !detected || !$("refShow").checked ? "" : `<g pointer-events="none" opacity=".9">`
-    + (detected.boxes || []).map((b) => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" stroke="${color("spaghetti")}" stroke-width="2" stroke-dasharray="8 5" vector-effect="non-scaling-stroke"/>`).join("")
-    + (detected.cells || []).map(([x, y, cw, ch]) => `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="rgba(255,169,64,.15)" stroke="${color("detached")}" stroke-width="2" stroke-dasharray="8 5" vector-effect="non-scaling-stroke"/>`).join("")
-    + (detected.faults || []).map((b) => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" stroke="${color(FAULT_TYPES(b.label))}" stroke-width="2" stroke-dasharray="8 5" vector-effect="non-scaling-stroke"/>`).join("")
-    + "</g>";
-  $("svg").innerHTML = ref + boxes.map((b, i) => `<g data-i="${i}">
-    <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" stroke="${color(b.label)}" fill="${color(b.label)}" class="${i === sel ? "sel" : ""}"/>
-    <text x="${b.x + 4}" y="${Math.max(fs, b.y - 4)}" style="font-size:${fs}px">${esc(LABELS[b.label] || b.label)}</text></g>`).join("")
+  const vis = boxes.map((b, i) => [b, i]).filter(([b]) => b.state !== "hidden");
+  $("svg").innerHTML = vis.map(([b, i]) => `<g data-i="${i}">
+    <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" stroke="${color(b.label)}" fill="${color(b.label)}" class="${b.state === "pending" ? "pend" : ""}${i === sel ? " sel" : ""}"/>
+    <text x="${b.x + 4}" y="${Math.min(h - 4, b.y + b.h - 4)}" style="font-size:${fs}px">${esc(LABELS[b.label] || b.label)}</text></g>`).join("")
     + `<rect id="draft" hidden stroke="#fff" fill="#fff" stroke-dasharray="6 4"/>`;
-  $("boxes").innerHTML = boxes.map((b, i) => `<li data-i="${i}" class="${i === sel ? "sel" : ""}">
+  // The buttons sit just above the box's top-left corner, at screen size; where
+  // that spot is taken by another box's buttons (overlapping detections), they
+  // move right, then down a row, so every set stays clickable
+  const k = ($("img").clientWidth || w) / w * zoom.z;   // picture pixels to screen pixels
+  const tw = 118 / k, th = 24 / k, placed = [];
+  const spot = (b) => {
+    const y0 = b.y - th >= 0 ? b.y - th : b.y;
+    for (let row = 0; row < 8; row++) for (let col = 0; col < 4; col++) {
+      const x = Math.min(w - tw, b.x + col * tw), y = Math.min(h - th, y0 + row * th);
+      if (!placed.some((q) => x < q.x + tw && q.x < x + tw && y < q.y + th && q.y < y + th)) { placed.push({ x, y }); return { x, y }; }
+    }
+    return { x: b.x, y: y0 };
+  };
+  $("btools").innerHTML = vis.map(([b, i]) => {
+    const at = spot(b);
+    return `<div class="btool${i === sel ? " sel" : ""}" data-i="${i}" style="left:${at.x / w * 100}%;top:${at.y / h * 100}%;transform:scale(${1 / zoom.z})">
+      <button type="button" data-act="sel" title="Select this box, then pick its type on the right">Select</button>
+      <button type="button" data-act="hide" title="${b.ai ? "Hide this detection (Unhide boxes brings it back)" : "Remove this box"}">✕</button>
+      <button type="button" data-act="ok" class="${b.state === "ok" ? "on" : ""}" title="${b.state === "ok" ? "Accepted: click to undo" : "Accept this box"}">✓</button></div>`;
+  }).join("");
+  $("boxes").innerHTML = vis.map(([b, i]) => `<li data-i="${i}" class="${i === sel ? "sel" : ""}${b.state === "pending" ? " pend" : ""}">
     <span class="sw" style="background:${color(b.label)}"></span>${esc(LABELS[b.label] || b.label)}
-    <button type="button" data-del="${i}" title="Remove">✕</button></li>`).join("");
-  $("noBoxes").hidden = boxes.length > 0;
-  // Boxing a problem means the frame shows one, unless the user chose otherwise
-  if (boxes.length && !document.querySelector('[name="verdict"]:checked')) setVerdict("problem");
+    <span class="st">${b.state === "ok" ? "accepted" : "not decided"}${b.ai ? " · AI" : ""}</span>
+    <button type="button" data-del="${i}" title="${b.ai ? "Hide" : "Remove"}">✕</button></li>`).join("");
+  $("noBoxes").hidden = vis.length > 0;
+  const hidden = boxes.filter((b) => b.state === "hidden").length;
+  $("unhide").textContent = hidden ? `Unhide boxes (${hidden})` : "Unhide boxes";
+  $("unhide").disabled = !hidden;
+  $("acceptAi").disabled = !boxes.some((b) => b.state === "pending");
+  drawVerdict();
 }
-function setVerdict(v) {
-  document.querySelectorAll('[name="verdict"]').forEach((r) => { r.checked = r.value === v; });
+function drawVerdict() {
+  document.querySelectorAll(".verdictbtns button").forEach((b) => b.classList.toggle("on", b.dataset.v === verdict));
+}
+function setVerdict(v) { verdict = v || null; drawVerdict(); }
+// Hide an AI box (Unhide brings it back), remove one of the user's own
+function dropBox(i) {
+  if (boxes[i].ai) boxes[i].state = "hidden"; else boxes.splice(i, 1);
+  sel = -1; mark(); drawBoxes();
 }
 function mark() { dirty = true; $("msg").className = "msg"; $("msg").textContent = "Not saved"; }
 
@@ -257,12 +307,7 @@ const zoomCenter = (f) => { const s = $("stage"); zoomAt(zoom.z * f, s.clientWid
 function zoomFit() { zoom.z = 1; zoom.x = 0; zoom.y = 0; applyZoom(); }
 // Zoom so every detected box and every box of the user's fits, with a margin
 function zoomToDetections() {
-  const r = [...boxes.map((b) => [b.x, b.y, b.w, b.h])];
-  if (detected && $("refShow").checked) {
-    (detected.boxes || []).forEach((b) => r.push([b.x, b.y, b.w, b.h]));
-    (detected.cells || []).forEach(([x, y, w, h]) => r.push([x, y, w, h]));
-    (detected.faults || []).forEach((b) => r.push([b.x, b.y, b.w, b.h]));
-  }
+  const r = boxes.filter((b) => b.state !== "hidden").map((b) => [b.x, b.y, b.w, b.h]);
   if (!r.length) { $("msg").className = "msg"; $("msg").textContent = "No detections or boxes to zoom to"; return; }
   const x0 = Math.min(...r.map((b) => b[0])), y0 = Math.min(...r.map((b) => b[1]));
   const x1 = Math.max(...r.map((b) => b[0] + b[2])), y1 = Math.max(...r.map((b) => b[1] + b[3]));
@@ -297,6 +342,7 @@ $("stage").addEventListener("pointerdown", (e) => {
     $("stage").classList.add("panning");
     return;
   }
+  if (e.target.closest(".btool")) return;   // its buttons handle the click
   const g = e.target.closest("g[data-i]");
   if (g) { sel = +g.dataset.i; current = boxes[sel].label; drawTypes(); drawBoxes(); return; }
   if (e.button !== 0) return;
@@ -321,7 +367,10 @@ const endDrag = (e) => {
   const b = { x: Math.min(x0, x1), y: Math.min(y0, y1), w: Math.abs(x1 - x0), h: Math.abs(y1 - y0), label: current };
   // A click (no real drag) just clears the selection
   if (b.w * 400 / frame.size[0] < 4 || b.h * 400 / frame.size[0] < 4) { sel = -1; drawBoxes(); return; }
-  boxes.push(b); sel = boxes.length - 1; mark(); drawBoxes();
+  // A box drawn by hand is the user's own: accepted, and the frame shows a problem
+  boxes.push({ ...b, ai: false, state: "ok" }); sel = boxes.length - 1;
+  if (!verdict) setVerdict("problem");
+  mark(); drawBoxes();
 };
 $("stage").addEventListener("pointerup", endDrag);
 $("stage").addEventListener("pointercancel", () => { drag = null; pan = null; $("stage").classList.remove("panning"); drawBoxes(); });
@@ -330,16 +379,44 @@ $("types").addEventListener("click", (e) => {
   const b = e.target.closest("[data-type]");
   if (!b) return;
   current = b.dataset.type;
-  if (sel >= 0) { boxes[sel].label = current; mark(); }
+  if (sel >= 0) { boxes[sel].label = current; boxes[sel].state = "ok"; if (!verdict) setVerdict("problem"); mark(); }
   drawTypes(); drawBoxes();
 });
 $("boxes").addEventListener("click", (e) => {
   const del = e.target.closest("[data-del]");
-  if (del) { boxes.splice(+del.dataset.del, 1); sel = -1; mark(); drawBoxes(); return; }
+  if (del) { dropBox(+del.dataset.del); return; }
   const li = e.target.closest("li[data-i]");
   if (li) { sel = +li.dataset.i; current = boxes[sel].label; drawTypes(); drawBoxes(); }
 });
-$("verdict").addEventListener("change", mark);
+$("btools").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-act]");
+  if (!btn) return;
+  const i = +btn.closest(".btool").dataset.i, b = boxes[i];
+  if (btn.dataset.act === "sel") { sel = sel === i ? -1 : i; if (sel >= 0) current = b.label; drawTypes(); drawBoxes(); return; }
+  if (btn.dataset.act === "hide") { dropBox(i); return; }
+  b.state = b.state === "ok" ? "pending" : "ok";
+  if (b.state === "ok" && !verdict) setVerdict("problem");
+  mark(); drawBoxes();
+});
+$("acceptAi").onclick = () => {
+  let n = 0;
+  boxes.forEach((b) => { if (b.state === "pending") { b.state = "ok"; n++; } });
+  if (n && !verdict) setVerdict("problem");
+  mark(); drawBoxes();
+};
+$("unhide").onclick = () => { boxes.forEach((b) => { if (b.state === "hidden") b.state = "pending"; }); mark(); drawBoxes(); };
+$("reset").onclick = () => {
+  boxes = aiBoxes(); sel = -1;
+  setVerdict(frame.verdict === "unsure" ? null : frame.verdict);
+  dirty = false; $("msg").className = "msg"; $("msg").textContent = "Back to the alert's own boxes";
+  drawBoxes();
+};
+document.querySelector(".verdictbtns").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-v]");
+  if (!b) return;
+  setVerdict(verdict === b.dataset.v ? null : b.dataset.v);
+  mark();
+});
 $("note").addEventListener("input", mark);
 document.addEventListener("keydown", (e) => {
   if ($("editor").hidden) return;
@@ -351,19 +428,23 @@ document.addEventListener("keydown", (e) => {
   const n = parseInt(e.key, 10);
   const idx = n === 0 ? 9 : n - 1;   // keys 1-9, then 0 for the tenth type
   if (n >= 0 && idx < KEYS.length) { $("types").children[idx].click(); return; }
-  if ((e.key === "Delete" || e.key === "Backspace") && sel >= 0) { boxes.splice(sel, 1); sel = -1; mark(); drawBoxes(); }
+  if ((e.key === "Delete" || e.key === "Backspace") && sel >= 0) dropBox(sel);
   if (e.key === "Escape") { sel = -1; drawBoxes(); }
 });
 window.addEventListener("beforeunload", (e) => { if (dirty) e.preventDefault(); });
 
 async function save(close) {
-  const v = document.querySelector('[name="verdict"]:checked')?.value;
-  if (!v) { $("msg").className = "msg bad"; $("msg").textContent = "Choose whether this frame shows a problem"; return; }
+  const v = verdict;
+  if (!v) { $("msg").className = "msg bad"; $("msg").textContent = "Choose Accurate Detection or False Positive"; return; }
+  // Accurate: the accepted boxes say where; False Positive: nothing to box
+  const keep = v === "problem" ? boxes.filter((b) => b.state === "ok").map(({ x, y, w, h, label }) => ({ x, y, w, h, label })) : [];
+  const left = v === "problem" ? boxes.filter((b) => b.state === "pending").length : 0;
   try {
     frame = await api(`api/training/${frame.id}`, { method: "PUT",
-      body: JSON.stringify({ boxes, verdict: v, note: $("note").value }) });
-    boxes = frame.boxes; dirty = false;
-    $("msg").className = "msg ok"; $("msg").textContent = "Saved";
+      body: JSON.stringify({ boxes: keep, verdict: v, note: $("note").value }) });
+    dirty = false;
+    $("msg").className = "msg ok";
+    $("msg").textContent = left ? `Saved; ${left} box${left > 1 ? "es" : ""} not accepted ${left > 1 ? "were" : "was"} left out` : "Saved";
     drawBoxes();
     if (close) leave();
   } catch (e) { $("msg").className = "msg bad"; $("msg").textContent = "Not saved: " + e.message; }
@@ -384,6 +465,7 @@ function leave() {
 }
 $("save").onclick = () => save(false);
 $("saveClose").onclick = () => save(true);
+$("skip").onclick = () => { dirty = false; leave(); };
 $("discard").onclick = async () => {
   if (!confirm("Delete this frame from the training data?")) return;
   await api(`api/training/${frame.id}`, { method: "DELETE" }).catch(() => {});
@@ -392,7 +474,8 @@ $("discard").onclick = async () => {
 };
 
 function openFrame(f) {
-  frame = f; boxes = f.boxes || []; sel = -1; dirty = false;
+  frame = f; sel = -1; dirty = false;
+  boxes = (f.boxes || []).map((b) => ({ ...b, ai: false, state: "ok" }));
   current = current || KEYS[0];
   // Paused by the printer's own AI detection: start on the problem type it reported
   const ai = f.reported_by === "printer_ai" ? (f.printer_ai || {}) : null;
@@ -403,7 +486,7 @@ function openFrame(f) {
     ai ? `reported by the printer's own AI${ai.name ? ` (${ai.name})` : ""}`
       : f.source && f.source !== "camera" ? "from a flagged frame" : ""].filter(Boolean).join(" · ");
   $("listLink").hidden = false;
-  setVerdict(f.verdict);
+  setVerdict(f.verdict === "unsure" ? null : f.verdict);
   $("note").value = f.note || "";
   $("img").onload = () => { $("loading").hidden = true; $("editor").hidden = false; drawTypes(); zoomFit(); };
   $("img").src = `api/training/${encodeURIComponent(f.id)}.jpg`;
@@ -434,19 +517,21 @@ async function loadDetected(f) {
     lines.push(info.error ? "Could not work out the boxes: " + info.error : "Nothing boxed on this frame.");
   if (info.recomputed) lines.push("Frame saved before boxes were recorded: these were worked out again from it (part-moved areas can't be).");
   $("refText").textContent = lines.join("\n");
-  $("refUse").hidden = !(sp.length || (info.cells || []).length || (info.faults || []).length);
   $("refBox").hidden = false;
+  // Not labelled yet: the detections are the starting boxes (dashed until decided).
+  // Labelled before: its saved boxes; Reset brings the detections back.
+  if (frame === f && !(f.boxes || []).length && !f.verdict) boxes = boxes.concat(aiBoxes());
   if (frame) drawBoxes();
 }
-$("refShow").addEventListener("change", () => drawBoxes());
-$("refUse").addEventListener("click", () => {
-  if (!detected) return;
-  const add = (x, y, w, h, label) => boxes.push({ x, y, w, h, label });
+// The detectors' boxes as undecided AI boxes
+function aiBoxes() {
+  if (!detected) return [];
+  const out = [], add = (x, y, w, h, label) => out.push({ x, y, w, h, label, ai: true, state: "pending" });
   (detected.boxes || []).forEach((b) => add(b.x, b.y, b.w, b.h, "spaghetti"));
   (detected.cells || []).forEach(([x, y, w, h]) => add(x, y, w, h, "detached"));
   (detected.faults || []).forEach((b) => add(b.x, b.y, b.w, b.h, FAULT_TYPES(b.label)));
-  mark(); drawBoxes();
-});
+  return out;
+}
 
 // ---------- list ----------
 // Filters: kept for this browser tab, so coming back from a frame keeps them
@@ -473,7 +558,7 @@ async function showList() {
   $("fPrinter").value = filt.printer; $("fVerdict").value = filt.verdict;
   $("filters").hidden = !printers.length;
   $("listHint").textContent = d.items.length || flagged.length
-    ? "Needs review: frames the AI Monitor flagged, and frames taken with the camera button, that nobody has labelled yet. Click one to mark it a problem, fine or not sure. Export downloads the labelled ones as a YOLO dataset."
+    ? "Needs review: frames the AI Monitor flagged, and frames taken with the camera button, that nobody has labelled yet. Click one to mark it an Accurate Detection or a False Positive. Export downloads the labelled ones as a YOLO dataset."
     : "No frames yet. Use the camera button at the bottom of a printer's camera on PrintWarden, or a flagged frame in its Activity list.";
   drawList();
   $("loading").hidden = true; $("list").hidden = false;
@@ -522,7 +607,7 @@ function frameCard(i) {
   const counts = {};
   (i.boxes || []).forEach((b) => { counts[b.label] = (counts[b.label] || 0) + 1; });
   return `<a class="item${i.verdict ? "" : " todo"}" href="label/?id=${encodeURIComponent(i.id)}&back=list"><img loading="lazy" src="api/training/${encodeURIComponent(i.id)}.jpg" alt="">
-    <div><b>${esc(i.printer)}</b><span class="chip ${i.verdict || "none"}">${i.verdict ? esc(i.verdict) : "not labelled"}</span>
+    <div><b>${esc(i.printer)}</b><span class="chip ${i.verdict || "none"}">${i.verdict ? esc(VNAME[i.verdict] || i.verdict) : "not labelled"}</span>
     ${Object.entries(counts).map(([k, n]) => `<span class="chip">${esc(LABELS[k] || k)}${n > 1 ? " ×" + n : ""}</span>`).join("")}
     ${i.reported_by === "printer_ai" ? `<span class="chip problem">Printer's AI${i.printer_ai?.name ? ": " + esc(i.printer_ai.name) : ""}</span>` : ""}
     <span class="chip">${esc(when(i.taken))}</span></div></a>`;
