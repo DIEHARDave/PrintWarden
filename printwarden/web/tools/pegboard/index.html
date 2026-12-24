@@ -899,12 +899,27 @@ function markAlerts() {
   }
   $("navBtn").classList.toggle("pending", pwDue > 0);
 }
+// The AI Monitor paused a print the PrintWarden page hasn't shown yet: bring
+// that page forward, it opens the pause window (Review / Resume / Resume & Disable).
+// Same "shown" list as the page (localStorage printermonitor.pauseSeen).
+function pausedForward(printers) {
+  if (activeTool() === "monitor" || !document.querySelector('#toolNav a[data-id="monitor"]')) return;
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem("printermonitor.pauseSeen") || "[]"); } catch (e) {}
+  const fresh = printers.some((w) => {
+    if (w.state !== "paused") return false;
+    const e = (w.events || []).find((x) => ["paused", "start", "resumed"].includes(x.kind));
+    return e && e.kind === "paused" && e.file && !seen.includes(`${w.name}|${e.t}`);
+  });
+  if (fresh) show("monitor");
+}
 async function pollPwAlerts() {
   if (!document.hidden) {
     try {
       const d = await (await fetch("/api/status", { cache: "no-store" })).json();
       pwDue = +d.to_review || 0; pwLow = !!d.storage_low;
       markAlerts();
+      pausedForward(d.printers || []);
     } catch (e) {}
   }
   setTimeout(pollPwAlerts, 15000);

@@ -460,6 +460,8 @@ function backUrl() {
   return "";
 }
 function leave() {
+  // Opened by PrintWarden's pause window (back=parent): it closes this and stays open
+  if (BACK === "parent" && window.parent !== window) { window.parent.postMessage({ pwLabel: "closed" }, location.origin); return; }
   const to = backUrl();
   if (to) { location.href = to; return; }
   window.close();

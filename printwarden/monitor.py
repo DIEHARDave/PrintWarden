@@ -258,8 +258,8 @@ class Detector:
             return (self.layer or 0) >= MOTION_LAYER
         return self.extrude_s >= MOTION_EXTRUDE_S
 
-    def event(self, kind: str, text: str) -> None:
-        self.events.appendleft({"t": time.time(), "kind": kind, "text": text})
+    def event(self, kind: str, text: str, **extra) -> None:
+        self.events.appendleft({"t": time.time(), "kind": kind, "text": text, **extra})
 
     # --- loop ---
 
@@ -422,9 +422,9 @@ class Detector:
             "file": self.filename, "progress": round(self.progress, 3)})
         self.event("printerai", title)
 
-    def save(self, kind: str, snap: Snapshot, before: bytes | None, reason: str = "") -> None:
+    def save(self, kind: str, snap: Snapshot, before: bytes | None, reason: str = "") -> Path:
         """Keep the frame, and next to it (same name, .json) what was detected and why:
-        the boxes to draw on it later and the alert's wording."""
+        the boxes to draw on it later and the alert's wording. Returns the frame's path."""
         folder = self.cfg.detection.flagged_dir / self.printer.name
         cells = self.motion.last.cells if kind == "moved" else []
         if before is not None:
@@ -439,6 +439,7 @@ class Detector:
             "faults": [b for b in self.fault_boxes if b["conf"] >= faults.SHOW_CONF],
             "score": round(self.pred.normalized(self.printer.sensitivity), 3),
             "file": self.filename, "progress": round(self.progress, 3)})
+        return path
 
     def _save_info(self, jpg: Path, info: dict) -> None:
         try:
@@ -460,13 +461,16 @@ class Detector:
     async def pause(self, snap: Snapshot, kind: str = "paused",
                     title: str = "Print paused: likely failure",
                     before: bytes | None = None) -> None:
-        self.save(kind, snap, before, f"{title}. {self.describe(kind)}")
+        frame = self.save(kind, snap, before, f"{title}. {self.describe(kind)}")
         paused = False
         try:
             await self.mr.post("/printer/print/pause")
             paused = True
             self.log.warning("paused the print (%s)", title.lower())
-            self.event("paused", title)
+            # The web page pops up a window for it: which frame, and which
+            # detector paused ("detect" = spaghetti, "motion" = part detached)
+            self.event("paused", title, file=frame.name,
+                       detector="motion" if kind == "moved" else "detect")
         except (MoonrakerError, aiohttp.ClientError, asyncio.TimeoutError) as e:
             title = f"{title.split(': ', 1)[-1]}; pause FAILED ({e})"
             self.log.error("pause failed: %s", e)

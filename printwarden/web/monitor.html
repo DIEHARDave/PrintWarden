@@ -351,6 +351,13 @@
   .aimon .meter > i { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--text); border-radius: 2px; }
   .aimon .spark { width: 100%; height: 30px; display: block; }
   .aimon .wact { display: flex; gap: 6px; flex-wrap: wrap; }
+  /* Notifications: the last thing the AI Monitor did or sent, on one line */
+  .aimon .wnote { display: flex; gap: 6px; align-items: baseline; color: var(--muted); min-width: 0; }
+  .aimon .wnote .wtxt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .aimon .wnote b { color: var(--text); font-weight: 500; }
+  .aimon .wnote .wkind-paused b, .aimon .wnote .wkind-failure b, .aimon .wnote .wkind-moved b { color: var(--err); }
+  .aimon .wnote .wkind-warning b, .aimon .wnote .wkind-fault b, .aimon .wnote .wkind-printerai b { color: var(--warn); }
+  .aimon .wnote a { white-space: nowrap; color: var(--accent); }
   .aimon details summary { cursor: pointer; color: var(--muted); }
   .aimon .wbody { max-height: calc(var(--tile-w, 360px) * 0.9); overflow: auto; }
   .aimon .events { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 1px; color: var(--muted); }
@@ -653,6 +660,25 @@
   dialog h2 { margin: 0 0 4px; font-size: 15px; }
   /* Bed check setup: the picture, with the bed area (dashed) and what a start found (red) */
   #beddlg { width: min(960px, calc(100vw - 32px)); }
+  /* The AI Monitor paused a print: which printer, what it saw, and what to do */
+  #pausedlg { width: min(620px, calc(100vw - 32px)); border: 2px solid var(--err); }
+  #pausedlg h2 { font-size: 18px; color: var(--err); display: flex; align-items: center; gap: 8px; }
+  #pausedlg h2 .x { margin-left: auto; background: none; border: 0; color: var(--muted); font-size: 18px; padding: 0 4px; }
+  #pausedlg h2 .x:hover { color: var(--text); filter: none; }
+  #pauseWhat { font-size: 15px; margin: 4px 0 8px; }
+  #pauseWhat b { color: var(--text); }
+  #pausedlg .pview { position: relative; line-height: 0; border-radius: 6px; overflow: hidden; background: #000; }
+  #pausedlg .pview img { width: 100%; max-height: 50vh; object-fit: contain; display: block; min-height: 120px; }
+  #pausedlg .pview svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #pauseWhy { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; white-space: pre-line; }
+  #pausedlg .pbtns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  #pausedlg .pbtns button { flex: 1; padding: 9px 12px; font-size: 14px; font-weight: 600; }
+  #pausedlg #pauseResume { background: var(--ok); border-color: var(--ok); }
+  #pausedlg #pauseResumeAlert { background: var(--warn); border-color: var(--warn); color: #1b1e23; }
+  #pauseMsg { color: var(--err); margin-top: 6px; min-height: 1em; }
+  /* Review: the Error Tagging page over everything; closing it comes back here */
+  #labeldlg { width: calc(100vw - 24px); height: calc(100vh - 24px); max-width: none; max-height: none; padding: 0; overflow: hidden; }
+  #labeldlg iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
   #beddlg .bedview { position: relative; display: inline-block; max-width: 100%; user-select: none; touch-action: none; line-height: 0; }
   #beddlg .bedview img { display: block; max-width: 100%; max-height: 62vh; min-width: 240px; min-height: 120px; background: #000; }
   #beddlg .bedview svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
@@ -912,6 +938,20 @@
     <button type="button" id="saveSettings">Save</button>
   </div>
 </dialog>
+
+<dialog id="pausedlg">
+  <h2><span id="pauseTitle">Print paused</span><button type="button" class="x" id="pauseClose" title="Close this window (the print stays paused)">✕</button></h2>
+  <div id="pauseWhat"></div>
+  <div class="pview"><img id="pauseImg" alt=""><svg id="pauseSvg" aria-hidden="true"></svg></div>
+  <div id="pauseWhy"></div>
+  <div class="pbtns">
+    <button type="button" id="pauseReview" title="Open this frame on the Error Tagging page; closing it comes back here">Review</button>
+    <button type="button" id="pauseResume" title="Resume the paused print">Resume</button>
+    <button type="button" id="pauseResumeAlert" title="Resume the print, and set this detector to alert only (no more pauses)">Resume &amp; Disable</button>
+  </div>
+  <div id="pauseMsg"></div>
+</dialog>
+<dialog id="labeldlg"><iframe id="labelFrame" title="Error Tagging"></iframe></dialog>
 
 <dialog id="beddlg">
   <h2 id="bedTitle">Bed check</h2>
@@ -2004,7 +2044,7 @@ function buildGrid() {
     t.wchips.addEventListener("click", (e) => {
       if (e.target.closest("button.wchip")) cycleDetect(t, e.target.closest("button.wchip"));
     });
-    t.aibody.addEventListener("click", (e) => { if (e.target.closest(".wignore")) notFailure(t); else if (e.target.closest(".wunignore")) notFailure(t, true); else if (e.target.closest(".wresume")) resumePrint(t, e.target.closest(".wresume")); else if (e.target.closest(".wbedok")) bedAction(t, "start", e.target.closest(".wbedok")); else if (e.target.closest(".wbedcancel")) bedAction(t, "cancel", e.target.closest(".wbedcancel")); else if (e.target.closest(".wbedsetup")) openBed(t, e.target.closest(".wbedsetup").dataset.pick); });
+    t.aibody.addEventListener("click", (e) => { if (e.target.closest(".wunignore")) notFailure(t, true); else if (e.target.closest(".wbedok")) bedAction(t, "start", e.target.closest(".wbedok")); else if (e.target.closest(".wbedcancel")) bedAction(t, "cancel", e.target.closest(".wbedcancel")); else if (e.target.closest(".wbedsetup")) openBed(t, e.target.closest(".wbedsetup").dataset.pick); });
 
     tiles.push(t);
   });
@@ -3128,19 +3168,6 @@ async function notFailure(t, undo = false) {
   fetchWatch();
 }
 
-// Straight to the printer's Moonraker, like the console row
-async function resumePrint(t, btn) {
-  if (!confirm(`Resume the print on ${displayName(t)}?`)) return;
-  btn.disabled = true;
-  btn.textContent = "Resuming…";
-  const r = await fetch(moonrakerUrl(t.p, "/printer/print/resume"), { method: "POST" }).catch(() => null);
-  if (!r || !r.ok) {
-    btn.disabled = false;
-    btn.textContent = "Resume";
-    alert(`Resume failed${r ? ` (HTTP ${r.status})` : ""}`);
-  }
-  setTimeout(() => { fetchWatch(); pollConsole(t); }, 800);
-}
 
 // Start or drop the print the printer plugin holds before its start
 async function bedAction(t, what, btn) {
@@ -3299,10 +3326,8 @@ function renderRow(t) {
         .map(([k, c]) => `${esc(FAULT_NAMES[k] || k)} ${Math.round(c * 100)}%${w.faults.streak?.[k] > 1 ? ` ×${w.faults.streak[k]}` : ""}`);
       parts.push(`<div class="wline" title="Our own problem-type detector (trial): alerts when a type stays above ${Math.round((w.faults.alert_conf || 0.5) * 100)}% for ${w.faults.alert_streak || 3} checks in a row; it never pauses"><span class="lbl">Problem types</span><span class="wmuted" style="grid-column: span 2">${list.length ? list.join(" · ") : "none seen"}</span></div>`);
     }
-    const resume = w.state === "paused"
-      ? '<button type="button" class="wresume" title="Resume the paused print (Moonraker /printer/print/resume)">Resume</button>' : "";
-    if (w.ignored) parts.push(`<div class="wact"><span class="wmuted">Marked as not a failure for this print.</span><button type="button" class="wunignore" title="Turn alerts back on for this print">Undo</button>${resume}</div>`);
-    else parts.push(`<div class="wact"><button type="button" class="wignore" title="Stop alerts for the rest of this print">Not a failure</button>${resume}</div>`);
+    // A pause is answered in its own window (Review / Resume / Resume & Disable)
+    if (w.ignored) parts.push(`<div class="wact"><span class="wmuted">Marked as not a failure for this print.</span><button type="button" class="wunignore" title="Turn alerts back on for this print">Undo</button></div>`);
   }
   if (w.error) parts.push(`<div class="werr">${esc(w.error)}</div>`);
   // A print the plugin holds before its start: the bed may not be clear
@@ -3311,25 +3336,21 @@ function renderRow(t) {
   t.aibody.hidden = !parts.length;
   t.aibody.innerHTML = parts.join("");
 
-  // Alert history and flagged frames
-  const flagged = w.flagged || [], events = w.events || [];
-  if (events.length || flagged.length) {
-    const url = (f) => `api/printers/${encodeURIComponent(w.name)}/flagged/${encodeURIComponent(f)}`;
-    const html = `<details${t.wOpen ? " open" : ""}><summary>Activity${flagged.length ? ` · ${flagged.length} flagged frame${flagged.length > 1 ? "s" : ""} to review` : ""}${w.flagged_reviewed ? ` · ${w.flagged_reviewed} reviewed` : ""}</summary>
-      <div class="wbody"><ul class="events">${events.slice(0, 8).map((e) => `<li>${new Date(e.t * 1000).toLocaleTimeString()} <b>${esc(e.text)}</b></li>`).join("")}</ul>
-      ${flagged.length ? `<div class="thumbs">${flagged.slice(0, 6).map((f) => `<a class="tw" data-file="${esc(f)}" href="label/?flagged=${encodeURIComponent(w.name + "/" + f)}" target="_blank" rel="noopener" title="Open it to look closer, then mark it as a problem or a false alarm (it then leaves this list)"><img loading="lazy" src="${url(f)}" alt=""><svg class="tov" aria-hidden="true"></svg></a>`).join("")}</div>` : ""}
-      ${flagged.length > 6 ? `<a class="allframes" href="label/?frames=${encodeURIComponent(w.name)}" target="_blank" rel="noopener">All ${flagged.length} frames from this print ›</a>` : ""}</div></details>`;
-    // Only rewrite when it changed, so an open list keeps its scroll position
-    if (t.aiact.dataset.html !== html) { t.aiact.innerHTML = html; t.aiact.dataset.html = html; drawThumbs(t); }
+  // Notifications: the last event, with the frames to review behind a link
+  const flagged = w.flagged || [], last = (w.events || [])[0];
+  if (last || flagged.length) {
+    const when = last ? new Date(last.t * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+    const html = `<div class="wnote" title="${last ? esc(new Date(last.t * 1000).toLocaleString() + ": " + last.text) : ""}">🔔<span class="wtxt wkind-${esc(last?.kind || "")}">${last ? `${esc(when)} <b>${esc(last.text)}</b>` : "No notifications yet"}</span>`
+      + (flagged.length ? `<a href="label/?frames=${encodeURIComponent(w.name)}" target="_blank" rel="noopener" title="This print's flagged frames">${flagged.length} to review ›</a>` : "") + "</div>";
+    if (t.aiact.dataset.html !== html) { t.aiact.innerHTML = html; t.aiact.dataset.html = html; }
     t.aiact.hidden = false;
   } else {
     t.aiact.hidden = true; t.aiact.innerHTML = ""; t.aiact.dataset.html = "";
   }
 }
 
-// What was detected on each flagged frame (server: flagged-info), drawn on its
-// thumbnail, with the alert's reason as the tooltip
-const flagInfo = {};   // "printer/file" -> Promise of the info
+// What was detected on a flagged frame (server: flagged-info), drawn on its
+// picture in the pause window, and its summary in words
 function frameBoxes(info) {
   const [sw] = info.size || [1280];
   const fs = Math.max(14, sw / 40);
@@ -3354,25 +3375,109 @@ function frameSummary(info) {
   if (info.recomputed) parts.push("(boxes worked out again from the saved frame)");
   return parts.join("\n");
 }
-function drawThumbs(t) {
-  const w = t.watch;
-  if (!w) return;
-  t.aiact.querySelectorAll(".tw[data-file]").forEach((a) => {
-    const key = w.name + "/" + a.dataset.file;
-    flagInfo[key] ||= fetch(`api/printers/${encodeURIComponent(w.name)}/flagged-info/${encodeURIComponent(a.dataset.file)}`)
-      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    flagInfo[key].then((info) => {
-      if (!info || !a.isConnected) { if (!info) delete flagInfo[key]; return; }
-      const svg = a.querySelector("svg.tov");
-      if (info.size?.[0]) {
-        svg.setAttribute("viewBox", `0 0 ${info.size[0]} ${info.size[1]}`);
-        svg.setAttribute("preserveAspectRatio", "xMidYMid slice");   // the thumbnail crops like object-fit: cover
-        svg.innerHTML = frameBoxes(info);
-      }
-      a.title = frameSummary(info) + "\n\nClick to open it, then mark it as a problem or a false alarm.";
-    });
-  });
+
+// --- The AI Monitor paused a print: a window for it -------------------------
+// One at a time; each pause shows once (remembered in this browser, shared with
+// Pegboard, which brings this tab forward when a new one comes in)
+const PAUSE_SEEN = "pauseSeen";
+const pauseKey = (name, e) => `${name}|${e.t}`;
+const pauseSeen = () => store.get(PAUSE_SEEN, []);
+function markPauseSeen(k) { store.set(PAUSE_SEEN, pauseSeen().filter((x) => x !== k).concat(k).slice(-60)); }
+const DETECTOR_NAME = { detect: "Spaghetti / print failure", motion: "Part detached" };
+let pauseNow = null;   // { t (tile), e (event), key }
+function lastPause(w) {
+  // The newest pause by the AI Monitor in this print, while the printer is still paused
+  if (!w || w.state !== "paused") return null;
+  const e = (w.events || []).find((x) => x.kind === "paused" || x.kind === "start" || x.kind === "resumed");
+  return e && e.kind === "paused" && e.file ? e : null;
 }
+function checkPauses() {
+  // The open one is over (resumed or cancelled somewhere else): close it
+  if (pauseNow) {
+    const e = lastPause(pauseNow.t.watch);
+    if (!e || pauseKey(pauseNow.t.watch.name, e) !== pauseNow.key) { markPauseSeen(pauseNow.key); closePause(); }
+    else return;
+  }
+  if (SETTINGS_ONLY) return;
+  const seen = new Set(pauseSeen());
+  for (const t of tiles) {
+    const e = lastPause(t.watch);
+    if (e && !seen.has(pauseKey(t.watch.name, e))) { openPause(t, e); return; }
+  }
+}
+function openPause(t, e) {
+  const w = t.watch;
+  pauseNow = { t, e, key: pauseKey(w.name, e) };
+  $("pauseTitle").textContent = `${displayName(t)} paused`;
+  $("pauseWhat").innerHTML = `AI Monitoring paused <b>${esc(displayName(t))}</b>: <b>${esc(DETECTOR_NAME[e.detector] || e.text)}</b>`
+    + ` <span class="wmuted">at ${esc(new Date(e.t * 1000).toLocaleTimeString())}</span>`;
+  const url = `api/printers/${encodeURIComponent(w.name)}/flagged/${encodeURIComponent(e.file)}`;
+  $("pauseImg").src = url;
+  $("pauseSvg").innerHTML = ""; $("pauseWhy").textContent = w.filename ? `${w.filename} at ${Math.round((w.progress || 0) * 100)}%` : "";
+  fetch(`api/printers/${encodeURIComponent(w.name)}/flagged-info/${encodeURIComponent(e.file)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((info) => {
+    if (!info || pauseNow?.e !== e) return;
+    if (info.size?.[0]) {
+      $("pauseSvg").setAttribute("viewBox", `0 0 ${info.size[0]} ${info.size[1]}`);
+      $("pauseSvg").setAttribute("preserveAspectRatio", "xMidYMid meet");   // the picture is contained, not cropped
+      $("pauseSvg").innerHTML = frameBoxes(info);
+    }
+    $("pauseWhy").textContent = frameSummary(info);
+  });
+  $("pauseResumeAlert").title = `Resume the print, and set ${(DETECTOR_NAME[e.detector] || "this detector").toLowerCase()} detection to alert only on ${displayName(t)} (it notifies, but no longer pauses)`;
+  $("pauseMsg").textContent = "";
+  document.querySelectorAll("#pausedlg .pbtns button").forEach((b) => { b.disabled = false; });
+  if (!$("pausedlg").open) $("pausedlg").showModal();
+}
+function closePause() {
+  pauseNow = null;
+  if ($("labeldlg").open) closeReview();
+  if ($("pausedlg").open) $("pausedlg").close();
+  setTimeout(checkPauses, 0);   // another printer may be waiting too
+}
+$("pausedlg").addEventListener("cancel", (ev) => { ev.preventDefault(); if (pauseNow) markPauseSeen(pauseNow.key); closePause(); });
+$("pauseClose").onclick = () => { if (pauseNow) markPauseSeen(pauseNow.key); closePause(); };
+async function pauseResume(alertOnly) {
+  const p = pauseNow;
+  if (!p) return;
+  const w = p.t.watch, kind = p.e.detector === "motion" ? "motion" : "detect";
+  document.querySelectorAll("#pausedlg .pbtns button").forEach((b) => { b.disabled = true; });
+  $("pauseMsg").textContent = "";
+  try {
+    if (alertOnly) {
+      const res = await fetch(`api/printers/${encodeURIComponent(w.name)}/detect`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ [kind]: "alert" }) });
+      if (!res.ok) throw new Error("could not set alert only: " + ((await res.json().catch(() => ({}))).error || res.status));
+      if (kind === "motion") w.motion_mode = "alert"; else w.detect = "alert";
+      // Keep Settings in step, so a later Save doesn't put "pause" back
+      const sp = pwSettings && pwSettings.printers.find((x) => x.name === w.name);
+      if (sp) { sp[kind] = "alert"; pwOriginal = pwKey(pwSettings.printers); }
+      renderWatch(p.t);
+    }
+    const r = await fetch(moonrakerUrl(p.t.p, "/printer/print/resume"), { method: "POST" }).catch(() => null);
+    if (!r || !r.ok) throw new Error(`resume failed${r ? ` (HTTP ${r.status})` : ": the printer did not answer"}`);
+    markPauseSeen(p.key);
+    closePause();
+    setTimeout(() => { fetchWatch(); pollConsole(p.t); }, 800);
+  } catch (err) {
+    $("pauseMsg").textContent = err.message.charAt(0).toUpperCase() + err.message.slice(1);
+    document.querySelectorAll("#pausedlg .pbtns button").forEach((b) => { b.disabled = false; });
+  }
+}
+$("pauseResume").onclick = () => pauseResume(false);
+$("pauseResumeAlert").onclick = () => pauseResume(true);
+// Review: the Error Tagging page in a window over this one; its Save and close,
+// Skip or Discard close it and this pause window is still there
+$("pauseReview").onclick = () => {
+  if (!pauseNow) return;
+  $("labelFrame").src = `label/?flagged=${encodeURIComponent(pauseNow.t.watch.name + "/" + pauseNow.e.file)}&back=parent`;
+  $("labeldlg").showModal();
+};
+function closeReview() { $("labeldlg").close(); $("labelFrame").src = "about:blank"; }
+$("labeldlg").addEventListener("cancel", (ev) => { ev.preventDefault(); closeReview(); });
+window.addEventListener("message", (ev) => {
+  if (ev.origin === location.origin && ev.data?.pwLabel === "closed" && $("labeldlg").open) closeReview();
+});
+
 
 let watchMeta = null;   // { interval, model_ready, model_error }
 const WATCH_MAX_FAILS = 3;
@@ -3390,6 +3495,7 @@ async function fetchWatch() {
       renderWatch(t);
     });
     watchFails = 0;
+    checkPauses();
   } catch {
     // One slow or failed check must not make the AI Monitor row vanish mid-print:
     // keep the last status until several checks in a row have failed
