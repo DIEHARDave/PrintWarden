@@ -82,6 +82,11 @@ nav.tools a.pending, #navPanel a.pending, #navBtn.pending { border-color: var(--
 nav.tools a .wcount, #navPanel a .wcount { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px;
   background: var(--warn); color: #000; font-size: 11px; font-weight: 600; text-align: center; }
 nav.tools a.low, #navPanel a.low { color: #ff6b6b; }
+nav.tools a .wcount[hidden], #navPanel a .wcount[hidden] { display: none; }
+/* Grouped tabs sit closer together; a thin bar after PrintWarden itself */
+nav.tools .pwgroup, nav.tools .extgroup { gap: 0; }
+nav.tools .pwgroup a, nav.tools .extgroup a { padding: 5px 8px; }
+nav.tools .gsep { width: 1px; height: 20px; margin: 0 3px; flex: none; background: color-mix(in srgb, #f2b632 55%, transparent); }
 @keyframes wglow {
   0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warn) 0%, transparent); }
   50% { box-shadow: 0 0 10px 2px color-mix(in srgb, var(--warn) 70%, transparent); }
@@ -844,7 +849,7 @@ function show(id) {
 function drawNav() {
   const tab = (t) => `<a href="#${t.id}" data-id="${t.id}" title="${esc(t.title)}">${t.icon ? `<img src="${t.icon}" alt="" width="18" height="18">` : ""}${esc(t.label)}</a>`;
   const pw = TOOLS.filter((t) => t.pw), ext = TOOLS.filter((t) => t.ext && !t.pw);
-  $("toolNav").innerHTML = (pw.length ? `<span class="pwgroup" title="Part of PrintWarden on this server">${pw.map(tab).join("")}</span>` : "")
+  $("toolNav").innerHTML = (pw.length ? `<span class="pwgroup" title="Part of PrintWarden on this server">${tab(pw[0])}${pw.length > 1 ? '<span class="gsep"></span>' : ""}${pw.slice(1).map(tab).join("")}</span>` : "")
     + TOOLS.filter((t) => !t.pw && !t.ext).map(tab).join("")
     + (ext.length ? `<span class="extgroup" title="Other apps on your network">${ext.map(tab).join("")}</span>` : "");
   drawNavMenu();
