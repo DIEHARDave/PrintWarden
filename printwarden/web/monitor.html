@@ -4139,6 +4139,8 @@ $("viewBtn").addEventListener("click", () => {
 // everything) is the place to edit: the button asks Pegboard to open it
 const IN_PEGBOARD = (() => { try { return window.parent !== window && !!window.parent.document.getElementById("pegFrame"); } catch { return false; } })();
 let settingsSaved = false;
+// Inside Pegboard its Printers… and Settings… buttons open that window: no button of our own
+if (IN_PEGBOARD && !SETTINGS_ONLY) $("settingsBtn").style.display = "none";
 $("settings").addEventListener("close", () => {
   if (SETTINGS_ONLY && IN_PEGBOARD) window.parent.postMessage({ pwSettings: "closed", saved: settingsSaved }, location.origin);
 });
