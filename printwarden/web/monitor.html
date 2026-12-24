@@ -625,7 +625,9 @@
   html.settings-only body > :not(dialog) { display: none !important; }
   html.settings-only #settings { max-height: calc(100vh - 24px); }
   /* Pegboard's own parts (network search, other apps, LaneTag Link) moved in here */
-  #pegScanSlot:empty, #pegAppsSlot:empty { display: none; }
+  #pegScanSlot:empty, #pegAppsSlot:empty, #pegLinkSlot:empty { display: none; }
+  #appsSec .apph { margin: 6px 0 0; font-size: 14px; }
+  #appsSec .spoolman-url { margin-top: 4px; }
   .pegpart .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; grid-template-columns: none; }
   .pegpart .small { font-size: 12px; color: var(--muted); }
   .pegpart h4 { margin: 12px 0 4px; font-size: 14px; }
@@ -842,11 +844,13 @@
   </div>
   <div class="pwfound" id="pwFound"></div>
   <div id="pegScanSlot"></div>
-  <section class="sset">
-    <h2>Spoolman</h2>
+  <section class="sset" id="pegLinkSlot"></section>
+  <section class="sset" id="appsSec">
+    <h2>Other apps</h2>
+    <h4 class="apph">Spoolman</h4>
     <label class="spoolman-url">URL <input type="text" id="spoolmanUrl" placeholder="http://192.168.1.20:7912 (empty = off)"></label>
+    <div id="pegAppsSlot"></div>
   </section>
-  <section class="sset" id="pegAppsSlot"></section>
   <section class="sset">
     <h2>Spools panel</h2>
     <label class="spoolman-auto" title="When filament goes in or comes out, set the spool's Location in Spoolman to the printer and lane without pressing Sync. Runs while this page is open in a browser."><input type="checkbox" id="autoSync"> Auto sync spool locations while this page is open</label>
@@ -4263,7 +4267,7 @@ if (firstVisit) {
 if (SETTINGS_ONLY) {
   pollWatch();
   $("settingsBtn").click();
-  if (location.hash === "#apps") setTimeout(() => $("pegAppsSlot").scrollIntoView(), 300);
+  if (location.hash === "#apps") setTimeout(() => ($("pegLinkSlot").firstChild ? $("pegLinkSlot") : $("appsSec")).scrollIntoView(), 300);
 } else {
   buildGrid();
   applyView();

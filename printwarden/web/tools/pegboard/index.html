@@ -171,14 +171,15 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
   <div class="row" id="linkFindRow"><button id="btnLinkFind" hidden title="LaneTag Link searches your network itself: it also finds printers whose Moonraker doesn't allow this page">Find printers with LaneTag Link</button></div>
   <div id="linkFound" style="max-height:30vh;overflow-y:auto"></div>
 </div>
+<div id="pegLink" class="pegpart">
+  <h2>LaneTag Link</h2>
+  <p class="small" style="margin:0 0 4px">LaneTag Link sends your spools' NFC tags and weights to your printers and Spoolman, from a reader and scale on USB or from your LaneTag Stations; it is Pegboard's LaneTag tab. It runs on your computer, or built into PrintWarden on a server. Connected, it also finds printers for Pegboard and reaches the ones whose Moonraker doesn't allow this page yet.</p>
+  <div id="linkBox"><div class="row"><span id="linkStatus" class="small">Looking for LaneTag Link…</span><span class="spacer" style="flex:1"></span><button id="btnLinkConnect" hidden>Connect</button><button id="btnLinkForget" hidden title="Forget the connection in this browser (remove Pegboard on Link's page too)">Disconnect</button><button id="btnLinkScan" hidden title="Look for LaneTag Link on your network: on its own (port 7140) or built into PrintWarden (port 8095)">Look on the network</button></div><div id="linkScan" style="max-height:30vh;overflow-y:auto"></div><div id="linkPair" hidden></div></div>
+</div>
 <div id="pegApps" class="pegpart">
-  <h2>Other apps and LaneTag Link</h2>
   <h4 style="margin:14px 0 4px">Printventory</h4>
   <p class="small" style="margin:0 0 4px">Your 3D model library, as Pegboard's Printventory tab. Leave it empty if you don't use <a href="https://printventory.com" target="_blank" rel="noopener">Printventory</a>; Pegboard looks for it on your network by itself.</p>
   <div class="row"><input id="pvUrl" placeholder="http://192.168.1.20:5000" style="flex:1"><button id="btnPvTest">Test</button><span id="pvStatus" class="small"></span></div>
-  <h4 style="margin:14px 0 4px">LaneTag Link</h4>
-  <p class="small" style="margin:0 0 4px">LaneTag Link sends your spools' NFC tags and weights to your printers and Spoolman, from a reader and scale on USB or from your LaneTag Stations; it is Pegboard's LaneTag tab. It runs on your computer, or built into PrintWarden on a server. Connected, it also finds printers for Pegboard and reaches the ones whose Moonraker doesn't allow this page yet.</p>
-  <div id="linkBox"><div class="row"><span id="linkStatus" class="small">Looking for LaneTag Link…</span><span class="spacer" style="flex:1"></span><button id="btnLinkConnect" hidden>Connect</button><button id="btnLinkForget" hidden title="Forget the connection in this browser (remove Pegboard on Link's page too)">Disconnect</button><button id="btnLinkScan" hidden title="Look for LaneTag Link on your network: on its own (port 7140) or built into PrintWarden (port 8095)">Look on the network</button></div><div id="linkScan" style="max-height:30vh;overflow-y:auto"></div><div id="linkPair" hidden></div></div>
 </div>
 </div>
 <div id="pegSettings" hidden><iframe id="pegFrame" title="Settings"></iframe></div>
@@ -1016,8 +1017,9 @@ function openSettings(part, then) {
     let doc, api;
     try { doc = fr.contentDocument; api = fr.contentWindow.pwSettingsApi; } catch (e) {}
     if (!doc || !api) return;
-    const scan = $("pegScan"), apps = $("pegApps");
+    const scan = $("pegScan"), link = $("pegLink"), apps = $("pegApps");
     doc.getElementById("pegScanSlot").appendChild(doc.adoptNode(scan));
+    doc.getElementById("pegLinkSlot").appendChild(doc.adoptNode(link));
     doc.getElementById("pegAppsSlot").appendChild(doc.adoptNode(apps));
     pegDoc = doc; pegApi = api;
     $("scanNet").value = load("pt.scanNet", "") || guessSubnet();
@@ -1034,7 +1036,7 @@ function openSettings(part, then) {
 }
 function closeSettings(saved) {
   const parts = $("pegParts");
-  for (const id of ["pegScan", "pegApps"]) { const el = $(id); if (el) parts.appendChild(document.adoptNode(el)); }
+  for (const id of ["pegScan", "pegLink", "pegApps"]) { const el = $(id); if (el) parts.appendChild(document.adoptNode(el)); }
   pegDoc = null; pegApi = null;
   $("pegSettings").hidden = true;
   $("pegFrame").onload = null;
