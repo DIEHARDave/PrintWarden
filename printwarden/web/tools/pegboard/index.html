@@ -67,6 +67,10 @@ nav.tools { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 nav.tools .pwgroup { display: inline-flex; gap: 4px; align-items: center; padding: 2px; margin-right: 4px;
   border: 1px solid color-mix(in srgb, #f2b632 55%, transparent); border-radius: 9px;
   background: color-mix(in srgb, #f2b632 6%, transparent); }
+/* Apps of their own that Pegboard shows (Spoolman, Printventory): a second outlined group */
+nav.tools .extgroup { display: inline-flex; gap: 4px; align-items: center; padding: 2px; margin-left: 4px;
+  border: 1px solid color-mix(in srgb, #4fb3bf 55%, transparent); border-radius: 9px;
+  background: color-mix(in srgb, #4fb3bf 6%, transparent); }
 nav.tools a { color: var(--dim); text-decoration: none; padding: 6px 12px; border-radius: 6px; border: 1px solid transparent; font-weight: 600; }
 nav.tools a:hover { color: var(--text); border-color: var(--line); }
 nav.tools a { display: inline-flex; align-items: center; gap: 6px; }
@@ -114,6 +118,10 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
 .link-off h2 { margin-top: 0; }
 .link-off h3 { margin: 20px 0 6px; font-size: 15px; }
 .link-off ul { margin: 0 0 10px; padding-left: 20px; } .link-off li { margin: 4px 0; }
+.link-off .ext-head { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.link-off .ext-head img { width: 88px; height: 88px; object-fit: contain; flex: none; }
+.link-off .ext-head h2 { margin: 0; }
+.link-off .ext-found { margin: 12px 0; padding: 8px 12px; border-left: 3px solid #4fb3bf; background: color-mix(in srgb, #4fb3bf 10%, transparent); border-radius: 6px; }
 .link-off .lt-status { padding: 8px 12px; background: var(--panel2); border-radius: 6px; }
 #linkBox { margin: 4px 0; padding: 8px 12px; background: var(--panel2); border-radius: 6px; }
 #linkCode { font-size: 22px; font-weight: 700; letter-spacing: .15em; color: var(--accent); }
@@ -163,6 +171,9 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
   <h4 style="margin:4px 0 4px">Spoolman</h4>
   <p class="small" style="margin:0 0 4px">For Spool Rack and PrintWarden Lite's spools. Leave it empty if you don't use <a href="https://github.com/Donkie/Spoolman" target="_blank" rel="noopener">Spoolman</a>.</p>
   <div class="row"><input id="smUrl" placeholder="http://192.168.1.20:7912" style="flex:1"><button id="btnSmTest">Test</button><span id="smStatus" class="small"></span></div>
+  <h4 style="margin:14px 0 4px">Printventory</h4>
+  <p class="small" style="margin:0 0 4px">Your 3D model library, as Pegboard's Printventory tab. Leave it empty if you don't use <a href="https://printventory.com" target="_blank" rel="noopener">Printventory</a>; Pegboard looks for it on your network by itself.</p>
+  <div class="row"><input id="pvUrl" placeholder="http://192.168.1.20:5000" style="flex:1"><button id="btnPvTest">Test</button><span id="pvStatus" class="small"></span></div>
   <h4 style="margin:14px 0 4px">LaneTag Link</h4>
   <p class="small" style="margin:0 0 4px">LaneTag Link sends your spools' NFC tags and weights to your printers and Spoolman, from a reader and scale on USB or from your LaneTag Stations; it is Pegboard's LaneTag tab. It runs on your computer, or built into PrintWarden on a server. Connected, it also finds printers for Pegboard and reaches the ones whose Moonraker doesn't allow this page yet.</p>
   <div id="linkBox"><div class="row"><span id="linkStatus" class="small">Looking for LaneTag Link…</span><span class="spacer" style="flex:1"></span><button id="btnLinkConnect" hidden>Connect</button><button id="btnLinkForget" hidden title="Forget the connection in this browser (remove Pegboard on Link's page too)">Disconnect</button><button id="btnLinkScan" hidden title="Look for LaneTag Link on your network: on its own (port 7140) or built into PrintWarden (port 8095)">Look on the network</button></div><div id="linkScan" style="max-height:30vh;overflow-y:auto"></div><div id="linkPair" hidden></div></div>
@@ -791,14 +802,16 @@ function show(id) {
   if ($("linkOff") && !t.link) $("linkOff").hidden = true;
   if (!t.link) phoneBar(false);
   if ($("smOff") && !t.sm) $("smOff").hidden = true;
+  if ($("pvOff") && !t.pv) $("pvOff").hidden = true;
   if (t.link) showLink(t);
   else if (t.sm) showSpoolman(t);
+  else if (t.pv) showPrintventory(t);
   else if (!frames[t.id]) {
     const f = document.createElement("iframe");
     f.src = t.src + "?embed"; f.title = t.title;
     $("frames").appendChild(f); frames[t.id] = f;
   }
-  if (frames[t.id] && !t.link && !t.sm) frames[t.id].hidden = false;
+  if (frames[t.id] && !t.link && !t.sm && !t.pv) frames[t.id].hidden = false;
   document.querySelectorAll("#toolNav a").forEach((a) => a.classList.toggle("active", a.dataset.id === t.id));
   markNavBtn();
   document.title = `${t.title} · ${EDITION}`;
@@ -809,12 +822,14 @@ function show(id) {
   if (location.hash !== "#" + t.id) history.replaceState(null, "", "#" + t.id);
 }
 // Tabs marked pw (PrintWarden, Timelapses, AI Monitoring, and LaneTag when it is
-// the Link built into PrintWarden) sit together in one outlined group
+// the Link built into PrintWarden) sit together in one outlined group; the
+// apps of their own (ext: Spoolman, Printventory) in another, at the end
 function drawNav() {
   const tab = (t) => `<a href="#${t.id}" data-id="${t.id}" title="${esc(t.title)}">${t.icon ? `<img src="${t.icon}" alt="" width="18" height="18">` : ""}${esc(t.label)}</a>`;
-  const pw = TOOLS.filter((t) => t.pw);
+  const pw = TOOLS.filter((t) => t.pw), ext = TOOLS.filter((t) => t.ext && !t.pw);
   $("toolNav").innerHTML = (pw.length ? `<span class="pwgroup" title="Part of PrintWarden on this server">${pw.map(tab).join("")}</span>` : "")
-    + TOOLS.filter((t) => !t.pw).map(tab).join("");
+    + TOOLS.filter((t) => !t.pw && !t.ext).map(tab).join("")
+    + (ext.length ? `<span class="extgroup" title="Other apps on your network">${ext.map(tab).join("")}</span>` : "");
   drawNavMenu();
 }
 // Phones: the same tabs and buttons, in a menu under the bar
@@ -823,8 +838,10 @@ function drawNavMenu() {
   const pw = TOOLS.filter((t) => t.pw);
   const acts = [["btnFullPw", "Full PrintWarden ↗"], ["btnPrinters", "Printers…"], ["btnSettings", "Settings…"], ["btnAbout", "About · Add a plugin"]]
     .filter(([id]) => !$(id).hidden).map(([id, label]) => `<button type="button" data-act="${id}">${label}</button>`).join("");
+  const ext = TOOLS.filter((t) => t.ext && !t.pw);
   $("navPanel").innerHTML = (pw.length ? `<div class="nm-group"><div class="nm-cap">PrintWarden</div>${pw.map(tab).join("")}</div>` : "")
-    + TOOLS.filter((t) => !t.pw).map(tab).join("") + "<hr>" + acts;
+    + TOOLS.filter((t) => !t.pw && !t.ext).map(tab).join("")
+    + (ext.length ? `<div class="nm-group"><div class="nm-cap">Other apps</div>${ext.map(tab).join("")}</div>` : "") + "<hr>" + acts;
   markNavBtn();
 }
 function markNavBtn() {
@@ -987,7 +1004,7 @@ async function runScan() {
 }
 $("btnPrinters").onclick = () => { printers = (wsRead() || []).map((p) => ({ ...p })); renderPrinterTable(); $("scanNet").value = load("pt.scanNet", "") || guessSubnet(); $("linkFound").innerHTML = ""; renderLink(); $("dlgPrinters").showModal(); };
 // Settings: the Spoolman and LaneTag Link every tool uses
-$("btnSettings").onclick = () => { $("smUrl").value = localStorage.getItem(WS_SPOOLMAN) || ""; $("smStatus").textContent = ""; $("linkScan").innerHTML = ""; renderLink(); $("dlgSettings").showModal(); };
+$("btnSettings").onclick = () => { $("smUrl").value = localStorage.getItem(WS_SPOOLMAN) || ""; $("pvUrl").value = localStorage.getItem(WS_PRINTVENTORY) || ""; $("pvStatus").textContent = ""; $("smStatus").textContent = ""; $("linkScan").innerHTML = ""; renderLink(); $("dlgSettings").showModal(); };
 $("btnCloseSettings").onclick = () => { saveSpoolman(); $("dlgSettings").close(); };
 $("btnAddPrinter").onclick = () => { printers.push({ name: "", url: "http://" }); renderPrinterTable(); };
 $("btnScanGo").onclick = runScan;
@@ -1009,30 +1026,37 @@ $("smUrl").onchange = saveSpoolman;
 // The Spoolman tab: Spoolman's own page, when one is set above. A https://
 // page can't show an http:// one inside itself, so Pegboard Online offers to
 // open it instead; the full Pegboard (PrintWarden, http://) shows it here.
-const SPOOLMAN_TAB = { id: "spoolman", label: "Spoolman", title: "Spoolman", sm: true, repo: "Donkie/Spoolman",
+// No Spoolman set: the tab says what Spoolman is, where to get it, and offers
+// one found on the network (not used until asked: it moves spools around).
+const SPOOLMAN_TAB = { id: "spoolman", label: "Spoolman", title: "Spoolman", sm: true, ext: true, repo: "Donkie/Spoolman",
   icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3QgeD0iMyIgeT0iNiIgd2lkdGg9IjUiIGhlaWdodD0iMjAiIHJ4PSIyIiBmaWxsPSIjNTM2OTdmIi8+PHJlY3QgeD0iMjQiIHk9IjYiIHdpZHRoPSI1IiBoZWlnaHQ9IjIwIiByeD0iMiIgZmlsbD0iIzUzNjk3ZiIvPjxyZWN0IHg9IjgiIHk9IjkiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNCIgZmlsbD0iIzJmOGZlMCIvPjxwYXRoIGQ9Ik04IDEzaDE2TTggMTdoMTZNOCAyMWgxNiIgc3Ryb2tlPSIjMWI1ZmEwIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTYiIHI9IjIuMiIgZmlsbD0iIzE0MWMyNSIvPjwvc3ZnPg==" };
 const smUrlNow = () => smNorm(localStorage.getItem(WS_SPOOLMAN) || "");
 const activeTool = () => (document.querySelector("#toolNav a.active") || {}).dataset?.id || location.hash.slice(1);
 function markActive(id) { document.querySelectorAll("#toolNav a").forEach((a) => a.classList.toggle("active", a.dataset.id === id)); markNavBtn(); }
 function syncSpoolmanTab() {
-  const u = smUrlNow(), has = TOOLS.includes(SPOOLMAN_TAB), cur = activeTool();
-  if (u && !has) {
-    const i = LANETAG.pw ? -1 : TOOLS.indexOf(LANETAG);
-    if (i >= 0) TOOLS.splice(i, 0, SPOOLMAN_TAB); else TOOLS.push(SPOOLMAN_TAB);
-    drawNav(); markActive(cur);
-  } else if (!u && has) {
-    TOOLS.splice(TOOLS.indexOf(SPOOLMAN_TAB), 1);
-    if (frames.spoolman) { frames.spoolman.remove(); delete frames.spoolman; }
-    drawNav();
-    if (cur === "spoolman") show(TOOLS[0].id); else markActive(cur);
-  } else if (u && frames.spoolman && frames.spoolman.dataset.url !== u) {
-    frames.spoolman.remove(); delete frames.spoolman;  // another Spoolman: load it fresh
-    if (cur === "spoolman") show("spoolman");
-  }
+  const u = smUrlNow(), cur = activeTool();
+  if (frames.spoolman && frames.spoolman.dataset.url !== u) { frames.spoolman.remove(); delete frames.spoolman; }  // another Spoolman (or none): load it fresh
+  if (cur === "spoolman") show("spoolman");
 }
+let smFound = "";   // a Spoolman found on the network, offered on the tab
 function showSpoolman(t) {
   const u = smUrlNow();
   let box = $("smOff");
+  if (!u) {
+    if (frames.spoolman) { frames.spoolman.remove(); delete frames.spoolman; }
+    box = extBox("smOff");
+    box.innerHTML = `<div class="ext-head"><img src="${SPOOLMAN_TAB.icon}" alt="Spoolman"><h2>Spoolman</h2></div>
+      <p><b>Spoolman</b> keeps track of your filament spools: how much is left on each, where it is, and its filament's settings. It runs on your own network (Docker), and Klipper's Moonraker, slicers and these tools all use it.</p>
+      <p>Pegboard uses it for <b>Spool Rack</b> and for PrintWarden's spools, and shows Spoolman's own page in this tab.</p>
+      ${smFound ? `<div class="ext-found">Found Spoolman at <code>${esc(smFound)}</code>. <button type="button" id="smUseFound" class="primary">Use it</button></div>` : ""}
+      <div class="row"><a class="btnlink" href="https://github.com/Donkie/Spoolman#readme" target="_blank" rel="noopener">Get Spoolman ↗</a>
+        <button type="button" id="smOpenSettings">Already have it? Set its address…</button></div>
+      <p class="small">Spoolman is made by Donkie and contributors; it is not part of Pegboard.</p>`;
+    box.querySelector("#smOpenSettings").onclick = () => $("btnSettings").click();
+    const use = box.querySelector("#smUseFound");
+    if (use) use.onclick = () => { $("smUrl").value = smFound; saveSpoolman(); };
+    return;
+  }
   if (location.protocol === "https:" && /^http:/i.test(u)) {
     if (frames.spoolman) { frames.spoolman.remove(); delete frames.spoolman; }
     if (!box) { box = document.createElement("div"); box.id = "smOff"; box.className = "link-off"; $("frames").appendChild(box); }
@@ -1051,6 +1075,115 @@ function showSpoolman(t) {
   frames.spoolman.hidden = false;
 }
 window.addEventListener("storage", (e) => { if (e.key === WS_SPOOLMAN) syncSpoolmanTab(); });
+// An info box in the tool area (an app's tab with nothing to show inside it)
+function extBox(id) {
+  let box = $(id);
+  if (!box) { box = document.createElement("div"); box.id = id; box.className = "link-off"; $("frames").appendChild(box); }
+  box.hidden = false;
+  return box;
+}
+
+// The Printventory tab (TechJeeper/Printventory, a 3D model library that also
+// runs headless on a server): its own page, at the address in Settings,
+// localStorage "workshop.printventory". Its server lets any page read it
+// (CORS *), so Pegboard can find it: port 5000 on this server, the Spoolman's
+// host and the printers' hosts. Found = used (it only shows a page).
+// icon and logo: Printventory's logo.png (MIT), cut down
+const WS_PRINTVENTORY = "workshop.printventory";
+const PV_PORT = 5000;
+const PV_LOGO = "data:image/webp;base64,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";
+const PRINTVENTORY_TAB = { id: "printventory", label: "Printventory", title: "Printventory: 3D model library", pv: true, ext: true, repo: "TechJeeper/Printventory",
+  page: "https://printventory.com", pageLabel: "Printventory website",
+  icon: "data:image/png;base64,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" };
+const pvUrlNow = () => smNorm(localStorage.getItem(WS_PRINTVENTORY) || "");
+// Its web app manifest (1 KB) names it; the page itself is 260 KB
+async function probePrintventory(u, ms = 4000) {
+  try {
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), ms);
+    const r = await fetch(u + "/manifest.webmanifest", { signal: ctrl.signal }); clearTimeout(t);
+    const j = r.ok ? await r.json() : null;
+    return !!j && /^Printventory\b/.test(j.name || "");
+  } catch (e) { return false; }
+}
+// Where to look: this server, the Spoolman's host, the printers' hosts. Not
+// from a https:// page (Pegboard Online): it can't reach http:// addresses.
+function extHosts() {
+  if (location.protocol !== "http:") return [];
+  return [...new Set([location.hostname, hostOf(smUrlNow()), ...printers.map((p) => hostOf(p.url))].filter(Boolean))].slice(0, 12);
+}
+async function findPrintventory() {
+  const hits = await Promise.all(extHosts().map(async (h) => (await probePrintventory(`http://${h}:${PV_PORT}`)) ? `http://${h}:${PV_PORT}` : ""));
+  return hits.find(Boolean) || "";
+}
+async function findSpoolman() {
+  const one = async (h) => {
+    const u = `http://${h}:7912`;
+    try {
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 3000);
+      const r = await fetch(u + "/api/v1/info", { signal: ctrl.signal }); clearTimeout(t);
+      const j = await r.json();
+      return j && "version" in j ? u : "";
+    } catch (e) { return ""; }
+  };
+  return (await Promise.all(extHosts().map(one))).find(Boolean) || "";
+}
+function savePrintventory(u) {
+  u = smNorm(u);
+  try { if (localStorage.getItem(WS_PRINTVENTORY) !== u) localStorage.setItem(WS_PRINTVENTORY, u); } catch (e) {}
+  syncPrintventoryTab();
+}
+function syncPrintventoryTab() {
+  const u = pvUrlNow();
+  if (frames.printventory && frames.printventory.dataset.url !== u) { frames.printventory.remove(); delete frames.printventory; }
+  if (activeTool() === "printventory") show("printventory");
+}
+function showPrintventory(t) {
+  const u = pvUrlNow();
+  if (!u) {
+    const box = extBox("pvOff");
+    box.innerHTML = `<div class="ext-head"><img src="${PV_LOGO}" alt="Printventory"><h2>Printventory</h2></div>
+      <p><b>Printventory</b> is a free, open-source manager for your 3D model library: your STL and 3MF files with previews, tags, print history, a filament catalog and printer tracking. It runs on your computer, or headless on a server or NAS (Docker) for every browser on your network.</p>
+      <p>Running on your network, it shows up in this tab. Pegboard looks for it at port ${PV_PORT} on this server and your printers' addresses${location.protocol === "https:" ? " (only the full Pegboard, on your own network, can look)" : ""}; somewhere else, set its address in Settings.</p>
+      <div class="row"><a class="btnlink" href="https://printventory.com" target="_blank" rel="noopener">Get Printventory ↗</a>
+        <button type="button" id="pvLook"${location.protocol === "https:" ? " hidden" : ""}>Look again</button>
+        <button type="button" id="pvOpenSettings">Set its address…</button><span id="pvLookMsg" class="small"></span></div>
+      <p class="small">Printventory is made by TechJeeper (<a href="https://github.com/TechJeeper/Printventory" target="_blank" rel="noopener">GitHub</a>); it is not part of Pegboard.</p>`;
+    box.querySelector("#pvOpenSettings").onclick = () => $("btnSettings").click();
+    box.querySelector("#pvLook").onclick = async (e) => {
+      e.target.disabled = true; box.querySelector("#pvLookMsg").textContent = "Looking…";
+      const f = await findPrintventory();
+      e.target.disabled = false;
+      if (f) savePrintventory(f); else box.querySelector("#pvLookMsg").textContent = "Not found.";
+    };
+    return;
+  }
+  if (location.protocol === "https:" && /^http:/i.test(u)) {
+    if (frames.printventory) { frames.printventory.remove(); delete frames.printventory; }
+    const box = extBox("pvOff");
+    box.innerHTML = `<div class="ext-head"><img src="${PV_LOGO}" alt="Printventory"><h2>Printventory</h2></div>
+      <p>Your Printventory is at <code>${esc(u)}</code>, a plain <code>http://</code> page, and an <code>https://</code> page like this one can't show it inside itself.</p>
+      <div class="row"><a class="btnlink" href="${esc(u)}/" target="_blank" rel="noopener">Open Printventory ↗</a></div>
+      <p class="small">The full Pegboard, part of PrintWarden on your own network, shows Printventory right here.</p>`;
+    return;
+  }
+  if ($("pvOff")) $("pvOff").hidden = true;
+  if (!frames.printventory) {
+    const f = document.createElement("iframe");
+    f.src = u + "/"; f.title = "Printventory"; f.dataset.url = u;
+    $("frames").appendChild(f); frames.printventory = f;
+  }
+  frames.printventory.hidden = false;
+}
+window.addEventListener("storage", (e) => { if (e.key === WS_PRINTVENTORY) syncPrintventoryTab(); });
+$("pvUrl").onchange = () => savePrintventory($("pvUrl").value);
+$("btnPvTest").onclick = async () => {
+  const u = smNorm($("pvUrl").value);
+  if (!u) { $("pvStatus").textContent = "Enter Printventory's address first."; return; }
+  $("pvStatus").textContent = "Checking…";
+  const ok = await probePrintventory(u, 5000);
+  $("pvStatus").textContent = ok ? "✓ Printventory" : "✗ Not reached: check the address (Printventory's port is usually 5000).";
+  if (ok) savePrintventory(u);
+};
 $("btnSmTest").onclick = async () => {
   const u = smNorm($("smUrl").value);
   if (!u) { $("smStatus").textContent = "Enter Spoolman's address first."; return; }
@@ -1078,9 +1211,20 @@ onPrintWarden().then((pw) => {
   // its own tab at the end
   LANETAG.pw = PW_LINK;
   if (PW_LINK) TOOLS.splice(TOOLS.indexOf(AI_TAB) + 1, 0, LANETAG); else TOOLS.push(LANETAG);
+  // The other apps' tabs are always there too (each explains its app until one is set)
+  TOOLS.push(SPOOLMAN_TAB, PRINTVENTORY_TAB);
   drawNav();
   syncSpoolmanTab();
   show(wanted);
+  // Not set yet: look for them on the network. Printventory found = used;
+  // a Spoolman found is only offered on its tab.
+  // (Once more a little later: the first requests can stall while the browser
+  // asks for local network access.)
+  const lookPv = (again) => findPrintventory().then((f) => {
+    if (f && !pvUrlNow()) savePrintventory(f); else if (!f && again) setTimeout(() => { if (!pvUrlNow()) lookPv(false); }, 8000);
+  });
+  if (!pvUrlNow()) lookPv(true);
+  if (!smUrlNow()) findSpoolman().then((f) => { smFound = f; if (f && activeTool() === "spoolman" && !smUrlNow()) show("spoolman"); });
   // The LaneTag tab: only when LaneTag Link answers on this computer (running,
   // even if it doesn't list this page yet: the tab then says what to do).
   linkState().then(async (st) => {
