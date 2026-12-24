@@ -51,6 +51,12 @@ nav.tools { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 #navMenu .nm-cap { font-size: 11px; color: var(--dim); padding: 2px 8px 0; text-transform: uppercase; letter-spacing: .06em; }
 #navMenu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100%; }
 #navMenu button { background: var(--panel2); border-color: var(--line); }
+.topbar.fold4 { flex-wrap: nowrap; gap: 8px; padding: 4px 10px; }
+.topbar.fold4 .tagline, .topbar.fold4 nav.tools, .topbar.fold4 .spacer, .topbar.fold4 #btnAbout, .topbar.fold4 #btnPrinters, .topbar.fold4 #btnSettings, .topbar.fold4 #btnFullPw { display: none !important; }
+.topbar.fold4 #navBtn { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; max-width: 60vw; min-height: 38px; padding: 6px 10px;
+  font-weight: 600; background: #1f4f86; border-color: #2d6bb3; }
+.topbar.fold4 #navBtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar.fold4 #navBtn img { width: 20px; height: 20px; flex: none; }
 @media (max-width: 720px), (max-height: 520px) {
   .topbar { flex-wrap: nowrap; gap: 8px; padding: 4px 10px; }
   .topbar .home img, .topbar h1.brand img { height: 26px; width: auto; }
@@ -84,8 +90,49 @@ nav.tools a .wcount, #navPanel a .wcount { display: inline-block; min-width: 18p
 nav.tools a.low, #navPanel a.low { color: #ff6b6b; }
 nav.tools a .wcount[hidden], #navPanel a .wcount[hidden] { display: none; }
 /* Grouped tabs sit closer together; a thin bar after PrintWarden itself */
+/* Our own tools that run on their own (Printer Plugins, Helix Layout Editor, Spool Rack): the Workshop group */
+nav.tools .wsgroup { display: inline-flex; align-items: center; padding: 2px; margin: 0 4px;
+  border: 1px solid color-mix(in srgb, #4ea1ff 45%, transparent); border-radius: 9px;
+  background: color-mix(in srgb, #4ea1ff 5%, transparent); }
+nav.tools .wsgroup a { padding: 5px 8px; }
 nav.tools .pwgroup, nav.tools .extgroup { gap: 0; }
 nav.tools .pwgroup a, nav.tools .extgroup a { padding: 5px 8px; }
+/* Groups: on a wide screen an outlined row of tabs; folded (.folded, set by fitBar)
+   the other tabs go into a dropdown under the group's ▾ (hover, or tap it).
+   The bar folds one step at a time until it fits on one line (fitBar):
+   fold1: the PrintWarden and Extras groups fold, no tagline, About shortened;
+   fold2: the Workshop group folds too; fold3: also no Printers… (Settings… opens
+   the same window) and tighter tabs; fold4: the phone menu. */
+nav.tools .gcaret { display: none; }
+nav.tools .gmore { display: contents; }
+#btnAbout .short { display: none; }
+.topbar.fold1 .tagline { display: none; }
+.topbar.fold1 #btnAbout .long { display: none; }
+.topbar.fold1 #btnAbout .short { display: inline; }
+nav.tools .folded { position: relative; }
+nav.tools .folded > .gcaret { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid transparent; border-radius: 6px;
+  background: none; color: var(--dim); font: 600 14px/1.4 system-ui, sans-serif; cursor: pointer; }
+nav.tools .folded > .gcaret:hover, nav.tools .folded.open > .gcaret { color: var(--text); border-color: var(--line); }
+nav.tools .folded > .gcaret.active { color: var(--text); background: #1f4f86; border-color: #2d6bb3; }
+nav.tools .folded > .gcaret.pending { border-color: var(--warn); animation: wglow 1.6s ease-in-out infinite; }
+nav.tools .folded > .gcaret.low { color: #ff6b6b; }
+nav.tools .folded > .gcaret img { display: block; }
+nav.tools .pwgroup.folded > .gsep { display: none; }
+nav.tools .folded > .gmore { display: none; position: absolute; top: 100%; left: -1px; z-index: 60; min-width: 100%; padding: 4px; margin-top: 4px;
+  flex-direction: column; align-items: stretch; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.45); white-space: nowrap; }
+/* the gap above the dropdown stays part of the group, so moving down to it keeps it open */
+nav.tools .folded > .gmore::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 6px; }
+nav.tools .extgroup.folded > .gmore { left: auto; right: -1px; }
+nav.tools .folded.open > .gmore { display: flex; }
+nav.tools .folded > .gmore a { padding: 7px 10px; }
+@media (hover: hover) {
+  nav.tools .folded:hover > .gmore { display: flex; }
+}
+.topbar.fold3 { gap: 6px; }
+.topbar.fold3 #btnPrinters { display: none; }
+.topbar.fold3 nav.tools > a { padding: 5px 8px; }
+.topbar.fold3 .home img { height: 30px; width: auto; }
 nav.tools .gsep { width: 1px; height: 20px; margin: 0 3px; flex: none; background: color-mix(in srgb, #f2b632 55%, transparent); }
 @keyframes wglow {
   0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warn) 0%, transparent); }
@@ -163,7 +210,7 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
   <nav class="tools" id="toolNav"></nav>
   <span class="spacer"></span>
   <a class="btnlink" id="btnFullPw" hidden href="#" title="PrintWarden on your network: the full Pegboard, with AI failure detection, timelapses and its LaneTag Link">Full PrintWarden ↗</a>
-  <button id="btnAbout" title="What these tools do, and how to get a plugin added">About · Add a plugin</button>
+  <button id="btnAbout" title="What these tools do, and how to get a plugin added"><span class="long">About · Add a plugin</span><span class="short">About</span></button>
   <button id="btnPrinters" title="The printers the tools use">Printers…</button>
   <button id="btnSettings" title="Spoolman and LaneTag Link">Settings…</button>
   <button id="navBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Tools, printers and settings"></button>
@@ -857,20 +904,53 @@ function show(id) {
 function drawNav() {
   const tab = (t) => `<a href="#${t.id}" data-id="${t.id}" title="${esc(t.title)}">${t.icon ? `<img src="${t.icon}" alt="" width="18" height="18">` : ""}${esc(t.label)}</a>`;
   const pw = TOOLS.filter((t) => t.pw), ext = TOOLS.filter((t) => t.ext && !t.pw);
-  $("toolNav").innerHTML = (pw.length ? `<span class="pwgroup" title="Part of PrintWarden on this server">${tab(pw[0])}${pw.length > 1 ? '<span class="gsep"></span>' : ""}${pw.slice(1).map(tab).join("")}</span>` : "")
-    + TOOLS.filter((t) => !t.pw && !t.ext).map(tab).join("")
-    + (ext.length ? `<span class="extgroup" title="Other apps on your network">${ext.map(tab).join("")}</span>` : "");
+  const ws = TOOLS.filter((t) => !t.pw && !t.ext && t.id !== "monitor");   // our own standalone tools: the Workshop group
+  // .gcaret / .gmore: on a narrower screen the group's other tabs fold into a dropdown (CSS)
+  $("toolNav").innerHTML = (pw.length ? `<span class="pwgroup" title="Part of PrintWarden on this server">${tab(pw[0])}${pw.length > 1
+      ? `<span class="gsep"></span><button type="button" class="gcaret" data-group="pw" aria-haspopup="true" title="The other PrintWarden apps">▾</button><span class="gmore">${pw.slice(1).map(tab).join("")}</span>` : ""}</span>` : "")
+    + TOOLS.filter((t) => !t.pw && !t.ext && t.id === "monitor").map(tab).join("")
+    + (ws.length ? `<span class="wsgroup" title="Our own tools that run on their own: ${esc(ws.map((t) => t.label).join(", "))}"><button type="button" class="gcaret" data-group="ws" aria-haspopup="true" title="Workshop: ${esc(ws.map((t) => t.label).join(", "))}">Workshop ▾</button><span class="gmore">${ws.map(tab).join("")}</span></span>` : "")
+    + (ext.length ? `<span class="extgroup" title="Other apps on your network"><button type="button" class="gcaret" data-group="ext" aria-haspopup="true" title="Other apps on your network: ${esc(ext.map((t) => t.label).join(", "))}">Extras ▾</button><span class="gmore">${ext.map(tab).join("")}</span></span>` : "");
   drawNavMenu();
+  requestAnimationFrame(fitBar);
 }
+// Fold the bar (classes fold1..fold4 on .topbar, .folded on its groups) only as far as it takes to fit on one line
+function fitBar() {
+  const bar = document.querySelector(".topbar");
+  const phone = matchMedia("(max-width: 720px), (max-height: 520px)").matches;
+  const fold = (lvl) => {
+    bar.classList.add(lvl);
+    const n = +lvl.slice(4);
+    document.querySelectorAll("#toolNav .pwgroup, #toolNav .extgroup").forEach((g) => g.classList.toggle("folded", n >= 1));
+    document.querySelectorAll("#toolNav .wsgroup").forEach((g) => g.classList.toggle("folded", n >= 2));
+  };
+  bar.classList.remove("fold1", "fold2", "fold3", "fold4");
+  document.querySelectorAll("#toolNav .folded").forEach((g) => g.classList.remove("folded"));
+  if (phone) return;
+  const wraps = () => {
+    const kids = [...bar.children].filter((k) => k.offsetParent !== null && k.offsetWidth > 0);
+    // items of one row are centered on one line; a wrapped item sits a row lower
+    const mid = (k) => k.offsetTop + k.offsetHeight / 2, first = Math.min(...kids.map(mid));
+    return kids.some((k) => mid(k) > first + 12);
+  };
+  for (const lvl of ["fold1", "fold2", "fold3", "fold4"]) {
+    if (!wraps()) return;
+    fold(lvl);
+  }
+}
+let fitTimer = 0;
+window.addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitBar, 80); });
+window.addEventListener("load", fitBar);
 // Phones: the same tabs and buttons, in a menu under the bar
 function drawNavMenu() {
   const tab = (t) => `<a href="#${t.id}" data-id="${t.id}">${t.icon ? `<img src="${t.icon}" alt="">` : ""}${esc(t.label)}</a>`;
   const pw = TOOLS.filter((t) => t.pw);
   const acts = [["btnFullPw", "Full PrintWarden ↗"], ["btnPrinters", "Printers…"], ["btnSettings", "Settings…"], ["btnAbout", "About · Add a plugin"]]
     .filter(([id]) => !$(id).hidden).map(([id, label]) => `<button type="button" data-act="${id}">${label}</button>`).join("");
-  const ext = TOOLS.filter((t) => t.ext && !t.pw);
+  const ext = TOOLS.filter((t) => t.ext && !t.pw), ws = TOOLS.filter((t) => !t.pw && !t.ext && t.id !== "monitor");
   $("navPanel").innerHTML = (pw.length ? `<div class="nm-group"><div class="nm-cap">PrintWarden</div>${pw.map(tab).join("")}</div>` : "")
-    + TOOLS.filter((t) => !t.pw && !t.ext).map(tab).join("")
+    + TOOLS.filter((t) => !t.pw && !t.ext && t.id === "monitor").map(tab).join("")
+    + (ws.length ? `<div class="nm-group"><div class="nm-cap">Workshop</div>${ws.map(tab).join("")}</div>` : "")
     + (ext.length ? `<div class="nm-group"><div class="nm-cap">Other apps</div>${ext.map(tab).join("")}</div>` : "") + "<hr>" + acts;
   markNavBtn();
 }
@@ -898,6 +978,20 @@ function markAlerts() {
     a.title = pwLow ? "Low on space for timelapses: delete old ones here, or turn on Overwrite oldest in Settings" : TIMELAPSES.title;
   }
   $("navBtn").classList.toggle("pending", pwDue > 0);
+  markGroups();
+  fitBar();
+}
+// A folded group's ▾ shows the tab picked inside it, and glows when one inside does
+function markGroups() {
+  for (const c of document.querySelectorAll("#toolNav .gcaret")) {
+    const more = c.nextElementSibling, act = more.querySelector("a.active");
+    const t = act && TOOLS.find((x) => x.id === act.dataset.id);
+    const base = { ext: "Extras", ws: "Workshop" }[c.dataset.group] || "";
+    c.innerHTML = t ? `${t.icon ? `<img src="${t.icon}" alt="" width="18" height="18">` : ""}${esc(t.label)} ▾` : `${base}${base ? " " : ""}▾`;
+    c.classList.toggle("active", !!act);
+    c.classList.toggle("pending", !!more.querySelector("a.pending"));
+    c.classList.toggle("low", !!more.querySelector("a.low"));
+  }
 }
 // The AI Monitor paused a print the PrintWarden page hasn't shown yet: bring
 // that page forward, it opens the pause window (Review / Resume / Resume & Disable).
@@ -939,7 +1033,21 @@ $("navMenu").onclick = (e) => {
 };
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("navMenu").hidden) navMenu(false); });
 drawNav();
-$("toolNav").onclick = (e) => { const a = e.target.closest("a[data-id]"); if (!a) return; e.preventDefault(); show(a.dataset.id); };
+$("toolNav").onclick = (e) => {
+  const c = e.target.closest(".gcaret");
+  if (c) {
+    const g = c.parentElement, open = !g.classList.contains("open");
+    document.querySelectorAll("#toolNav .open").forEach((x) => x.classList.remove("open"));
+    g.classList.toggle("open", open);
+    return;
+  }
+  const a = e.target.closest("a[data-id]"); if (!a) return; e.preventDefault();
+  document.querySelectorAll("#toolNav .open").forEach((x) => x.classList.remove("open"));
+  show(a.dataset.id);
+};
+// A tap anywhere else closes an open dropdown (iframes below take clicks, so also on blur)
+document.addEventListener("click", (e) => { if (!e.target.closest("#toolNav")) document.querySelectorAll("#toolNav .open").forEach((x) => x.classList.remove("open")); });
+window.addEventListener("blur", () => document.querySelectorAll("#toolNav .open").forEach((x) => x.classList.remove("open")));
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 
 // ---------------------------------------------------------------------------
