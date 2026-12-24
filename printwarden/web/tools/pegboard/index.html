@@ -87,6 +87,10 @@ button.attention { background: #1f4f86; border-color: #6fb3f2; animation: glow 1
 @media (prefers-reduced-motion: reduce) { button.attention { animation: none; } }
 input { padding: 4px 6px; }
 main { flex: 1; min-height: 0; position: relative; }
+/* The one Settings window: PrintWarden's page with ?settings, see-through, over everything */
+#pegSettings { position: fixed; inset: 0; z-index: 100; }
+#pegSettings[hidden] { display: none; }
+#pegSettings iframe { width: 100%; height: 100%; border: 0; background: transparent; color-scheme: normal; }
 main iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
 main iframe[hidden] { display: none; }
 /* An Android phone's NFC (Web NFC, https only) above Link's page in the LaneTag tab */
@@ -153,32 +157,31 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
 <main id="frames"></main>
 <div class="ws-strip">Part of <a href="https://projects.die-hard.net/" target="_blank" rel="noopener">DIEHARDave's Workshop</a> · <a href="https://projects.die-hard.net/tools" target="_blank" rel="noopener">More tools</a> · <span id="projWrap" hidden><a id="projLink" href="#" target="_blank" rel="noopener"></a> · </span><a id="srcLink" href="https://github.com/DIEHARDave" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://projects.die-hard.net/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://ko-fi.com/DIEHARDave" target="_blank" rel="noopener">Support on Ko-fi ♥</a> · © 2026 DIEHARDave's Workshop</div>
 
-<dialog id="dlgPrinters">
-  <h3 style="margin-top:0">Printers</h3>
-  <p class="small">One list for all the tools, kept in this browser only. The URL is the printer's Moonraker, for example <code>http://192.168.1.50:7125</code>. Each tool keeps its own extra settings per printer (the Layout Editor's screen size, PrintWarden's cameras).</p>
+<!-- Pegboard's own parts of the one Settings window (PrintWarden's, opened
+     with ?settings over the whole page): moved into it while it is open,
+     back here when it closes. Their handlers stay Pegboard's. -->
+<div id="pegParts" hidden>
+<div id="pegScan" class="pegpart">
+  <div id="pegScanNet">
+  <h4>Find printers from this browser</h4>
   <div id="dlgHttps" hidden></div>
-  <table class="plist"><tbody id="plistBody"></tbody></table>
   <div class="row"><label class="small">Subnet <input id="scanNet" size="12" placeholder="192.168.1"></label><span class="small">.1 – .254, port</span><input id="scanPort" type="number" value="7125" style="width:70px"><button id="btnScanGo">Find printers</button><button id="btnScanAll" class="primary" hidden title="Add every printer found here that this page can read and that isn't in the list yet">Add all</button><span id="scanStatus" class="small"></span></div>
   <div id="scanList" style="max-height:40vh;overflow-y:auto"></div>
+  </div>
   <div class="row" id="linkFindRow"><button id="btnLinkFind" hidden title="LaneTag Link searches your network itself: it also finds printers whose Moonraker doesn't allow this page">Find printers with LaneTag Link</button></div>
   <div id="linkFound" style="max-height:30vh;overflow-y:auto"></div>
-  <div class="row" style="justify-content:space-between;margin-top:10px"><button id="btnAddPrinter">Add printer</button><button id="btnClosePrinters" class="primary">Done</button></div>
-</dialog>
-
-<dialog id="dlgSettings">
-  <h3 style="margin-top:0">Settings</h3>
-  <p class="small">Kept in this browser, for all the tools.</p>
-  <h4 style="margin:4px 0 4px">Spoolman</h4>
-  <p class="small" style="margin:0 0 4px">For Spool Rack and PrintWarden Lite's spools. Leave it empty if you don't use <a href="https://github.com/Donkie/Spoolman" target="_blank" rel="noopener">Spoolman</a>.</p>
-  <div class="row"><input id="smUrl" placeholder="http://192.168.1.20:7912" style="flex:1"><button id="btnSmTest">Test</button><span id="smStatus" class="small"></span></div>
+</div>
+<div id="pegApps" class="pegpart">
+  <h2>Other apps and LaneTag Link</h2>
   <h4 style="margin:14px 0 4px">Printventory</h4>
   <p class="small" style="margin:0 0 4px">Your 3D model library, as Pegboard's Printventory tab. Leave it empty if you don't use <a href="https://printventory.com" target="_blank" rel="noopener">Printventory</a>; Pegboard looks for it on your network by itself.</p>
   <div class="row"><input id="pvUrl" placeholder="http://192.168.1.20:5000" style="flex:1"><button id="btnPvTest">Test</button><span id="pvStatus" class="small"></span></div>
   <h4 style="margin:14px 0 4px">LaneTag Link</h4>
   <p class="small" style="margin:0 0 4px">LaneTag Link sends your spools' NFC tags and weights to your printers and Spoolman, from a reader and scale on USB or from your LaneTag Stations; it is Pegboard's LaneTag tab. It runs on your computer, or built into PrintWarden on a server. Connected, it also finds printers for Pegboard and reaches the ones whose Moonraker doesn't allow this page yet.</p>
   <div id="linkBox"><div class="row"><span id="linkStatus" class="small">Looking for LaneTag Link…</span><span class="spacer" style="flex:1"></span><button id="btnLinkConnect" hidden>Connect</button><button id="btnLinkForget" hidden title="Forget the connection in this browser (remove Pegboard on Link's page too)">Disconnect</button><button id="btnLinkScan" hidden title="Look for LaneTag Link on your network: on its own (port 7140) or built into PrintWarden (port 8095)">Look on the network</button></div><div id="linkScan" style="max-height:30vh;overflow-y:auto"></div><div id="linkPair" hidden></div></div>
-  <div class="row" style="justify-content:flex-end;margin-top:10px"><button id="btnCloseSettings" class="primary">Done</button></div>
-</dialog>
+</div>
+</div>
+<div id="pegSettings" hidden><iframe id="pegFrame" title="Settings"></iframe></div>
 <dialog id="dlgAbout">
   <h3 style="margin-top:0" id="aboutTitle">About Pegboard Online</h3>
   <p id="aboutEdition"><b>Pegboard is powered by PrintWarden.</b> <b>Pegboard Online</b> is the online version, nothing to install, powered by PrintWarden Lite. <b>The full Pegboard</b> is part of <a href="https://github.com/DIEHARDave/PrintWarden#readme" target="_blank" rel="noopener"><b>PrintWarden</b></a>, which runs on a small server on your network: the same tools, with the full PrintWarden in place of PrintWarden Lite.</p>
@@ -277,7 +280,9 @@ if (location.protocol === "https:") {
     }
   };
 })();
-const $ = (id) => document.getElementById(id);
+// While the Settings window is open, Pegboard's parts live in its document: look there too
+let pegDoc = null, pegApi = null;
+const $ = (id) => document.getElementById(id) || (pegDoc && pegDoc.getElementById(id));
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
 function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -510,7 +515,7 @@ $("btnLinkFind").onclick = async () => {
       setTimeout(() => { const left = adds.filter((a) => !a.b.disabled).length; all.textContent = `Add all (${left})`; all.hidden = !left; });
     }
     for (const f of found) {
-      const url = `http://${f.host}:7125`, known = printers.find((p) => wsNorm(p.url) === wsNorm(url));
+      const url = `http://${f.host}:7125`, known = knownPrinter(url);
       const row = document.createElement("div"); row.className = "pal";
       row.innerHTML = `<span><b>${esc(f.name)}</b> <span class="small">${esc(url)}${f.note ? " · " + esc(f.note) : ""}</span></span>`;
       const b = document.createElement("button");
@@ -750,7 +755,7 @@ async function showLink(t) {
       ${PHONE_NFC ? '<p><b>On this phone:</b> once LaneTag Link is connected, this tab reads and writes spool tags with the phone\'s own NFC.</p>' : ""}
       <p>LaneTag Link runs on your computer, or built into PrintWarden on a server. Pegboard looks for it on this computer and on your network; once it's found, <b>Connect</b> it here or under <b>Settings…</b> (you allow Pegboard once on Link's own page, with a code shown on both).</p>
       <p><a class="btnlink" href="${LANETAG_PAGE}" target="_blank" rel="noopener">All about LaneTag ↗</a> <span class="small">The LaneTag project page: Stations, Link, the Bridge, the Hub, tags and guides.</span></p>`;
-    if ($("ltConnect")) $("ltConnect").onclick = () => { $("btnSettings").click(); setTimeout(linkConnect, 300); };
+    if ($("ltConnect")) $("ltConnect").onclick = () => openSettings("apps", linkConnect);
     if ($("ltScan")) $("ltScan").onclick = () => scanLinks($("ltScanBox"), $("ltScan"));
     $("ltRetry").onclick = () => show(t.id);
     return;
@@ -872,7 +877,7 @@ window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 // Printers: the shared list (the tools in the frames follow it at once)
 // ---------------------------------------------------------------------------
 let printers = wsShared().map((p) => ({ ...p }));
-wsOnChange((list) => { printers = list.map((p) => ({ ...p })); markEmpty(); linkShare(); if ($("dlgPrinters").open) renderPrinterTable(); });
+wsOnChange((list) => { printers = list.map((p) => ({ ...p })); markEmpty(); linkShare(); });
 function savePrinters(replace = false) { wsWrite(printers, replace); markEmpty(); linkShare(); }
 function markEmpty() {
   const none = !(wsRead() || []).length;
@@ -880,23 +885,21 @@ function markEmpty() {
   $("navBtn").classList.toggle("attention", none);
   $("btnPrinters").title = none ? "Start here: add your printers (Find printers scans your network)" : "The printers the tools use";
 }
-function renderPrinterTable() {
-  const tb = $("plistBody"); tb.innerHTML = "";
-  if (!printers.length) tb.innerHTML = '<tr><td class="small">No printers yet: Find printers below, or Add printer.</td></tr>';
-  printers.forEach((p, i) => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td style="width:35%"><input data-k="name" value="${esc(p.name || "")}" placeholder="Name"></td><td><input data-k="url" value="${esc(p.url || "")}" placeholder="http://192.168.1.50:7125"></td><td style="width:1%"><button data-del title="Remove from all three tools">✕</button></td>`;
-    // A changed address or a removed printer replaces the list; anything else only adds or renames.
-    tr.querySelectorAll("[data-k]").forEach((inp) => inp.onchange = () => { p[inp.dataset.k] = inp.value.trim(); savePrinters(inp.dataset.k === "url"); });
-    tr.querySelector("[data-del]").onclick = () => { printers.splice(i, 1); savePrinters(true); renderPrinterTable(); };
-    tb.appendChild(tr);
-  });
+// Printers found here (network search, LaneTag Link) go into the Settings
+// window's list when it is open (saved with its Save); otherwise straight in
+function knownPrinter(url) {
+  if (pegApi) return pegApi.find(hostOf(url));
+  return printers.find((p) => wsNorm(p.url) === wsNorm(url));
+}
+function renamePrinter(known, url, name) {
+  if (pegApi) pegApi.rename(hostOf(url), name); else { known.name = name; savePrinters(); }
 }
 function addPrinter(name, url) {
+  if (pegApi) { pegApi.addPrinter(name, url); return; }
   url = wsNorm(url);
   const i = printers.findIndex((x) => wsNorm(x.url) === url);
   if (i >= 0) printers[i].name = printers[i].name || name; else printers.push({ name, url });
-  savePrinters(); renderPrinterTable();
+  savePrinters();
 }
 async function mrJson(base, path, ms = 5000) {
   const r = await fetch(base + path, { cache: "no-store", signal: AbortSignal.timeout(ms) });
@@ -971,7 +974,7 @@ async function runScan() {
         // and let it go in the list now (the name comes once Moonraker allows the page).
         row.innerHTML = `<span><b>${esc(hit.url)}</b><br><span class="small">Moonraker is there but doesn't allow this page yet. In the printer's Moonraker settings (Mainsail or Fluidd: Machine › <code>moonraker.conf</code>; on Zmod: <code>mod_data/user.moonraker.conf</code>), add this page's address under <code>[authorization]</code>, keep the lines already there, restart Moonraker and scan again:</span><pre style="margin:4px 0;padding:6px 8px;background:#101216;border-radius:6px;font-size:12px">[authorization]\ncors_domains:\n    ${esc(location.origin)}</pre></span>`;
         const add = document.createElement("button");
-        const listed = printers.some((p) => wsNorm(p.url) === wsNorm(hit.url));
+        const listed = !!knownPrinter(hit.url);
         add.textContent = listed ? "In the list" : "Add anyway"; add.disabled = listed;
         add.title = "Put it in the printer list now; it works once Moonraker allows this page";
         add.onclick = () => { addPrinter("", hit.url); add.disabled = true; add.textContent = "Added"; };
@@ -979,7 +982,7 @@ async function runScan() {
       } else {
         const name = await friendlyName(hit.url);  // "" = type it in the list
         row.innerHTML = `<span><b>${esc(name || "(no name in Fluidd or Mainsail)")}</b> <span class="small">${esc(hit.url)}</span></span>`;
-        const known = printers.find((p) => wsNorm(p.url) === wsNorm(hit.url));
+        const known = knownPrinter(hit.url);
         const rename = known && name && name !== known.name;
         if (rename) row.innerHTML += `<span class="small" style="flex:none">now “${esc(known.name || "no name")}” in the list</span>`;
         const b = document.createElement("button");
@@ -987,7 +990,7 @@ async function runScan() {
         b.disabled = !!known && !rename;
         if (rename) b.title = `Rename “${known.name || "no name"}” to “${name}”, as in Fluidd or Mainsail`;
         b.onclick = () => {
-          if (rename) { known.name = name; savePrinters(); renderPrinterTable(); b.textContent = "Renamed"; }
+          if (rename) { renamePrinter(known, hit.url, name); b.textContent = "Renamed"; }
           else { addPrinter(name, hit.url); b.textContent = "Added"; }
           b.disabled = true;
           showScanAll();
@@ -1002,18 +1005,58 @@ async function runScan() {
   $("scanStatus").textContent = `Done: ${found} Moonraker found.`;
   $("btnScanGo").disabled = false;
 }
-$("btnPrinters").onclick = () => { printers = (wsRead() || []).map((p) => ({ ...p })); renderPrinterTable(); $("scanNet").value = load("pt.scanNet", "") || guessSubnet(); $("linkFound").innerHTML = ""; renderLink(); $("dlgPrinters").showModal(); };
-// Settings: the Spoolman and LaneTag Link every tool uses
-$("btnSettings").onclick = () => { $("smUrl").value = localStorage.getItem(WS_SPOOLMAN) || ""; $("pvUrl").value = localStorage.getItem(WS_PRINTVENTORY) || ""; $("pvStatus").textContent = ""; $("smStatus").textContent = ""; $("linkScan").innerHTML = ""; renderLink(); $("dlgSettings").showModal(); };
-$("btnCloseSettings").onclick = () => { saveSpoolman(); $("dlgSettings").close(); };
-$("btnAddPrinter").onclick = () => { printers.push({ name: "", url: "http://" }); renderPrinterTable(); };
+// Printers… and Settings…: the one Settings window, PrintWarden's (Lite on
+// Pegboard Online), opened over everything; Pegboard's own parts move in
+$("btnPrinters").onclick = () => openSettings("");
+$("btnSettings").onclick = () => openSettings("apps");
 $("btnScanGo").onclick = runScan;
-$("btnClosePrinters").onclick = () => { savePrinters(); $("dlgPrinters").close(); };
+function openSettings(part, then) {
+  const fr = $("pegFrame");
+  fr.onload = () => {
+    let doc, api;
+    try { doc = fr.contentDocument; api = fr.contentWindow.pwSettingsApi; } catch (e) {}
+    if (!doc || !api) return;
+    const scan = $("pegScan"), apps = $("pegApps");
+    doc.getElementById("pegScanSlot").appendChild(doc.adoptNode(scan));
+    doc.getElementById("pegAppsSlot").appendChild(doc.adoptNode(apps));
+    pegDoc = doc; pegApi = api;
+    $("scanNet").value = load("pt.scanNet", "") || guessSubnet();
+    $("scanList").innerHTML = ""; $("scanStatus").textContent = ""; $("btnScanAll").hidden = true;
+    $("linkFound").innerHTML = ""; $("linkScan").innerHTML = "";
+    $("pvUrl").value = localStorage.getItem(WS_PRINTVENTORY) || ""; $("pvStatus").textContent = "";
+    // On a PrintWarden server its own Find printers (the server searches) is right above
+    $("pegScanNet").hidden = document.documentElement.classList.contains("on-printwarden");
+    renderLink();
+    if (then) then();
+  };
+  $("pegSettings").hidden = false;
+  fr.src = TOOLS[0].src + "?settings" + (part ? "#" + part : "");
+}
+function closeSettings(saved) {
+  const parts = $("pegParts");
+  for (const id of ["pegScan", "pegApps"]) { const el = $(id); if (el) parts.appendChild(document.adoptNode(el)); }
+  pegDoc = null; pegApi = null;
+  $("pegSettings").hidden = true;
+  $("pegFrame").onload = null;
+  $("pegFrame").src = "about:blank";
+  if (!saved) return;
+  printers = wsShared().map((p) => ({ ...p }));
+  markEmpty(); linkShare();
+  syncSpoolmanTab(); syncPrintventoryTab();
+  for (const f of Object.values(frames)) try { f.contentWindow.dispatchEvent(new StorageEvent("storage", { key: WS_SPOOLMAN })); } catch (e) {}
+  // PrintWarden's page keeps cameras and screens of its own: load it fresh
+  if (frames.monitor) { frames.monitor.remove(); delete frames.monitor; if (activeTool() === "monitor") show("monitor"); }
+}
+window.addEventListener("message", (e) => {
+  if (e.origin !== location.origin || !e.data || !e.data.pwSettings) return;
+  if (e.data.pwSettings === "closed") closeSettings(!!e.data.saved);
+  if (e.data.pwSettings === "open") openSettings("");
+});
 // Spoolman: one address for every tool, localStorage "workshop.spoolman"
 const WS_SPOOLMAN = "workshop.spoolman";
 function smNorm(u) { u = (u || "").trim().replace(/\/+$/, ""); if (u && !/^https?:\/\//i.test(u)) u = "http://" + u; return u; }
-function saveSpoolman() {
-  const u = smNorm($("smUrl").value);
+function saveSpoolman(value) {
+  const u = smNorm(value);
   // Cleared is "" (not removed), so the tools don't copy their own older address back.
   try { if (localStorage.getItem(WS_SPOOLMAN) !== u) localStorage.setItem(WS_SPOOLMAN, u); } catch (e) {}
   linkShare();  // LaneTag Link too, so the tools reach this Spoolman through it
@@ -1021,7 +1064,6 @@ function saveSpoolman() {
   // tools in frames don't get "storage" events from their own parent's writes in every browser: tell them
   for (const f of Object.values(frames)) try { f.contentWindow.dispatchEvent(new StorageEvent("storage", { key: WS_SPOOLMAN })); } catch (e) {}
 }
-$("smUrl").onchange = saveSpoolman;
 
 // The Spoolman tab: Spoolman's own page, when one is set above. A https://
 // page can't show an http:// one inside itself, so Pegboard Online offers to
@@ -1054,7 +1096,7 @@ function showSpoolman(t) {
       <p class="small">Spoolman is made by Donkie and contributors; it is not part of Pegboard.</p>`;
     box.querySelector("#smOpenSettings").onclick = () => $("btnSettings").click();
     const use = box.querySelector("#smUseFound");
-    if (use) use.onclick = () => { $("smUrl").value = smFound; saveSpoolman(); };
+    if (use) use.onclick = () => saveSpoolman(smFound);
     return;
   }
   if (location.protocol === "https:" && /^http:/i.test(u)) {
@@ -1183,20 +1225,6 @@ $("btnPvTest").onclick = async () => {
   const ok = await probePrintventory(u, 5000);
   $("pvStatus").textContent = ok ? "✓ Printventory" : "✗ Not reached: check the address (Printventory's port is usually 5000).";
   if (ok) savePrintventory(u);
-};
-$("btnSmTest").onclick = async () => {
-  const u = smNorm($("smUrl").value);
-  if (!u) { $("smStatus").textContent = "Enter Spoolman's address first."; return; }
-  $("smStatus").textContent = "Checking…";
-  try {
-    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 5000);
-    const r = await fetch(u + "/api/v1/info", { signal: ctrl.signal }); clearTimeout(t);
-    const j = await r.json();
-    $("smStatus").textContent = `✓ Spoolman ${j.version || ""}`;
-    saveSpoolman();
-  } catch (e) {
-    $("smStatus").textContent = location.protocol === "https:" ? "✗ Not reached: is SPOOLMAN_CORS_ORIGIN set (see the note above)?" : "✗ Not reached: check the address, and SPOOLMAN_CORS_ORIGIN in Spoolman's settings.";
-  }
 };
 $("btnAbout").onclick = () => $("dlgAbout").showModal();
 $("btnAboutClose").onclick = () => $("dlgAbout").close();
