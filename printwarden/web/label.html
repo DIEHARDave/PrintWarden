@@ -432,6 +432,8 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { sel = -1; drawBoxes(); }
 });
 window.addEventListener("beforeunload", (e) => { if (dirty) e.preventDefault(); });
+// Pegboard's AI Monitoring tab: leave like Skip, without the "leave site?" question
+window.pwSkip = () => { dirty = false; };
 
 async function save(close) {
   const v = verdict;

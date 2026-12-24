@@ -834,6 +834,14 @@ function show(id) {
     $("frames").appendChild(f); frames[t.id] = f;
   }
   if (frames[t.id] && !t.link && !t.sm && !t.pv) frames[t.id].hidden = false;
+  // AI Monitoring clicked while its frame shows an Error Tagging page (or one
+  // print's frames): same as Skip, back to the list of pictures, nothing saved
+  if (t.id === "ai" && frames.ai) {
+    try {
+      const w = frames.ai.contentWindow, q = new URLSearchParams(w.location.search);
+      if (q.has("id") || q.has("frames")) w.pwSkip?.(), w.location.replace(new URL(t.src + "?embed", location.href).href);
+    } catch (e) { frames.ai.src = t.src + "?embed"; }
+  }
   document.querySelectorAll("#toolNav a").forEach((a) => a.classList.toggle("active", a.dataset.id === t.id));
   markNavBtn();
   document.title = `${t.title} · ${EDITION}`;
