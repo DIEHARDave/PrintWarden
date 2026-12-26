@@ -10,6 +10,8 @@
 #   --version vX.Y.Z   install that release instead of the latest
 #   --output DIR       where rendered timelapses go (default /var/lib/printwarden/timelapses)
 #   --port N           web page port (default 8095)
+#   --tailscale        remote access: also install Tailscale and let it reach
+#                      PrintWarden and the printers (sign in on the page after)
 #   --no-service       install only, no systemd unit (containers, testing)
 #   --uninstall        remove the program and service; keeps data and config
 #   --purge            with --uninstall: also delete data and config
@@ -26,6 +28,9 @@ OUTPUT=""
 PORT=""
 VERSION=""
 SERVICE=1
+TAILSCALE=0
+REMOTE_DIR=/var/lib/printwarden-remote   # root's, not in $DATA: the agent runs as root
+SYSCTL=/etc/sysctl.d/99-printwarden-remote.conf
 UNINSTALL=0
 PURGE=0
 
@@ -34,10 +39,11 @@ while [ $# -gt 0 ]; do
     --version) VERSION="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
     --port) PORT="$2"; shift 2 ;;
+    --tailscale) TAILSCALE=1; shift ;;
     --no-service) SERVICE=0; shift ;;
     --uninstall) UNINSTALL=1; shift ;;
     --purge) PURGE=1; shift ;;
-    -h|--help) sed -n '2,18p' "$0" 2>/dev/null || true; exit 0 ;;
+    -h|--help) sed -n '2,20p' "$0" 2>/dev/null || true; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -55,6 +61,15 @@ if [ "$UNINSTALL" -eq 1 ]; then
     systemctl disable --now printwarden.service 2>/dev/null || true
   fi
   rm -f /etc/systemd/system/printwarden.service
+  if [ -f /etc/systemd/system/printwarden-remote.service ]; then
+    systemctl disable --now printwarden-remote.service 2>/dev/null || true
+    KEEP_ROUTES=$(sed -n 's/^KEEP_ROUTES=//p' "$CONF_DIR/remote.env" 2>/dev/null || true)
+    tailscale set --advertise-routes="$KEEP_ROUTES" 2>/dev/null || warn "could not take the printers out of Tailscale's routes"
+    rm -f /etc/systemd/system/printwarden-remote.service "$SYSCTL" "$CONF_DIR/remote.env"
+    rm -rf "$REMOTE_DIR"
+    [ -f "$CONF_DIR/printwarden.env" ] && sed -i '/^PRINTWARDEN_REMOTE_DIR=/d; /^PRINTWARDEN_TAILSCALE_SOCKET=/d' "$CONF_DIR/printwarden.env"
+    say "Remote access removed. Tailscale itself is still installed (remove it with your package manager)"
+  fi
   have_systemd && systemctl daemon-reload || true
   rm -rf "$PREFIX"
   if [ "$PURGE" -eq 1 ]; then
@@ -165,6 +180,60 @@ chown -R "$SVC_USER": "$DATA"
 chown "$SVC_USER": "$OUT_DIR" 2>/dev/null || warn "could not chown $OUT_DIR: make it writable for user $SVC_USER"
 chmod 640 "$ENV_FILE"; chgrp "$SVC_USER" "$ENV_FILE"
 
+# --- remote access (Tailscale) --------------------------------------------------
+if [ "$TAILSCALE" -eq 1 ] && { [ "$SERVICE" -eq 0 ] || ! have_systemd; }; then
+  warn "--tailscale needs systemd and the service: skipped"
+elif [ "$TAILSCALE" -eq 1 ]; then
+  FRESH=0
+  if ! command -v tailscale >/dev/null; then
+    say "Installing Tailscale (its own installer, https://tailscale.com/install.sh)"
+    curl -fsSL https://tailscale.com/install.sh | sh
+    FRESH=1
+  fi
+  systemctl enable -q --now tailscaled
+  if [ ! -f "$CONF_DIR/remote.env" ]; then
+    # Routes this machine already offers stay (the agent sets the whole list)
+    KEEP_ROUTES=$(tailscale debug prefs 2>/dev/null | "$PY" -c 'import json, sys
+try: r = json.load(sys.stdin).get("AdvertiseRoutes") or []
+except ValueError: r = []
+print(",".join(x for x in r if not x.endswith("/0")))' || true)
+    cat > "$CONF_DIR/remote.env" <<EOF
+# PrintWarden remote access (kept across updates)
+REMOTE_DIR=$REMOTE_DIR
+WANT_OWNER=$SVC_USER
+KEEP_ROUTES=$KEEP_ROUTES
+# 1: Tailscale is here only for PrintWarden, sign in with PrintWarden's options
+TS_RESET=$FRESH
+EOF
+    chmod 600 "$CONF_DIR/remote.env"
+  fi
+  # A subnet router passes packets on to the printers
+  printf 'net.ipv4.ip_forward = 1\n' > "$SYSCTL"
+  sysctl -q -p "$SYSCTL" || warn "could not turn on IP forwarding: printers won't be reachable from away"
+  sed -i '/^PRINTWARDEN_REMOTE_DIR=/d; /^PRINTWARDEN_TAILSCALE_SOCKET=/d' "$ENV_FILE"
+  printf 'PRINTWARDEN_REMOTE_DIR=%s\nPRINTWARDEN_TAILSCALE_SOCKET=/var/run/tailscale/tailscaled.sock\n' "$REMOTE_DIR" >> "$ENV_FILE"
+  cat > /etc/systemd/system/printwarden-remote.service <<EOF
+[Unit]
+Description=PrintWarden remote access (offers the printers' addresses on your Tailscale network)
+Wants=tailscaled.service
+After=tailscaled.service
+
+[Service]
+EnvironmentFile=$CONF_DIR/remote.env
+ExecStart=/bin/sh $PREFIX/app/printwarden/remote-agent.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+EOF
+fi
+if [ -f /etc/systemd/system/printwarden-remote.service ] && have_systemd; then
+  systemctl daemon-reload
+  systemctl enable -q printwarden-remote.service
+  systemctl restart printwarden-remote.service
+fi
+
 # --- service ------------------------------------------------------------------
 if [ "$SERVICE" -eq 1 ] && have_systemd; then
   cat > /etc/systemd/system/printwarden.service <<EOF
@@ -194,6 +263,7 @@ fi
 
 IP=$(hostname -I 2>/dev/null | awk '{print $1}')
 say "Done. Open http://${IP:-<this host>}:${PORT:-8095}/ and click Printers… to add your printers."
+if [ "$TAILSCALE" -eq 1 ]; then echo "    Remote access: sign in to Tailscale on the page, Settings > Remote access"; fi
 echo "    Config (optional): $CONF_DIR/config.yaml (example next to it)"
 echo "    Data: $DATA   Timelapses: $OUT_DIR"
 echo "    Update: run the installer again.  Remove: sudo $0 --uninstall"

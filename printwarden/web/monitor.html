@@ -632,7 +632,7 @@
   html.settings-only body > :not(dialog) { display: none !important; }
   html.settings-only #settings { max-height: calc(100vh - 24px); }
   /* Pegboard's own parts (network search, other apps, LaneTag Link) moved in here */
-  #pegScanSlot:empty, #pegAppsSlot:empty, #pegLinkSlot:empty { display: none; }
+  #pegScanSlot:empty, #pegAppsSlot:empty, #pegLinkSlot:empty, #pegPwSlot:empty { display: none; }
   #appsSec .apph { margin: 6px 0 0; font-size: 14px; }
   #appsSec .spoolman-url { margin-top: 4px; }
   .pegpart .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; grid-template-columns: none; }
@@ -723,7 +723,12 @@
     font: 12px ui-monospace, Consolas, monospace; color: var(--text); background: var(--bg);
     border: 1px solid var(--border); border-radius: 5px; padding: 4px 6px; resize: vertical;
   }
-  #pwSet[hidden], #pwFind[hidden], #pwStore[hidden] { display: none; }
+  #pwSet[hidden], #pwFind[hidden], #pwStore[hidden], #pwRemote[hidden], #pwRemote [hidden] { display: none; }
+  #pwRemote .pwnote { color: var(--text); border-left: 3px solid var(--accent); padding: 4px 8px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  #pwRemote .pwnote.warn { border-left-color: var(--warn, #e3a13b); background: color-mix(in srgb, var(--warn, #e3a13b) 12%, transparent); }
+  #pwRemote .pwnote.bad { border-left-color: var(--err); background: color-mix(in srgb, var(--err) 10%, transparent); }
+  #pwRemote pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; font-size: 12px; }
+  #pwRemote a.btn { display: inline-block; padding: 4px 12px; border-radius: 5px; background: var(--accent); color: #fff; text-decoration: none; }
   #pwStore .pwnote { color: var(--text); border-left: 3px solid var(--accent); padding: 4px 8px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
   #pwStore .pwnote.warn { border-left-color: var(--warn, #e3a13b); background: color-mix(in srgb, var(--warn, #e3a13b) 12%, transparent); }
   #pwStore .pwnote.bad { border-left-color: var(--err); background: color-mix(in srgb, var(--err) 10%, transparent); }
@@ -870,6 +875,7 @@
   </div>
   <div class="pwfound" id="pwFound"></div>
   <div id="pegScanSlot"></div>
+  <section class="sset" id="pegPwSlot"></section>
   <section class="sset" id="pegLinkSlot"></section>
   <section class="sset" id="appsSec">
     <h2>Other apps</h2>
@@ -908,6 +914,20 @@
       <button type="button" id="pwTest">Send test alert</button><span id="pwTestMsg" class="pwmsg"></span>
     </div>
     <p style="margin-top:10px">The webhook URL is never shown again once saved, here or anywhere else; paste a new one to replace it. Scoring follows Obico's failure detection: the first 30 checks of a print (5 min at 10 s) only learn what the print normally looks like; its thresholds are tuned for 10 s. Detached parts compares the last 2 minutes of snapshots with the 2 minutes before.</p>
+  </section>
+  <section id="pwRemote" class="sset" hidden>
+    <h2>Remote access</h2>
+    <p>Reach this page and the printers from anywhere, as if you were at home, through your own private <a href="https://tailscale.com" target="_blank" rel="noopener">Tailscale</a> network. Nothing is opened to the internet: only devices signed in to your Tailscale can use it.</p>
+    <div id="rmState" class="pwnote"></div>
+    <div id="rmForm">
+      <div class="pwglob">
+        <label>What your devices can reach <select id="rmMode"><option value="printers">Only PrintWarden and the printers</option><option value="network">My whole home network</option></select></label>
+        <label id="rmNetL" title="Everything on this network becomes reachable for the devices on your Tailscale: also cameras, the NAS and the router.">Home network <input id="rmNet" type="text" spellcheck="false" placeholder="192.168.1.0/24"></label>
+        <label id="rmExtraL" title="Other addresses the page needs, such as a camera of its own. Spoolman and the printers on this page are added by themselves.">Other addresses, separated by commas <input id="rmExtra" type="text" spellcheck="false" placeholder="192.168.1.20"></label>
+      </div>
+      <div id="rmRoutes" class="pwnote" style="margin-top:8px"></div>
+      <span id="rmMsg" class="pwmsg"></span>
+    </div>
   </section>
   <section id="pwStore" class="sset" hidden>
     <h2>Storage: where timelapses go</h2>
@@ -3719,6 +3739,7 @@ async function pwLoad() {
   $("pwSet").hidden = false;
   $("pwFind").hidden = false;
   pwStoreLoad();
+  rmLoad();
   attachWsubs();
 }
 // The server's printer list, read back from the rows
@@ -3840,6 +3861,113 @@ async function pwStoreLoad() {
     $("pwRoots").textContent = (info.roots || []).join(", ");
     pwStoreShow(info);
   } catch { pwStoreShow(null); }
+}
+// --- Settings > Remote access (Tailscale on the PrintWarden server) ---
+let remote = null, rmTimer = 0;
+const RM_ADMIN = "https://console.tailscale.com/admin/machines";
+// Addresses this page's browser uses that the server may not know: every
+// printer in the rows (also those without AI Monitoring), cameras and screens
+// elsewhere, and Spoolman
+function rmPageHosts() {
+  const hosts = new Set();
+  const add = (u) => { try { const h = new URL(/^[a-z]+:\/\//i.test(u) ? u.replace(/^rtsps?:/i, "http:") : "http://" + u).hostname; if (h && !/^(localhost|127\.|\[)/.test(h)) hosts.add(h); } catch {} };
+  readRows().forEach((p) => {
+    if (p.host) add(p.host);
+    for (const u of [p.stream, p.screen]) if (/^https?:\/\//i.test(u || "")) add(u);
+  });
+  if ($("spoolmanUrl").value.trim()) add($("spoolmanUrl").value.trim());
+  return [...hosts].sort();
+}
+function rmModeShow() {
+  const net = $("rmMode").value === "network";
+  $("rmNetL").hidden = !net;
+  $("rmExtraL").hidden = net;
+}
+$("rmMode").addEventListener("change", rmModeShow);
+function rmShow() {
+  const r = remote, box = $("rmState");
+  let cls = "", html = "";
+  $("rmForm").hidden = !r.installed;
+  if (!r.installed) {
+    html = r.docker
+      ? 'Not set up. In the PrintWarden folder on the server, start it with the Tailscale container next to it:<pre>docker compose -f docker-compose.yml -f docker-compose.tailscale.yml up -d</pre>Then come back here to sign in.'
+      : 'Not set up. On the server, run the installer again with <code>--tailscale</code>:<pre>curl -fsSL https://raw.githubusercontent.com/DIEHARDave/PrintWarden/main/install.sh | sudo bash -s -- --tailscale</pre>Then come back here to sign in.';
+  } else if (r.state === "Running") {
+    const w = r.waiting || [];
+    if (w.length) {
+      cls = "warn";
+      html = `<b>Signed in, one step left:</b> approve ${w.length === 1 ? "this address" : `these ${w.length} addresses`} in Tailscale: open <a href="${RM_ADMIN}" target="_blank" rel="noopener">its admin console</a>, find <b>${esc((r.name || "printwarden").split(".")[0])}</b>, and under <b>Subnets</b> choose <b>Review</b>, tick them and Save.<pre>${esc(w.join("  "))}</pre>`;
+    } else {
+      html = `<b>On.</b> On your phone or laptop, install Tailscale, sign in with the same account and turn it on. Then open <a href="${esc(r.address || location.origin)}/" target="_blank" rel="noopener">${esc(r.address || location.origin)}</a> from anywhere.`;
+    }
+    const exp = Date.parse(r.key_expiry);
+    if (exp > 0 && exp - Date.now() < 200 * 864e5)
+      html += `<br>The sign-in runs out on ${esc(new Date(exp).toLocaleDateString())}. To avoid that, choose <b>Disable key expiry</b> for it in the admin console.`;
+  } else if (r.state === "NeedsLogin") {
+    cls = "warn";
+    html = r.login_url
+      ? `<b>Not signed in.</b> <a class="btn" href="${esc(r.login_url)}" target="_blank" rel="noopener">Sign in to Tailscale ↗</a><br>Anyone who can open this page can use this link until you have signed in.`
+      : "<b>Not signed in.</b> Getting a sign-in link…";
+  } else if (r.state === "NeedsMachineAuth") {
+    cls = "warn";
+    html = `Signed in. Approve this device in <a href="${RM_ADMIN}" target="_blank" rel="noopener">Tailscale's admin console</a>.`;
+  } else if (r.state === "Stopped") {
+    cls = "warn"; html = "Tailscale is turned off on the server (<code>tailscale up</code> there turns it on).";
+  } else if (r.state) html = "Tailscale is starting…";
+  else {
+    cls = "bad";
+    html = "Tailscale doesn't answer on the server. Look at its log: " + (r.docker ? "<code>docker logs printwarden-tailscale</code>" : "<code>journalctl -u printwarden-remote -u tailscaled</code>");
+  }
+  if (r.error) { cls = "bad"; html += `<br>${esc(r.error)}`; }
+  // Polled every few seconds: redraw only on a change, so the sign-in link stays clickable
+  if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
+  box.className = "pwnote " + cls;
+  if (!r.installed) return;
+  const bits = [r.routes.length ? `Reachable from away: <b>${r.routes.map((x) => esc(x.replace(/\/32$/, ""))).join(", ")}</b>` : "No addresses yet: add printers first."];
+  if (r.mode === "printers" && !r.address) bits.push("This server's own address isn't known: fill in <b>PrintWarden address for printers</b> above.");
+  if (r.left_out.length) bits.push(`Can't be reached from away: <b>${esc(r.left_out.join(", "))}</b>. Use an IP address on your home network instead.`);
+  $("rmRoutes").innerHTML = bits.join("<br>");
+  $("rmRoutes").classList.toggle("warn", bits.length > 1);
+}
+async function rmFetch() {
+  const res = await fetch("api/remote", { cache: "no-store" });
+  if (!res.ok) throw new Error(res.status);
+  remote = await res.json();
+  rmShow();
+}
+async function rmLoad() {
+  clearInterval(rmTimer);
+  $("rmMsg").textContent = "";
+  $("rmState").dataset.html = "";
+  try { await rmFetch(); } catch { remote = null; $("pwRemote").hidden = true; return; }
+  $("rmMode").value = remote.mode;
+  $("rmNet").value = remote.networks.join(", ") || $("pwSubnet").value;
+  $("rmExtra").value = remote.extra_hosts.join(", ");
+  rmModeShow();
+  $("pwRemote").hidden = false;
+  // First time: the server knows only its own printers. Tell it about this
+  // page's others and Spoolman now, so one approval in Tailscale covers all.
+  if (remote.installed && !remote.page_hosts.length && rmPageHosts().length && await rmSave()) rmShow();
+  // Signing in and approving happen elsewhere: follow along while this is open
+  rmTimer = setInterval(() => { if (!$("settings").open) clearInterval(rmTimer); else if (remote.installed) rmFetch().catch(() => {}); }, 4000);
+}
+// With Save. Only sent when something changed; not set up = nothing to save
+async function rmSave() {
+  if (!remote || !remote.installed || $("pwRemote").hidden) return true;
+  const list = (id) => $(id).value.split(/[\s,]+/).filter(Boolean);
+  const next = { mode: $("rmMode").value, networks: $("rmMode").value === "network" ? list("rmNet") : remote.networks,
+    page_hosts: rmPageHosts(), extra_hosts: list("rmExtra") };
+  if (JSON.stringify(next) === JSON.stringify({ mode: remote.mode, networks: remote.networks, page_hosts: remote.page_hosts, extra_hosts: remote.extra_hosts })) return true;
+  try {
+    const res = await fetch("api/remote", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || res.status);
+    remote = d;
+    return true;
+  } catch (e) {
+    for (const id of ["rmMsg", "pwSaveMsg"]) { $(id).className = "pwmsg bad"; $(id).textContent = "Remote access not saved: " + e.message; }
+    return false;
+  }
 }
 // Timelapses and AI Training are Pegboard tabs (data-tab): inside Pegboard
 // these links just switch to the tab; on their own they open as before
@@ -4268,6 +4396,7 @@ $("settingsBtn").addEventListener("click", (e) => {
   $("cfMsg").textContent = "";
   $("pwSet").hidden = true;
   $("pwStore").hidden = true;
+  $("pwRemote").hidden = true;
   $("pwFind").hidden = true;
   $("settings").showModal();
   pwLoad();
@@ -4319,6 +4448,7 @@ $("saveSettings").addEventListener("click", async () => {
   const camErrs = await syncPrinterCams(printers, readRows());
   if (camErrs.length && !confirm("The camera could not be set on the printer:\n\n" + camErrs.join("\n") + "\n\nSave the other settings anyway?")) return;
   if (!(await pwSave())) return;
+  if (!(await rmSave())) return;
   consoleFilters = cf;
   store.set("consoleFilters", consoleFilters);
   consoleTests = filterTests(consoleFilters).tests;

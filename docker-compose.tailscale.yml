@@ -1,0 +1,32 @@
+# Remote access: reach PrintWarden and the printers from anywhere, through your
+# own Tailscale network. Use with:
+#   docker compose -f docker-compose.yml -f docker-compose.tailscale.yml up -d
+# or set COMPOSE_FILE=docker-compose.yml:docker-compose.tailscale.yml in .env.
+# Then open PrintWarden > Settings > Remote access and sign in there.
+services:
+  printwarden:
+    environment:
+      PRINTWARDEN_REMOTE_DIR: /remote
+    volumes:
+      - remote:/remote
+
+  tailscale:
+    image: tailscale/tailscale:${TAILSCALE_VERSION:-stable}
+    container_name: printwarden-tailscale
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/remote-agent.sh"]
+    environment:
+      REMOTE_DIR: /remote
+      START_DAEMON: "1"
+      TS_RESET: "1"
+      TS_HOSTNAME: ${TS_HOSTNAME:-printwarden}
+      TS_AUTHKEY: ${TS_AUTHKEY:-}             # optional: sign in without the link on the page
+      TS_LOGIN_SERVER: ${TS_LOGIN_SERVER:-}   # optional: your own Headscale server
+    volumes:
+      - ./printwarden/remote-agent.sh:/remote-agent.sh:ro
+      - tailscale:/var/lib/tailscale          # the sign-in; keep it private
+      - remote:/remote
+
+volumes:
+  remote:
+  tailscale:

@@ -46,7 +46,7 @@ curl -fsSL https://raw.githubusercontent.com/DIEHARDave/PrintWarden/main/install
 
 It installs Python 3 and ffmpeg from the distro, puts PrintWarden in a virtualenv under `/opt/printwarden`, keeps its data in `/var/lib/printwarden` and runs it as the systemd service `printwarden` (user `printwarden`). Logs: `journalctl -u printwarden -f`. Run it again to update; settings and data stay.
 
-Options: `--output /mnt/nas/timelapses` (where videos go; default `/var/lib/printwarden/timelapses`), `--port 8096`, `--version v0.3.0`, `--uninstall` (keeps data; add `--purge` to delete it). From a clone, `sudo ./install.sh` installs that checkout. Paths live in `/etc/printwarden/printwarden.env`, the optional `config.yaml` in `/etc/printwarden/`.
+Options: `--output /mnt/nas/timelapses` (where videos go; default `/var/lib/printwarden/timelapses`), `--port 8096`, `--version v0.3.0`, `--tailscale` ([remote access](#remote-access-tailscale)), `--uninstall` (keeps data; add `--purge` to delete it). From a clone, `sudo ./install.sh` installs that checkout. Paths live in `/etc/printwarden/printwarden.env`, the optional `config.yaml` in `/etc/printwarden/`.
 
 Needs Python 3.10 or newer and a 64-bit CPU (x86-64 or ARM64) for failure detection; on 32-bit ARM the page and timelapses still work. Fedora/RHEL need RPM Fusion and openSUSE needs Packman for ffmpeg.
 
@@ -65,6 +65,7 @@ docker compose logs -f
 - **Printers in a file instead of the page:** `mkdir -p config && cp config.example.yaml config/config.yaml`, edit it, then `docker compose restart`. Printers saved on the page are kept on top of it.
 - **Update:** `docker compose pull && docker compose up -d`. Pin a version with `image: ghcr.io/diehardave/printwarden:0.2.0`.
 - **Build from source:** `docker compose up -d --build`.
+- **From anywhere:** add `docker-compose.tailscale.yml`, see [Remote access](#remote-access-tailscale).
 
 ### Requirements
 
@@ -242,6 +243,52 @@ Install [LaneTag Link](https://github.com/DIEHARDave/lanetag-link) on the
 computer itself instead (it runs on Windows with the reader on a COM port);
 Pegboard finds it there and its LaneTag tab uses it, next to PrintWarden in
 Docker.
+
+## Remote access (Tailscale)
+
+Reach PrintWarden and the printers from anywhere, at the same addresses as at
+home, through your own [Tailscale](https://tailscale.com) network. Nothing is
+opened to the internet and no router ports are forwarded. PrintWarden has no
+login of its own, so don't publish it any other way (port forwarding, Tailscale
+Funnel): anyone who can open it can control the printers.
+
+1. Add Tailscale to the server:
+   - **Docker Compose**, in the PrintWarden folder:
+
+     ```sh
+     docker compose -f docker-compose.yml -f docker-compose.tailscale.yml up -d
+     ```
+
+     To keep it that way for later `docker compose` commands, put
+     `COMPOSE_FILE=docker-compose.yml:docker-compose.tailscale.yml` in `.env`.
+   - **Native install:** run the installer again with `--tailscale`. It installs
+     Tailscale when it isn't there yet and turns on IP forwarding. A machine
+     already on Tailscale keeps its sign-in and the routes it offers.
+2. On the page, **Settings > Remote access > Sign in to Tailscale**. Do it right
+   away: until then, anyone on your network can use that link.
+3. Approve the addresses in Tailscale's admin console (the page lists them):
+   the machine **printwarden** > **Subnets** > **Review**. Choose **Disable key
+   expiry** there too, or it has to sign in again every few months.
+4. Install Tailscale on your phone or laptop, sign in with the same account and
+   open PrintWarden at its usual address. On Linux, also run
+   `sudo tailscale set --accept-routes`.
+
+By default only PrintWarden, the printers and Spoolman are reachable; new
+printers are added by themselves but need approving once. **My whole home
+network** needs one approval and also covers everything else at home. Who may
+use the addresses is up to your Tailscale access rules.
+
+- **Use IP addresses** for the printers: names such as `t1.local` can't be looked up from away.
+- **The same network at both ends:** if the place you are at also uses, say, `192.168.1.x`, some addresses can clash.
+- **At home**, turn Tailscale off on the phone if cameras feel slow; otherwise its traffic to the printers takes a detour through the server.
+- **Without the page:** `TS_AUTHKEY` in `.env` signs the container in with an auth key; `TS_LOGIN_SERVER` uses your own Headscale server.
+
+[Pegboard Online](https://projects.die-hard.net/tools/pegboard/) remembers this
+server (Settings… > PrintWarden server, or by itself once it has found it) and
+switches to it whenever it answers, at home or over Tailscale. Checking needs
+Chrome or Edge 142 or newer; in other browsers use its **Open it** button. For
+that, PrintWarden tells that one site its name and version (`/api/hello`),
+nothing else.
 
 ## Render on demand
 

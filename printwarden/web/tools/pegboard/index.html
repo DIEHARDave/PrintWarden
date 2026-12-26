@@ -209,10 +209,10 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
   <span class="tagline" id="tagline" title="Pegboard Online runs on PrintWarden Lite in your browser; the full Pegboard comes with PrintWarden">powered by <b>PrintWarden Lite</b></span>
   <nav class="tools" id="toolNav"></nav>
   <span class="spacer"></span>
-  <a class="btnlink" id="btnFullPw" hidden href="#" title="PrintWarden on your network: the full Pegboard, with AI failure detection, timelapses and its LaneTag Link">Full PrintWarden ↗</a>
+  <a class="btnlink" id="btnFullPw" hidden href="#" title="Your PrintWarden server: the full Pegboard, with AI failure detection and timelapses">Full PrintWarden ↗</a>
   <button id="btnAbout" title="What these tools do, and how to get a plugin added"><span class="long">About · Add a plugin</span><span class="short">About</span></button>
   <button id="btnPrinters" title="The printers the tools use">Printers…</button>
-  <button id="btnSettings" title="Spoolman and LaneTag Link">Settings…</button>
+  <button id="btnSettings" title="PrintWarden server, Spoolman and LaneTag Link">Settings…</button>
   <button id="navBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Tools, printers and settings"></button>
 </div>
 <div id="navMenu" hidden><div class="nm-panel" id="navPanel"></div></div>
@@ -233,6 +233,12 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
   </div>
   <div class="row" id="linkFindRow"><button id="btnLinkFind" hidden title="LaneTag Link searches your network itself: it also finds printers whose Moonraker doesn't allow this page">Find printers with LaneTag Link</button></div>
   <div id="linkFound" style="max-height:30vh;overflow-y:auto"></div>
+</div>
+<div id="pegPw" class="pegpart">
+  <h2>PrintWarden server</h2>
+  <p class="small" style="margin:0 0 4px">Your PrintWarden has the full Pegboard. With its address here, Pegboard Online switches to it: at home, and away from home when Tailscale is on (set up in PrintWarden's Settings › Remote access).</p>
+  <div class="row"><input id="pwAddr" placeholder="http://192.168.1.20:8095" style="flex:1"><button id="btnPwTest">Test</button><button id="btnPwFind" title="Look for PrintWarden on port 8095 across your network">Find</button></div>
+  <div id="pwAddrSt" class="small"></div>
 </div>
 <div id="pegLink" class="pegpart">
   <h2>LaneTag Link</h2>
@@ -690,17 +696,21 @@ const STAY_KEY = "pegboard.stayOnline";
 let pwOffered = "";
 function pwOffer() {
   if (PW_LINK || !(linkInfo && linkInfo.embedded)) return;
-  const url = linkConf().url.replace(/\/lanetag\/?$/, "");
-  if (!/^http:\/\//.test(url) || pwOffered === url) return;
+  offerPw(linkConf().url.replace(/\/lanetag\/?$/, ""));
+}
+function offerPw(url) {
+  if (!/^https?:\/\//.test(url) || pwOffered === url) return;
   pwOffered = url;
+  store(PW_ADDR, url);
   const go = () => { location.href = url + "/tools/pegboard/" + location.hash; };
   $("btnFullPw").hidden = false; $("btnFullPw").href = url + "/tools/pegboard/";
   $("btnFullPw").onclick = (e) => { e.preventDefault(); go(); };
-  if (load(STAY_KEY, "") === url) return;
   const ban = $("pwBanner");
+  ban.hidden = true;
+  if (load(STAY_KEY, "") === url) return;
   let left = 8;
   const draw = () => {
-    ban.innerHTML = `<span><b>PrintWarden is on your network</b> at <code>${esc(url.replace(/^http:\/\//, ""))}</code>: the full Pegboard, with AI failure detection, timelapses and its LaneTag Link. Switching in ${left} s…</span>
+    ban.innerHTML = `<span><b>Your PrintWarden answers</b> at <code>${esc(url.replace(/^https?:\/\//, ""))}</code>: the full Pegboard, with AI failure detection and timelapses. Switching in ${left} s…</span>
       <span class="spacer"></span><button id="pwGo" class="primary">Switch now</button><button id="pwStay">Stay on Pegboard Online</button>`;
     $("pwGo").onclick = go;
     $("pwStay").onclick = () => { clearInterval(timer); store(STAY_KEY, url); ban.hidden = true; };
@@ -708,6 +718,78 @@ function pwOffer() {
   ban.hidden = false; draw();
   const timer = setInterval(() => { if (--left <= 0) { clearInterval(timer); go(); } else draw(); }, 1000);
 }
+
+// PrintWarden's address: typed in Settings…, or remembered once found. Every
+// PrintWarden from 0.11 answers /api/hello to this page, with or without
+// LaneTag Link. Away from home it answers once Tailscale is on here.
+const PW_ADDR = "workshop.printwarden";
+const pwAddr = () => load(PW_ADDR, "") || "";
+function pwNorm(v) {
+  v = String(v || "").trim();
+  if (!v) return "";
+  try {
+    const typed = /^https?:\/\//i.test(v), u = new URL(typed ? v : "http://" + v);
+    return u.protocol + "//" + u.hostname + (u.port ? ":" + u.port : u.protocol === "http:" ? ":8095" : "");
+  } catch (e) { return ""; }
+}
+async function probePw(url, wait = 2500) {
+  try {
+    const r = await fetch(url + "/api/hello", { cache: "no-store", signal: AbortSignal.timeout(wait) });
+    return r.ok && (await r.json()).product === "PrintWarden";
+  } catch (e) { return false; }
+}
+// On this page's start, and when coming back to it (Tailscale was just turned on)
+let ONLINE_EDITION = false;   // set once it's known that no PrintWarden serves this page
+let pwLooking = false, pwAwayShut = false;
+async function lookPw(wait = 4000) {
+  if (pwLooking || pwOffered) return;
+  pwLooking = true;
+  try {
+    const saved = pwAddr();
+    if (saved) { if (await probePw(saved, wait)) offerPw(saved); else pwAway(saved); return; }
+    const hosts = [hostOf(localStorage.getItem(WS_SPOOLMAN) || ""), hostOf(linkConf().url)];
+    for (const h of new Set(hosts)) if (h && !/^(localhost|127\.)/.test(h) && await probePw(`http://${h}:8095`)) return offerPw(`http://${h}:8095`);
+  } finally { pwLooking = false; }
+}
+// The saved PrintWarden doesn't answer: away from home without Tailscale, or a
+// browser that can't ask it from an https page (opening it still works there)
+function pwAway(url) {
+  if (pwAwayShut || pwOffered || load(STAY_KEY, "") === url) return;
+  const ban = $("pwBanner");
+  ban.innerHTML = `<span><b>Your PrintWarden doesn't answer</b> at <code>${esc(url.replace(/^https?:\/\//, ""))}</code>. Away from home? Turn on Tailscale on this device. Some browsers (Safari, Firefox) can't check from here; opening it still works.</span>
+    <span class="spacer"></span><button id="pwRetry" class="primary">Try again</button><a class="btnlink" href="${esc(url)}/tools/pegboard/">Open it</a><button id="pwShut">Close</button>`;
+  ban.hidden = false;
+  $("pwRetry").onclick = () => { $("pwRetry").textContent = "Trying…"; lookPw(8000); };
+  $("pwShut").onclick = () => { pwAwayShut = true; ban.hidden = true; };
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && ONLINE_EDITION && pwAddr()) lookPw(); });
+function savePw(url) {
+  if (url !== pwAddr()) { pwOffered = ""; pwAwayShut = false; $("btnFullPw").hidden = true; $("pwBanner").hidden = true; store(STAY_KEY, ""); }
+  store(PW_ADDR, url);
+  $("pwAddr").value = url;
+}
+$("pwAddr").onchange = () => savePw(pwNorm($("pwAddr").value));
+$("btnPwTest").onclick = async () => {
+  const u = pwNorm($("pwAddr").value), st = $("pwAddrSt");
+  if (!u) { st.textContent = "Enter PrintWarden's address first."; return; }
+  savePw(u);
+  st.textContent = "Checking…";
+  st.textContent = await probePw(u, 8000) ? "✓ PrintWarden answers." : "✗ No answer. Check the address (the port is usually 8095), that PrintWarden is 0.11 or newer, and away from home that Tailscale is on.";
+};
+$("btnPwFind").onclick = async () => {
+  const st = $("pwAddrSt"), btn = $("btnPwFind");
+  const nets = linkNets().length ? linkNets() : [String($("scanNet").value || "").trim()].filter((n) => /^\d+\.\d+\.\d+$/.test(n));
+  if (!nets.length) { st.textContent = "Type PrintWarden's address, or add a printer first so Pegboard knows your network."; return; }
+  try { await localAccess(st); } catch (e) { return; }
+  btn.disabled = true;
+  const urls = nets.flatMap((n) => Array.from({ length: 254 }, (_, i) => `http://${n}.${i + 1}:8095`));
+  let next = 0, done = 0, found = "";
+  const work = async () => { while (!found && next < urls.length) { const u = urls[next++]; if (await probePw(u, 2000)) found = found || u; done++; if (!found) st.textContent = `Looking… ${Math.round(100 * done / urls.length)}%`; } };
+  await Promise.all(Array.from({ length: 32 }, work));
+  btn.disabled = false;
+  if (found) savePw(found);
+  st.textContent = found ? "✓ Found PrintWarden." : "No PrintWarden (0.11 or newer) found on " + nets.map((n) => n + ".0/24").join(", ") + ".";
+};
 
 // --- An Android phone as the reader (Web NFC) -------------------------------
 // Chrome on Android, on an https page (Pegboard Online), at the top level: a
@@ -1193,7 +1275,9 @@ function openSettings(part, then) {
     let doc, api;
     try { doc = fr.contentDocument; api = fr.contentWindow.pwSettingsApi; } catch (e) {}
     if (!doc || !api) return;
-    const scan = $("pegScan"), link = $("pegLink"), apps = $("pegApps");
+    const scan = $("pegScan"), link = $("pegLink"), apps = $("pegApps"), pw = $("pegPw");
+    // Pegboard Online only: the full one is on that server already
+    if (!document.documentElement.classList.contains("on-printwarden")) doc.getElementById("pegPwSlot")?.appendChild(doc.adoptNode(pw));
     doc.getElementById("pegScanSlot").appendChild(doc.adoptNode(scan));
     doc.getElementById("pegLinkSlot").appendChild(doc.adoptNode(link));
     doc.getElementById("pegAppsSlot").appendChild(doc.adoptNode(apps));
@@ -1201,6 +1285,7 @@ function openSettings(part, then) {
     $("scanNet").value = load("pt.scanNet", "") || guessSubnet();
     $("scanList").innerHTML = ""; $("scanStatus").textContent = ""; $("btnScanAll").hidden = true;
     $("linkFound").innerHTML = ""; $("linkScan").innerHTML = "";
+    $("pwAddr").value = pwAddr(); $("pwAddrSt").textContent = "";
     $("pvUrl").value = localStorage.getItem(WS_PRINTVENTORY) || ""; $("pvStatus").textContent = "";
     // On a PrintWarden server its own Find printers (the server searches) is right above
     $("pegScanNet").hidden = document.documentElement.classList.contains("on-printwarden");
@@ -1212,7 +1297,7 @@ function openSettings(part, then) {
 }
 function closeSettings(saved) {
   const parts = $("pegParts");
-  for (const id of ["pegScan", "pegLink", "pegApps"]) { const el = $(id); if (el) parts.appendChild(document.adoptNode(el)); }
+  for (const id of ["pegScan", "pegPw", "pegLink", "pegApps"]) { const el = $(id); if (el) parts.appendChild(document.adoptNode(el)); }
   pegDoc = null; pegApi = null;
   $("pegSettings").hidden = true;
   $("pegFrame").onload = null;
@@ -1431,6 +1516,7 @@ onPrintWarden().then((pw) => {
   });
   if (!pvUrlNow()) lookPv(true);
   if (!smUrlNow()) findSpoolman().then((f) => { smFound = f; if (f && activeTool() === "spoolman" && !smUrlNow()) show("spoolman"); });
+  if (!pw) { ONLINE_EDITION = true; lookPw(); }
   // The LaneTag tab: only when LaneTag Link answers on this computer (running,
   // even if it doesn't list this page yet: the tab then says what to do).
   linkState().then(async (st) => {

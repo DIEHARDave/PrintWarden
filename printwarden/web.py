@@ -11,7 +11,7 @@ from importlib import resources
 import aiohttp
 from aiohttp import web
 
-from . import camera, config, faults, plugin, storage, training
+from . import camera, config, faults, plugin, remote, storage, training
 from .detect import VISUALIZATION_THRESH
 from .detect import Snapshot
 from .moonraker import MoonrakerError
@@ -81,13 +81,14 @@ async def to_monitor(request: web.Request) -> web.Response:
 def learn_url(request: web.Request) -> None:
     """No address for the printer plugin yet: take the one this page was opened at.
     The server runs in a container and can't see its own LAN address, but a
-    browser on the LAN reached it, so printers can too. Not from localhost."""
+    browser on the LAN reached it, so printers can too. Not from localhost, nor from
+    a Tailscale address (printers can't use one)."""
     sup = request.app["sup"]
     if config.server_url(sup.cfg):
         return
     host = request.host or ""
     name = host.rsplit(":", 1)[0].strip("[]") if not host.endswith("]") else host.strip("[]")
-    if not name or name == "localhost":
+    if not name or name == "localhost" or remote.is_tailscale_host(name):
         return
     try:
         if ipaddress.ip_address(name).is_loopback:
@@ -354,6 +355,7 @@ async def put_settings(request: web.Request) -> web.Response:
         sup.rename_keys([(a, b) for a, b, _ in renames])
     sup.apply()
     sup.storage.wake.set()
+    await asyncio.to_thread(remote.sync, sup.cfg)    # new printers: reachable from away too
     if any(f for *_, f in renames):
         await asyncio.to_thread(sup.rename_folders, [(a, b) for a, b, f in renames if f])
     log.info("settings saved from the web page")
@@ -513,6 +515,7 @@ async def start(sup) -> web.AppRunner:
         *plugin.routes(),
         *storage.routes(),
         *camera.routes(),
+        *remote.routes(),
     ])
     app["lanetag"] = _mount_lanetag(app, sup.cfg.web.port)
     runner = web.AppRunner(app, access_log=None)
