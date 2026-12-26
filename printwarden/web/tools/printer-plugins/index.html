@@ -630,7 +630,7 @@ async function removePlugin(k) {
 // plugin's Software and Get Plugins tabs use it (plugin-manager/main.lua).
 //   Zmod      [update_manager] sections + ENABLE_PLUGIN / DISABLE_PLUGIN;
 //             catalog plugins are added to mod_data/user.moonraker.conf
-//   DeltaKit  DeltaKit Updater's server.flsun_plugins list / set (its
+//   DeltaKit  DeltaKit Updater's /server/deltakit/ list / set (its
 //             registry is the catalog); it installs in the background
 //   Kiln OS   Kiln's own INSTALL / ENABLE / DISABLE / UPDATE / REMOVE_PLUGIN
 //             (printer.kiln_plugins); installs come from Kiln's signed catalog
@@ -737,11 +737,26 @@ function catalogFor(fw) {
   return (P.catalog || []).filter((k) => k.kind === "printer" && k.printer && typeof k.printer[key] === "string");
 }
 
+// DeltaKit Updater's API: /server/deltakit/, or before its v0.9.3 only
+// /server/flsun_plugins/. Q.dk is the one this printer answers on.
+async function deltakitList(base, ms) {
+  try {
+    const res = await mrJson(base, "/server/deltakit/list", ms);
+    Q.dk = "/server/deltakit/";
+    return res;
+  } catch (e) {
+    if (!e.status) throw e;  // no answer at all; an older LaneTag Link refuses the new path
+    const res = await mrJson(base, "/server/flsun_plugins/list", ms);
+    Q.dk = "/server/flsun_plugins/";
+    return res;
+  }
+}
+
 async function detectFirmware(base) {
   const ol = ((await soft(mrJson(base, "/printer/objects/list"))) || {}).objects || [];
   if (ol.includes("kiln_plugins")) { Q.kilnObj = "kiln_plugins"; return "kiln"; }
   if (ol.includes("ad5x_plugins")) { Q.kilnObj = "ad5x_plugins"; return "kiln"; }
-  if (await soft(mrJson(base, "/server/flsun_plugins/list", 10000))) return "deltakit";
+  if (await soft(deltakitList(base, 10000))) return "deltakit";
   try { if ((await cfgText(base, ZMOD_PLUGINS_CFG)) !== null) return "zmod"; } catch (e) {}
   if (await isU1(base)) return "u1";
   return null;
@@ -998,7 +1013,7 @@ async function zmodRemove(r) {
 
 // ---------- DeltaKit Updater ----------
 async function loadDeltaKit(base) {
-  const res = await mrJson(base, "/server/flsun_plugins/list", 15000);
+  const res = await deltakitList(base, 15000);
   if (!res.ready) { Q.err = "DeltaKit Updater is still setting up; try again in a minute."; return; }
   const all = (res.plugins || []).filter((p) => p && p.name).map((p) => ({ name: p.name, title: p.title || p.name, about: p.description || "",
     want: p.enabled === true, installed: p.installed === true, updatesOff: p.updates === false, upd: updOf(entryOf([p.name], "")) }));
@@ -1011,7 +1026,7 @@ async function deltakitSet(p, on) {
   const base = Q.base, say = (t, k) => msg(`${p.title}: ${t}`, k);
   if (!confirm(`${on ? "Install" : "Remove"} ${p.title}?\n\nDeltaKit Updater ${on ? "installs" : "removes"} it in the background, after any print. That may restart Klipper or Moonraker.`)) return;
   await work(p.name, async () => {
-    await mrPostJson(base, "/server/flsun_plugins/set", { name: p.name, enabled: on });
+    await mrPostJson(base, (Q.dk || "/server/flsun_plugins/") + "set", { name: p.name, enabled: on });
     const cat = (P.catalog || []).find((k) => k.printer && k.printer.flsun === p.name);
     if (cat) await setPmRecord(base, cat.id, on ? { kind: "printer", backend: "DeltaKit Updater" } : null);
     say(on ? "will be installed in the background." : "will be removed in the background.", "ok");
