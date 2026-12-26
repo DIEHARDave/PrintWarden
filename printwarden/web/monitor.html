@@ -3898,7 +3898,7 @@ function rmShow() {
       cls = "warn";
       html = `<b>Signed in, one step left:</b> approve ${w.length === 1 ? "this address" : `these ${w.length} addresses`} in Tailscale: open <a href="${RM_ADMIN}" target="_blank" rel="noopener">its admin console</a>, find <b>${esc((r.name || "printwarden").split(".")[0])}</b>, and under <b>Subnets</b> choose <b>Review</b>, tick them and Save.<pre>${esc(w.join("  "))}</pre>`;
     } else {
-      html = `<b>On.</b> On your phone or laptop, install Tailscale, sign in with the same account and turn it on. Then open <a href="${esc(r.address || location.origin)}/" target="_blank" rel="noopener">${esc(r.address || location.origin)}</a> from anywhere.`;
+      html = `<b>On.</b> On your phone or laptop, install Tailscale, sign in with the same account and turn it on. Then open <a href="${esc(r.address || location.origin)}/" target="_blank" rel="noopener">${esc(r.address || location.origin)}</a> from anywhere. If it times out on an iPhone or iPad, make sure <b>subnet routing</b> is turned on in its Tailscale app.`;
     }
     const exp = Date.parse(r.key_expiry);
     if (exp > 0 && exp - Date.now() < 200 * 864e5)

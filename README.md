@@ -271,7 +271,8 @@ Funnel): anyone who can open it can control the printers.
    expiry** there too, or it has to sign in again every few months.
 4. Install Tailscale on your phone or laptop, sign in with the same account and
    open PrintWarden at its usual address. On Linux, also run
-   `sudo tailscale set --accept-routes`.
+   `sudo tailscale set --accept-routes`. If the page times out on an iPhone or
+   iPad, make sure **subnet routing** is turned on in its Tailscale app.
 
 By default only PrintWarden, the printers and Spoolman are reachable; new
 printers are added by themselves but need approving once. **My whole home
