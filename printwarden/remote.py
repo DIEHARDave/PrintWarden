@@ -64,7 +64,7 @@ def load(cfg) -> dict:
         raw = json.loads(_settings_file(cfg).read_text(encoding="utf-8"))
         return check(raw)
     except (OSError, ValueError, TypeError):
-        return {"mode": "printers", "networks": [], "page_hosts": [], "extra_hosts": []}
+        return {"mode": "printers", "networks": [], "page_hosts": [], "extra_hosts": [], "removed_hosts": []}
 
 
 def _hosts(value) -> list[str]:
@@ -105,7 +105,29 @@ def check(data) -> dict:
     if mode == "network" and not nets:
         raise ValueError("enter your network, for example 192.168.1.0/24")
     return {"mode": mode, "networks": nets, "page_hosts": _hosts(data.get("page_hosts") or []),
-            "extra_hosts": _hosts(data.get("extra_hosts") or [])}
+            "extra_hosts": _hosts(data.get("extra_hosts") or []),
+            "removed_hosts": _hosts(data.get("removed_hosts") or [])}
+
+
+def fixed_hosts(cfg) -> list[str]:
+    """Always reachable: PrintWarden itself and the printers it knows."""
+    own = urlsplit(config.server_url(cfg)).hostname or ""
+    return [h for h in dict.fromkeys([own, *(p.host for p in cfg.printers)]) if h]
+
+
+def merged(cfg, saved: dict, data) -> dict:
+    """What a page sends, on top of what is saved. Each browser knows only its
+    own printers, so its page_hosts are added, never the whole list. An address
+    leaves with remove_hosts, and stays away although a browser may still send
+    it, until restore_hosts or "Other addresses" brings it back."""
+    new = check({**data, "removed_hosts": []} if isinstance(data, dict) else data)
+    drop, back = _hosts(data.get("remove_hosts") or []), _hosts(data.get("restore_hosts") or [])
+    allowed = {*back, *new["extra_hosts"]}
+    removed = [h for h in dict.fromkeys([*saved["removed_hosts"], *drop]) if h not in allowed]
+    skip = {*removed, *fixed_hosts(cfg)}
+    new["page_hosts"] = _hosts([h for h in dict.fromkeys([*saved["page_hosts"], *new["page_hosts"], *back]) if h not in skip])
+    new["removed_hosts"] = removed[-MAX_HOSTS:]
+    return new
 
 
 def _private(ip) -> bool:
@@ -120,9 +142,8 @@ def wanted(cfg, s: dict | None = None) -> tuple[list[str], list[str]]:
     s = s or load(cfg)
     if s["mode"] == "network":
         return sorted(s["networks"]), []
-    own = urlsplit(config.server_url(cfg)).hostname or ""
     routes, left = set(), []
-    for h in [own, *(p.host for p in cfg.printers), *s["page_hosts"], *s["extra_hosts"]]:
+    for h in [*fixed_hosts(cfg), *s["page_hosts"], *s["extra_hosts"]]:
         try:
             ip = ipaddress.ip_address(h)
         except ValueError:
@@ -194,7 +215,7 @@ async def info(sup) -> dict:
     cfg = sup.cfg
     s = load(cfg)
     routes, left = wanted(cfg, s)
-    out = {**s, "installed": remote_dir() is not None, "docker": storage.in_docker(),
+    out = {**s, "fixed_hosts": fixed_hosts(cfg), "installed": remote_dir() is not None, "docker": storage.in_docker(),
            "address": config.server_url(cfg), "routes": routes, "left_out": left,
            "state": "", "error": ""}
     if not out["installed"]:
@@ -228,7 +249,8 @@ async def put_remote(request: web.Request) -> web.Response:
     storage._guard(request)
     sup = request.app["sup"]
     try:
-        s = check(await request.json())
+        data = await request.json()
+        s = merged(sup.cfg, load(sup.cfg), data)      # no await from here on: two browsers can't overwrite each other
         f = _settings_file(sup.cfg)
         f.parent.mkdir(parents=True, exist_ok=True)
         tmp = f.with_suffix(".tmp")

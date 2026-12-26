@@ -89,6 +89,39 @@ def test_put_saves_and_hands_over_the_routes(sup, tmp_path):
     assert d["page_hosts"] == ["192.168.1.60"] and d["installed"] and d["state"] == ""
 
 
+def test_browsers_add_addresses_and_removed_ones_stay_out(sup):
+    async def go(c):
+        async def put(**kw):
+            r = await c.put("/api/remote", json=kw)
+            assert r.status == 200
+            return await r.json()
+        await put(page_hosts=["192.168.1.60"])
+        d = await put(page_hosts=["192.168.1.61", "192.168.1.50"])           # another browser
+        assert d["page_hosts"] == ["192.168.1.60", "192.168.1.61"]           # .50 is the server's own printer
+        assert d["fixed_hosts"] == ["192.168.1.20", "192.168.1.50", "t1.local"]
+        d = await put(remove_hosts=["192.168.1.60"])
+        assert "192.168.1.60/32" not in d["routes"] and d["removed_hosts"] == ["192.168.1.60"]
+        d = await put(page_hosts=["192.168.1.60"], removed_hosts=[])         # the first browser again
+        assert d["page_hosts"] == ["192.168.1.61"] and d["removed_hosts"] == ["192.168.1.60"]
+        d = await put(restore_hosts=["192.168.1.60"])
+        assert "192.168.1.60/32" in d["routes"] and d["removed_hosts"] == []
+        await put(remove_hosts=["192.168.1.60"])
+        d = await put(extra_hosts=["192.168.1.60"])                          # typed in: wanted after all
+        assert "192.168.1.60/32" in d["routes"] and d["removed_hosts"] == []
+        d = await put(remove_hosts=["192.168.1.50"])                         # a monitored printer always stays
+        assert "192.168.1.50/32" in d["routes"]
+        assert (await c.put("/api/remote", json={"remove_hosts": ["a b"]})).status == 400
+        assert (await c.put("/api/remote", json=[])).status == 400
+    call(sup, go)
+
+
+def test_settings_from_before_removing_existed(sup):
+    f = remote._settings_file(sup.cfg)
+    f.parent.mkdir(parents=True)
+    f.write_text('{"mode": "printers", "networks": [], "page_hosts": ["192.168.1.60"], "extra_hosts": []}')
+    assert remote.load(sup.cfg)["page_hosts"] == ["192.168.1.60"] and remote.load(sup.cfg)["removed_hosts"] == []
+
+
 def test_not_installed(sup, monkeypatch):
     monkeypatch.delenv("PRINTWARDEN_REMOTE_DIR")
     d = call(sup, lambda c: _json(c, "/api/remote"))

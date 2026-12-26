@@ -926,6 +926,7 @@
         <label id="rmExtraL" title="Other addresses the page needs, such as a camera of its own. Spoolman and the printers on this page are added by themselves.">Other addresses, separated by commas <input id="rmExtra" type="text" spellcheck="false" placeholder="192.168.1.20"></label>
       </div>
       <div id="rmRoutes" class="pwnote" style="margin-top:8px"></div>
+      <div id="rmHosts" class="pwnote" style="margin-top:8px" hidden></div>
       <span id="rmMsg" class="pwmsg"></span>
     </div>
   </section>
@@ -3928,7 +3929,44 @@ function rmShow() {
   if (r.left_out.length) bits.push(`Can't be reached from away: <b>${esc(r.left_out.join(", "))}</b>. Use an IP address on your home network instead.`);
   $("rmRoutes").innerHTML = bits.join("<br>");
   $("rmRoutes").classList.toggle("warn", bits.length > 1);
+  // Added by a browser: can be taken out again (the server's own printers can't)
+  const btn = (h, act, label) => `<button type="button" data-act="${act}" data-host="${esc(h)}">${label} ${esc(h)}</button>`;
+  const added = rmAdded(), rows = [];
+  if (added.length) rows.push(`Added from a browser that uses them. Remove the ones you no longer have: ${added.map((h) => btn(h, "remove", "Remove")).join(" ")}`);
+  if (r.removed_hosts.length) rows.push(`Removed: ${r.removed_hosts.map((h) => btn(h, "restore", "Add back")).join(" ")}`);
+  const hosts = rows.join("<br>");
+  $("rmHosts").hidden = r.mode === "network" || !hosts;
+  if ($("rmHosts").dataset.html !== hosts) { $("rmHosts").innerHTML = hosts; $("rmHosts").dataset.html = hosts; }
 }
+// What browsers added, without what the server has by itself or from the field
+function rmAdded() {
+  return remote.page_hosts.filter((h) => !remote.fixed_hosts.includes(h) && !remote.extra_hosts.includes(h));
+}
+// This browser's addresses the server has neither got nor been told to leave out
+function rmNewHosts() {
+  const known = new Set([...remote.page_hosts, ...remote.fixed_hosts, ...remote.extra_hosts, ...remote.removed_hosts]);
+  return rmPageHosts().filter((h) => !known.has(h));
+}
+async function rmPut(body) {
+  const res = await fetch("api/remote", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error || res.status);
+  remote = d;
+}
+// Right away, not with Save; the other fields keep what is saved
+$("rmHosts").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-act]");
+  if (!b || !remote) return;
+  b.disabled = true;
+  $("rmMsg").textContent = "";
+  try {
+    await rmPut({ mode: remote.mode, networks: remote.networks, extra_hosts: remote.extra_hosts, [b.dataset.act + "_hosts"]: [b.dataset.host] });
+    rmShow();
+  } catch (err) {
+    b.disabled = false;
+    $("rmMsg").className = "pwmsg bad"; $("rmMsg").textContent = "Not changed: " + err.message;
+  }
+});
 async function rmFetch() {
   const res = await fetch("api/remote", { cache: "no-store" });
   if (!res.ok) throw new Error(res.status);
@@ -3947,7 +3985,7 @@ async function rmLoad() {
   $("pwRemote").hidden = false;
   // First time: the server knows only its own printers. Tell it about this
   // page's others and Spoolman now, so one approval in Tailscale covers all.
-  if (remote.installed && !remote.page_hosts.length && rmPageHosts().length && await rmSave()) rmShow();
+  if (remote.installed && !remote.page_hosts.length && rmNewHosts().length && await rmSave()) rmShow();
   // Signing in and approving happen elsewhere: follow along while this is open
   rmTimer = setInterval(() => { if (!$("settings").open) clearInterval(rmTimer); else if (remote.installed) rmFetch().catch(() => {}); }, 4000);
 }
@@ -3956,13 +3994,10 @@ async function rmSave() {
   if (!remote || !remote.installed || $("pwRemote").hidden) return true;
   const list = (id) => $(id).value.split(/[\s,]+/).filter(Boolean);
   const next = { mode: $("rmMode").value, networks: $("rmMode").value === "network" ? list("rmNet") : remote.networks,
-    page_hosts: rmPageHosts(), extra_hosts: list("rmExtra") };
-  if (JSON.stringify(next) === JSON.stringify({ mode: remote.mode, networks: remote.networks, page_hosts: remote.page_hosts, extra_hosts: remote.extra_hosts })) return true;
+    page_hosts: rmNewHosts(), extra_hosts: list("rmExtra") };
+  if (JSON.stringify(next) === JSON.stringify({ mode: remote.mode, networks: remote.networks, page_hosts: [], extra_hosts: remote.extra_hosts })) return true;
   try {
-    const res = await fetch("api/remote", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
-    const d = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(d.error || res.status);
-    remote = d;
+    await rmPut(next);
     return true;
   } catch (e) {
     for (const id of ["rmMsg", "pwSaveMsg"]) { $(id).className = "pwmsg bad"; $(id).textContent = "Remote access not saved: " + e.message; }

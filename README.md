@@ -275,7 +275,9 @@ Funnel): anyone who can open it can control the printers.
    iPad, make sure **subnet routing** is turned on in its Tailscale app.
 
 By default only PrintWarden, the printers and Spoolman are reachable; new
-printers are added by themselves but need approving once. **My whole home
+printers are added by themselves but need approving once. Each browser adds the
+printers and Spoolman it uses; **Remove** takes out one you no longer have, and
+it stays out until you add it back. **My whole home
 network** needs one approval and also covers everything else at home. Who may
 use the addresses is up to your Tailscale access rules.
 
