@@ -206,6 +206,10 @@
   .rw.collapsed .rcol .rstat { visibility: visible; }
   .rcol .rtools { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; flex: none; cursor: default; }
   .rcol .rtools:empty { display: none; }
+  /* AI Monitor: title and status on the first line, the chips on their own (more if needed) */
+  .rw[data-row="ai"] > .rcol { height: auto; flex-wrap: wrap; row-gap: 3px; }
+  .rw[data-row="ai"] > .rcol .rtools { flex: 1 0 100%; min-width: 0; margin-left: 0; }
+  .rw[data-row="ai"] .wchips { flex-wrap: wrap; }
   .rw > .rcol:hover .rtxt, .rw > .rcol:hover .rarr { color: var(--accent); }
   .rw.collapsed > .rbody { display: none; }
   /* Pills in row headers (AI Monitor detectors, timelapse, Screen, Camera, Sync) */
