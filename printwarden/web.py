@@ -363,13 +363,14 @@ async def put_settings(request: web.Request) -> web.Response:
 
 
 CHIP_FIELDS = {"detect": "spaghetti detection", "motion": "detached parts",
-               "bed": "bed check", "timelapse": "timelapse"}
+               "bed": "bed check", "printer_ai": "printer's own AI detection",
+               "timelapse": "timelapse"}
 
 
 async def set_detect(request: web.Request) -> web.Response:
     """Change one setting of one printer from the chips on the AI Monitor card:
-    spaghetti ({"detect": ...}), detached parts ({"motion": ...}) or the bed check
-    ({"bed": ...}), each off, alert or pause; or the timelapse ({"timelapse": "on"
+    spaghetti ({"detect": ...}), detached parts ({"motion": ...}), the bed check
+    ({"bed": ...}) or the printer's own AI ({"printer_ai": ...}), each off, alert or pause; or the timelapse ({"timelapse": "on"
     or "off"}; on brings back the mode it had)."""
     sup = request.app["sup"]
     name = request.match_info["name"]

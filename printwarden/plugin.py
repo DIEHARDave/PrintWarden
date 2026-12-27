@@ -242,6 +242,31 @@ async def gate(request: web.Request) -> web.Response:
                               "message": message, "frame": frame})
 
 
+async def printer_ai(request: web.Request) -> web.Response:
+    """The printer's own AI detection (Sovol M1D) saw something: the plugin tells us
+    why (reason) and what it does about it (action: alert, or pause by the printer)."""
+    sup = request.app["sup"]
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if not isinstance(body, dict):
+        return web.json_response({"ok": False, "error": "body is not a JSON object"}, status=400)
+    det = await asyncio.to_thread(find_printer, sup, str(body.get("printer_name") or ""),
+                                  request.remote or "")
+    if det is None:
+        return web.json_response({"ok": False, "error": "this printer is not on PrintWarden"},
+                                 status=404)
+    task = asyncio.ensure_future(det.printer_ai_report(
+        str(body.get("reason") or "")[:80], body.get("action") == "pause"))
+    _reports.add(task)          # the loop itself keeps only a weak reference
+    task.add_done_callback(_reports.discard)
+    return web.json_response({"ok": True})
+
+
+_reports: set = set()
+
+
 def _float_or_none(v):
     try:
         f = float(v)
@@ -422,6 +447,7 @@ def routes() -> list:
             web.post("/api/plugin/gate", gate),
             web.post("/api/plugin/gate-test", gate_test),
             web.post("/api/plugin/bed-empty", bed_empty),
+            web.post("/api/plugin/printer-ai", printer_ai),
             web.get("/api/printers/{name}/bed", bed_info),
             web.put("/api/printers/{name}/bed/area", bed_area),
             web.get("/api/printers/{name}/bed/view", bed_view),

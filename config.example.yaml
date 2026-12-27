@@ -75,6 +75,7 @@ printers:
     # sensitivity: 1.0    # higher flags failures sooner (0.1..5)
     # motion: alert       # moved or loosened parts: off, alert, or pause (own setting, separate from detect)
     # motion_sensitivity: 1.0   # higher catches smaller changes (0.1..5)
+    # printer_ai: alert   # the printer's own AI detection (Sovol M1D, needs the printer plugin): off, alert or pause
   - name: AD5X-2
     host: 192.168.1.32
   - name: Creator5

@@ -65,6 +65,10 @@ class Printer:
     # "off" (no check), "alert" (notify, the print starts) or "pause" (the print
     # is held before it starts until someone starts or cancels it).
     bed: str = "pause"
+    # --- the printer's own AI detection (Sovol M1D; needs the printer plugin) ---
+    # "off" (left as the firmware has it), "alert" (notify, the print goes on) or
+    # "pause" (notify, and the printer's own macro pauses). Sent to the plugin.
+    printer_ai: str = "alert"
     # The timelapse mode the AI Monitor's timelapse chip turns back on; follows
     # mode whenever mode isn't "off".
     timelapse_on: str = "frames"
@@ -80,7 +84,8 @@ class Printer:
     def timelapse_key(self) -> tuple:
         """Fields whose change means the timelapse watcher must restart."""
         d = asdict(self)
-        for k in ("detect", "webcam", "sensitivity", "motion", "motion_sensitivity"):
+        for k in ("detect", "webcam", "sensitivity", "motion", "motion_sensitivity",
+                  "printer_ai"):
             d.pop(k)
         return tuple(sorted((k, str(v)) for k, v in d.items()))
 
@@ -235,6 +240,8 @@ def parse_printer(raw: dict) -> Printer:
         p.timelapse_on = "frames"
     if p.bed not in DETECT_MODES:
         raise ValueError(f"{name}: bed must be one of {', '.join(DETECT_MODES)}")
+    if p.printer_ai not in DETECT_MODES:
+        raise ValueError(f"{name}: printer_ai must be one of {', '.join(DETECT_MODES)}")
     if p.fetch not in ("files", "zip"):
         raise ValueError(f"{name}: fetch must be 'files' or 'zip'")
     if p.detect not in DETECT_MODES:

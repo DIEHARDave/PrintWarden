@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+import re
 import time
 from datetime import datetime
 from collections import deque
@@ -21,6 +22,7 @@ WEBCAM_REFRESH = 600
 HISTORY = 360          # score points kept for the page (1 h at 10 s)
 IDLE_POLL = 15         # print-state poll while not printing
 ACTIVE = ("printing", "paused")
+PRINTER_AI_SYNC_RETRY = 30   # seconds between tries to send the printer_ai setting to the plugin
 PAIR_RETRY = 60        # seconds between pairing attempts (a first one can land during startup macros)
 # Moved-part checks start once something is on the plate, not at job start
 # (heating, probing and purging can take many minutes, e.g. on the U1):
@@ -169,6 +171,7 @@ class Detector:
         self.plugin_seen = False
         self.gate_last: dict | None = None      # the last bed check at a print start
         self.pair_tried = 0.0
+        self.ai_sync_tried = 0.0
         self.wake = asyncio.Event()
 
     # --- printer access ---
@@ -198,7 +201,7 @@ class Detector:
                                   virtual_sdcard="progress", toolhead="position",
                                   printwarden="version,platform,paired,server,printer_name,server_ok,"
                                               "last_error,gate,gate_message,gate_result,settings,"
-                                              "screen")
+                                              "screen,printer_ai")
         st = stats["status"]
         pos = st.get("toolhead", {}).get("position") or []
         self.pos = (float(pos[0]), float(pos[1])) if len(pos) >= 2 else None
@@ -214,6 +217,7 @@ class Detector:
         # Klipper answers an unknown object with nulls: no version = no plugin
         self.plugin_status = pw if pw.get("version") else None
         await self.maybe_pair(new)
+        await self.sync_printer_ai(new)
         old, self.state = self.state, new
         await self.check_printer_ai(st.get("print_stats", {}).get("exception"))
         if old == new:
@@ -398,18 +402,51 @@ class Detector:
         self.printer_ai_seen = key
         code = exc.get("code")
         name, label = PRINTER_AI_CODES.get(code, (str(exc.get("message") or "problem"), "other"))
+        title = f"Printer's own AI detection paused the print: {name}"
+        self.log.warning("%s (exception %s code %s)", title.lower(), PRINTER_AI_ID, code)
+        await self.save_printer_ai(title, name, label, {
+            "id": PRINTER_AI_ID, "code": code, "message": exc.get("message", "")})
+
+    async def printer_ai_report(self, reason: str, pausing: bool) -> None:
+        """The plugin's report from a Sovol M1D: its spaghetti monitor is sure. Unlike
+        the U1's, nothing else tells anyone, so this also notifies."""
+        if reason.startswith("seg_failed"):
+            name, label = "view not recognized", "other"
+            why = ("The printer's AI could not find what it looks for in the picture several "
+                   "times in a row. That can be spaghetti, or something in front of the camera.")
+        else:
+            name, label = "spaghetti", "spaghetti"
+            m = re.fullmatch(r"classification_(\d+)_of_(\d+)", reason)
+            why = "The printer's AI saw spaghetti" + (
+                f" in {m[1]} of {m[2]} pictures." if m else ".")
+        title = ("Printer's own AI detection paused the print: " if pausing
+                 else "Printer's own AI detection: ") + name
+        self.log.warning("%s (%s)", title.lower(), reason or "no reason given")
+        snap = await self.save_printer_ai(title, name, label, {
+            "id": "sovol", "code": reason, "message": why})
+        if self.ignored and not pausing:
+            return                  # "Not a failure" silences alerts for this print
+        text = f"{self.filename or 'print'} at {self.progress * 100:.0f}%. {why}"
+        if not pausing:
+            text += " The print goes on."
+        color = 0xD83C3E if pausing else 0xE8A33D
+        await self.to_screen("printerai", title, text, color, paused=pausing)
+        # No console line: it would wait behind the pause, and the plugin wrote one
+        await self.notifier.send(self.mr, f"{self.printer.name}: {title}", text, color, snap,
+                                 console=False)
+
+    async def save_printer_ai(self, title: str, name: str, label: str, ai: dict) -> Snapshot | None:
+        """Keep the frame of a report by the printer's own AI; None = no picture."""
         snap = self.snap
         if snap is None or time.time() - snap.taken > PRINTER_AI_FRAME_AGE:
             try:
                 snap = await self.fetch_snapshot()
             except (MoonrakerError, aiohttp.ClientError, asyncio.TimeoutError, OSError) as e:
                 self.log.warning("printer AI reported %s, but no snapshot: %s", name, e)
-                self.event("printerai", f"Printer's AI paused the print: {name} (no snapshot)")
-                return
+                self.event("printerai", f"{title} (no snapshot)")
+                return None
         if not snap.size[0]:
             snap.size = training._jpeg_size(snap.jpeg)
-        title = f"Printer's own AI detection paused the print: {name}"
-        self.log.warning("%s (exception %s code %s)", title.lower(), PRINTER_AI_ID, code)
         folder = self.cfg.detection.flagged_dir / self.printer.name
         path = detect.save_flagged(folder, "printerai", snap)
         self._save_info(path, {
@@ -417,10 +454,10 @@ class Detector:
             "size": list(snap.size), "boxes": [b for b in snap.boxes if b["conf"] >= detect.VISUALIZATION_THRESH],
             "cells": [], "faults": [b for b in self.fault_boxes if b["conf"] >= faults.SHOW_CONF],
             "reported_by": "printer_ai",
-            "printer_ai": {"id": PRINTER_AI_ID, "code": code, "message": exc.get("message", ""),
-                           "name": name, "label": label},
+            "printer_ai": {**ai, "name": name, "label": label},
             "file": self.filename, "progress": round(self.progress, 3)})
         self.event("printerai", title)
+        return snap
 
     def save(self, kind: str, snap: Snapshot, before: bytes | None, reason: str = "") -> Path:
         """Keep the frame, and next to it (same name, .json) what was detected and why:
@@ -548,7 +585,8 @@ class Detector:
             level = "warning"
         return {
             "name": p.name, "host": p.host, "mode": p.mode, "detect": p.detect,
-            "motion_mode": p.motion, "bed": p.bed, "timelapse_on": p.timelapse_on,
+            "motion_mode": p.motion, "bed": p.bed, "printer_ai": p.printer_ai,
+            "timelapse_on": p.timelapse_on,
             "stream": stream_url(p, pick_webcam(self.cams, p.webcam)),
             "online": self.online, "error": self.error or self.model.error,
             "state": self.state, "filename": self.filename, "progress": self.progress,
@@ -601,6 +639,29 @@ class Detector:
         self.log.info("paired the printer plugin with %s", url)
         self.event("plugin", "Paired the printer plugin with this PrintWarden")
 
+    async def sync_printer_ai(self, state: str) -> None:
+        """Give the plugin this printer's printer_ai setting when it has another one. It
+        keeps a copy, so the detection works on when this server is away. Not during a
+        start macro: the command would wait behind it."""
+        st = self.plugin_status
+        if not st or not st.get("printer_ai") or (state in ACTIVE and not self.extruding()):
+            return
+        want = self.printer.printer_ai
+        if (st.get("settings") or {}).get("printer_ai") == want:
+            return
+        if (st.get("server") or "").rstrip("/") != server_url(self.cfg):
+            return                  # another PrintWarden's, or not paired yet
+        if time.monotonic() - self.ai_sync_tried < PRINTER_AI_SYNC_RETRY:
+            return
+        self.ai_sync_tried = time.monotonic()
+        try:
+            await self.mr.post("/printer/gcode/script",
+                               script=f"PRINTWARDEN_SET PRINTER_AI={want}")
+        except (MoonrakerError, aiohttp.ClientError, asyncio.TimeoutError) as e:
+            self.log.warning("sending the printer AI setting to the plugin failed: %s", e)
+            return
+        self.log.info("printer AI setting on the printer is now %s", want)
+
     def plugin_info(self) -> dict | None:
         """The printer plugin for the page: None = not installed (or printer offline
         and it never said hello)."""
@@ -609,7 +670,8 @@ class Detector:
             return None
         out = {"version": (st or hi or {}).get("version", ""),
                "platform": (st or hi or {}).get("platform", ""),
-               "settings": (st or hi or {}).get("settings") or {}}
+               "settings": (st or hi or {}).get("settings") or {},
+               "printer_ai": (st or {}).get("printer_ai") or ""}
         if st is not None:
             url = server_url(self.cfg)
             out.update(paired=bool(st.get("paired")), server=st.get("server", ""),
