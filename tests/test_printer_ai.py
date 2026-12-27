@@ -46,6 +46,7 @@ def make_det(tmp_path, mode="alert", have="off"):
     d.snap = Snapshot(jpeg=b"\xff\xd8x", taken=time.time(), size=(1280, 720), boxes=[])
     d.fault_boxes, d.ignored, d.filename, d.progress = [], False, "part.gcode", 0.4
     d.layer, d.layers, d.extrude_s, d.ai_sync_tried = 3, 100, 50.0, -1e9
+    d.noodle_on, d.noodle_main = None, False
     d.events = []
     d.event = lambda kind, text, **kw: d.events.append((kind, text))
     return d
@@ -115,14 +116,61 @@ def test_bad_body_and_unknown_printer(tmp_path):
     assert report(d, {"printer_name": "Nope"})[0] == 404
 
 
-def test_u1_report_still_saved_without_notification(tmp_path):
+def test_u1_report_is_saved_and_sent_once(tmp_path):
     d = make_det(tmp_path)
     d.printer_ai_seen = None
-    asyncio.run(d.check_printer_ai({"id": 532, "code": 2, "message": "noodle"}))
+    exc = {"id": 532, "code": 2, "message": "noodle"}
+    asyncio.run(d.check_printer_ai(exc))
+    asyncio.run(d.check_printer_ai(exc))
     info, = saved(tmp_path)
     assert info["printer_ai"] == {"id": 532, "code": 2, "message": "noodle", "name": "noodle",
                                   "label": "spaghetti"}
-    assert d.notifier.sent == []
+    (title, _, snap, console), = d.notifier.sent
+    assert title == "M1D: Printer's own AI detection paused the print: noodle"
+    assert snap is d.snap and not console
+
+
+def u1(tmp_path, main=True, noodle=True):
+    d = make_det(tmp_path)
+    d.plugin_status["printer_ai"] = ""
+    d.noodle_on, d.noodle_main = main and noodle, main
+    return d
+
+
+def chip(det, mode):
+    from printwarden import web as pwweb
+
+    async def run():
+        app = web.Application()
+        app["sup"] = types.SimpleNamespace(cfg=None, detector={"M1D": det}.get)
+        app.add_routes([web.post("/api/printers/{name}/detect", pwweb.set_detect)])
+        async with TestClient(TestServer(app)) as client:
+            return (await client.post("/api/printers/M1D/detect", json={"printer_ai": mode})).status
+    return asyncio.run(run())
+
+
+def test_u1_chip_switches_the_printer(tmp_path):
+    d = u1(tmp_path)
+    assert d.printer_ai_kind() == "snapmaker" and d.printer_ai_mode() == "pause"
+    assert chip(d, "alert") == 400 and d.mr.posts == []      # it always pauses
+    assert chip(d, "off") == 200 and d.printer_ai_mode() == "off"
+    assert chip(d, "pause") == 200 and d.printer_ai_mode() == "pause"
+    path = "/printer/defect_detection/config"
+    assert d.mr.posts == [(path, {"noodle_enable:int": 0}), (path, {"noodle_enable:int": 1})]
+
+
+def test_u1_main_switch_goes_on_when_needed(tmp_path):
+    d = u1(tmp_path, main=False)
+    assert d.printer_ai_mode() == "off"
+    assert chip(d, "pause") == 200
+    assert d.mr.posts[0][1] == {"noodle_enable:int": 1, "main_enable:int": 1}
+
+
+def test_kind_and_mode_of_the_others(tmp_path):
+    d = make_det(tmp_path)
+    assert d.printer_ai_kind() == "sovol" and d.printer_ai_mode() == "alert"
+    d.plugin_status = None
+    assert d.printer_ai_kind() == ""
 
 
 def test_setting_goes_to_the_plugin(tmp_path):

@@ -189,9 +189,11 @@ Frames are kept in `/data/training/` (`<id>.jpg` + `<id>.json` with printer, tim
 
 ### Printer's own AI detection
 
-When a printer's own camera detection pauses a print (the Snapmaker U1's defect detection: noodle, residue, dirty bed or dirty nozzle), PrintWarden keeps the frame as a flagged frame marked **Printer's AI**, with the printer's code and message. It then waits on the AI Training page like the alerts PrintWarden raises itself. The U1 gives no boxes, only a probability, so draw them when you label it.
+When a printer's own camera detection pauses a print (the Snapmaker U1's defect detection: noodle, residue, dirty bed or dirty nozzle), PrintWarden notifies you and keeps the frame as a flagged frame marked **Printer's AI**, with the printer's code and message. It then waits on the AI Training page like the alerts PrintWarden raises itself. The U1 gives no boxes, only a probability, so draw them when you label it. The U1's **printer AI** chip on the AI Monitor card turns its noodle detection on or off on the printer itself, like its touchscreen does (orange = on: the U1 always pauses). The dirty-bed, residue and nozzle checks keep the settings made on the printer.
 
 The Sovol M1D has a spaghetti detection too. With the printer plugin installed, the AI Monitor card gets a **printer AI** chip and Settings a **Printer's own AI** choice: **Alert** (the default: PrintWarden keeps the frame and notifies, the print goes on), **Alert + pause** (the printer's own macro pauses as well) or **Off** (left as Sovol made it: it pauses, and has to be turned on for every print). With the first two the plugin turns the detection on for each print once the first layer starts. The choice is kept on the printer, so a pause also works while PrintWarden is away.
+
+Zmod printers (AD5X, Creator 5) get the same chip and setting once Zmod's optional [Spaghetti detector](https://github.com/ghzserg/zmod_spaghetti) is installed on them. Zmod runs it during each print by itself.
 
 ## Printer plugin
 

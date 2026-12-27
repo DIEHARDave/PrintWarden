@@ -164,6 +164,10 @@ class Detector:
         self.fault_seconds = 0.0
         self.print_started = 0.0    # when the current (or last) print started; 0 = unknown
         self.printer_ai_seen: tuple | None = None   # the printer's own AI report already saved
+        # Snapmaker U1: is its noodle detection on? None = not a U1. The printer keeps this
+        # one (its touchscreen changes it too), so the page shows and changes it there.
+        self.noodle_on: bool | None = None
+        self.noodle_main: bool = False     # the switch over all of the U1's detections
         # Printer plugin (printwarden-klipper): its state from Moonraker (None = not
         # installed), and its last hello to /api/plugin/hello
         self.plugin_status: dict | None = None
@@ -199,6 +203,7 @@ class Detector:
         stats = await self.mr.get("/printer/objects/query",
                                   print_stats="state,filename,total_duration,print_duration,info,exception",
                                   virtual_sdcard="progress", toolhead="position",
+                                  defect_detection="main_enable,noodle",
                                   printwarden="version,platform,paired,server,printer_name,server_ok,"
                                               "last_error,gate,gate_message,gate_result,settings,"
                                               "screen,printer_ai")
@@ -219,6 +224,12 @@ class Detector:
         await self.maybe_pair(new)
         await self.sync_printer_ai(new)
         old, self.state = self.state, new
+        dd = st.get("defect_detection") or {}
+        if isinstance(dd.get("noodle"), dict):
+            self.noodle_main = bool(dd.get("main_enable"))
+            self.noodle_on = self.noodle_main and bool(dd["noodle"].get("enable"))
+        else:
+            self.noodle_on = None
         await self.check_printer_ai(st.get("print_stats", {}).get("exception"))
         if old == new:
             return
@@ -391,8 +402,8 @@ class Detector:
     async def check_printer_ai(self, exc) -> None:
         """The printer's own AI detection paused the print (U1 defect_detection): keep the
         frame as a flagged frame, marked as reported by the printer, so it waits on the
-        AI Training page like our own alerts. The printer clears the exception when the
-        print resumes or a new one starts, so each report is saved once."""
+        AI Training page like our own alerts, and notify. The printer clears the exception
+        when the print resumes or a new one starts, so each report is handled once."""
         if not isinstance(exc, dict) or exc.get("id") != PRINTER_AI_ID:
             self.printer_ai_seen = None
             return
@@ -404,12 +415,14 @@ class Detector:
         name, label = PRINTER_AI_CODES.get(code, (str(exc.get("message") or "problem"), "other"))
         title = f"Printer's own AI detection paused the print: {name}"
         self.log.warning("%s (exception %s code %s)", title.lower(), PRINTER_AI_ID, code)
-        await self.save_printer_ai(title, name, label, {
+        snap = await self.save_printer_ai(title, name, label, {
             "id": PRINTER_AI_ID, "code": code, "message": exc.get("message", "")})
+        await self.tell_printer_ai(title, f"{self.filename or 'print'} at "
+                                   f"{self.progress * 100:.0f}%. Check the printer, then resume "
+                                   "or cancel the print.", snap, pausing=True)
 
     async def printer_ai_report(self, reason: str, pausing: bool) -> None:
-        """The plugin's report from a Sovol M1D: its spaghetti monitor is sure. Unlike
-        the U1's, nothing else tells anyone, so this also notifies."""
+        """The plugin's report from a Sovol M1D or Zmod's Spaghetti detector: it is sure."""
         if reason.startswith("seg_failed"):
             name, label = "view not recognized", "other"
             why = ("The printer's AI could not find what it looks for in the picture several "
@@ -429,11 +442,39 @@ class Detector:
         text = f"{self.filename or 'print'} at {self.progress * 100:.0f}%. {why}"
         if not pausing:
             text += " The print goes on."
+        await self.tell_printer_ai(title, text, snap, pausing)
+
+    async def tell_printer_ai(self, title: str, text: str, snap: Snapshot | None,
+                              pausing: bool) -> None:
         color = 0xD83C3E if pausing else 0xE8A33D
         await self.to_screen("printerai", title, text, color, paused=pausing)
-        # No console line: it would wait behind the pause, and the plugin wrote one
+        # No console line: it would wait behind the pause, and the printer wrote its own
         await self.notifier.send(self.mr, f"{self.printer.name}: {title}", text, color, snap,
                                  console=False)
+
+    def printer_ai_kind(self) -> str:
+        """Whose detection this printer has of its own: "snapmaker" (U1), what the plugin
+        says ("sovol", "zmod"), or "" for none we can handle."""
+        if self.noodle_on is not None:
+            return "snapmaker"
+        return str((self.plugin_status or {}).get("printer_ai") or "")
+
+    def printer_ai_mode(self) -> str:
+        """A U1 always pauses when it sees something, so its noodle detection is either
+        that or off; the others follow our setting."""
+        if self.noodle_on is not None:
+            return "pause" if self.noodle_on else "off"
+        return self.printer.printer_ai
+
+    async def set_noodle(self, on: bool) -> None:
+        """Turn the U1's noodle detection on or off, as its touchscreen does. The main
+        switch only ever goes on, and only when noodle detection needs it. The other
+        detections (dirty bed, residue, nozzle) keep their own settings."""
+        params = {"noodle_enable:int": int(on)}      # :int = Moonraker sends a number
+        if on and not self.noodle_main:
+            params["main_enable:int"] = 1
+        await self.mr.post("/printer/defect_detection/config", **params)
+        self.noodle_on, self.noodle_main = on, self.noodle_main or on
 
     async def save_printer_ai(self, title: str, name: str, label: str, ai: dict) -> Snapshot | None:
         """Keep the frame of a report by the printer's own AI; None = no picture."""
@@ -585,7 +626,8 @@ class Detector:
             level = "warning"
         return {
             "name": p.name, "host": p.host, "mode": p.mode, "detect": p.detect,
-            "motion_mode": p.motion, "bed": p.bed, "printer_ai": p.printer_ai,
+            "motion_mode": p.motion, "bed": p.bed, "printer_ai": self.printer_ai_mode(),
+            "printer_ai_kind": self.printer_ai_kind(),
             "timelapse_on": p.timelapse_on,
             "stream": stream_url(p, pick_webcam(self.cams, p.webcam)),
             "online": self.online, "error": self.error or self.model.error,
@@ -670,8 +712,7 @@ class Detector:
             return None
         out = {"version": (st or hi or {}).get("version", ""),
                "platform": (st or hi or {}).get("platform", ""),
-               "settings": (st or hi or {}).get("settings") or {},
-               "printer_ai": (st or {}).get("printer_ai") or ""}
+               "settings": (st or hi or {}).get("settings") or {}}
         if st is not None:
             url = server_url(self.cfg)
             out.update(paired=bool(st.get("paired")), server=st.get("server", ""),

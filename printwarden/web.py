@@ -370,8 +370,9 @@ CHIP_FIELDS = {"detect": "spaghetti detection", "motion": "detached parts",
 async def set_detect(request: web.Request) -> web.Response:
     """Change one setting of one printer from the chips on the AI Monitor card:
     spaghetti ({"detect": ...}), detached parts ({"motion": ...}), the bed check
-    ({"bed": ...}) or the printer's own AI ({"printer_ai": ...}), each off, alert or pause; or the timelapse ({"timelapse": "on"
-    or "off"}; on brings back the mode it had)."""
+    ({"bed": ...}) or the printer's own AI ({"printer_ai": ...}), each off, alert or
+    pause; or the timelapse ({"timelapse": "on" or "off"}; on brings back the mode it
+    had). A Snapmaker U1's own AI is a switch on the printer: off or pause."""
     sup = request.app["sup"]
     name = request.match_info["name"]
     try:
@@ -387,6 +388,20 @@ async def set_detect(request: web.Request) -> web.Response:
             return web.json_response({"error": "timelapse must be on or off"}, status=400)
     elif detect not in config.DETECT_MODES:
         return web.json_response({"error": f"{field} must be off, alert or pause"}, status=400)
+    if field == "printer_ai":
+        det = sup.detector(name)
+        if det is not None and det.printer_ai_kind() == "snapmaker":
+            if detect == "alert":
+                return web.json_response({"error": "this printer's own AI always pauses: "
+                                                   "off or pause"}, status=400)
+            try:
+                await det.set_noodle(detect == "pause")
+            except (MoonrakerError, aiohttp.ClientError, asyncio.TimeoutError) as e:
+                return web.json_response({"error": f"the printer did not take it: {e}"},
+                                         status=502)
+            log.info("%s: noodle detection on the printer set to %s from the web page", name,
+                     detect)
+            return web.json_response({"ok": True, field: detect})
     data = config.settings_dict(sup.cfg)
     for p in data["printers"]:
         if p["name"] == name:
