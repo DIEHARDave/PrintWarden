@@ -70,13 +70,19 @@ docker compose logs -f
 
 ### On Unraid
 
-Docker tab > **Add Container**, then paste this into **Template**:
+PrintWarden isn't in Community Applications yet. Save its template on the server first, then pick it:
 
-```
-https://raw.githubusercontent.com/DIEHARDave/PrintWarden/main/unraid/printwarden.xml
-```
+1. Open Unraid's terminal (the `>_` icon at the top right) and run:
 
-It uses the same image, keeps settings in `/mnt/user/appdata/printwarden/` and runs as `nobody:users` (`PUID` 99, `PGID` 100). Point **Timelapses** at a share (e.g. `/mnt/user/timelapses`) to keep videos out of appdata. Open it with **WebUI** on the container's menu, then add printers under **Settings**.
+   ```sh
+   wget -O /boot/config/plugins/dockerMan/templates-user/my-PrintWarden.xml https://raw.githubusercontent.com/DIEHARDave/PrintWarden/main/unraid/printwarden.xml
+   ```
+
+2. Docker tab > **Add Container** > **Template**: pick **PrintWarden** under the user templates, check the paths, then **Apply**.
+
+Don't paste the template address into **Repository**: that field takes the image, `ghcr.io/diehardave/printwarden:latest`. Without the template, fill it in by hand: that Repository, port 8095, paths `/data` and `/output`, and variables `PUID` 99 and `PGID` 100.
+
+The template keeps settings in `/mnt/user/appdata/printwarden/` and runs as `nobody:users`. Point **Timelapses** at a share (e.g. `/mnt/user/timelapses`) to keep videos out of appdata. Open it with **WebUI** on the container's menu, then add printers under **Settings**. On a custom network where the container has its own IP address, the page is at `http://<container IP>:8095/`.
 
 ### Requirements
 
