@@ -37,7 +37,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 syst
 .topbar .spacer { flex: 1; }
 nav.tools { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 /* Phones (and any short screen, like a phone on its side): one short bar; the tools,
-   Printers…, Settings… and About in a menu; no footer */
+   Settings… and About in a menu; no footer */
 #navBtn { display: none; }
 #navMenu { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: rgba(0,0,0,.55); }
 #navMenu[hidden] { display: none; }
@@ -52,7 +52,7 @@ nav.tools { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 #navMenu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100%; }
 #navMenu button { background: var(--panel2); border-color: var(--line); }
 .topbar.fold4 { flex-wrap: nowrap; gap: 8px; padding: 4px 10px; }
-.topbar.fold4 .tagline, .topbar.fold4 nav.tools, .topbar.fold4 .spacer, .topbar.fold4 #btnAbout, .topbar.fold4 #btnPrinters, .topbar.fold4 #btnSettings, .topbar.fold4 #btnFullPw { display: none !important; }
+.topbar.fold4 .tagline, .topbar.fold4 nav.tools, .topbar.fold4 .spacer, .topbar.fold4 #btnAbout, .topbar.fold4 #btnSettings, .topbar.fold4 #btnFullPw { display: none !important; }
 .topbar.fold4 #navBtn { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; max-width: 60vw; min-height: 38px; padding: 6px 10px;
   font-weight: 600; background: #1f4f86; border-color: #2d6bb3; }
 .topbar.fold4 #navBtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -61,7 +61,7 @@ nav.tools { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
   .topbar { flex-wrap: nowrap; gap: 8px; padding: 4px 10px; }
   .topbar .home img, .topbar h1.brand img { height: 26px; width: auto; }
   .topbar h1.brand { margin: 0; }
-  .topbar .tagline, nav.tools, .topbar .spacer, #btnAbout, #btnPrinters, #btnSettings, #btnFullPw { display: none !important; }
+  .topbar .tagline, nav.tools, .topbar .spacer, #btnAbout, #btnSettings, #btnFullPw { display: none !important; }
   #navBtn { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; max-width: 60vw; min-height: 38px; padding: 6px 10px;
     font-weight: 600; background: #1f4f86; border-color: #2d6bb3; }
   #navBtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -101,8 +101,7 @@ nav.tools .pwgroup a, nav.tools .extgroup a { padding: 5px 8px; }
    the other tabs go into a dropdown under the group's ▾ (hover, or tap it).
    The bar folds one step at a time until it fits on one line (fitBar):
    fold1: the PrintWarden and Extras groups fold, no tagline, About shortened;
-   fold2: the Workshop group folds too; fold3: also no Printers… (Settings… opens
-   the same window) and tighter tabs; fold4: the phone menu. */
+   fold2: the Workshop group folds too; fold3: tighter tabs; fold4: the phone menu. */
 nav.tools .gcaret { display: none; }
 nav.tools .gmore { display: contents; }
 #btnAbout .short { display: none; }
@@ -130,7 +129,6 @@ nav.tools .folded > .gmore a { padding: 7px 10px; }
   nav.tools .folded:hover > .gmore { display: flex; }
 }
 .topbar.fold3 { gap: 6px; }
-.topbar.fold3 #btnPrinters { display: none; }
 .topbar.fold3 nav.tools > a { padding: 5px 8px; }
 .topbar.fold3 .home img { height: 30px; width: auto; }
 nav.tools .gsep { width: 1px; height: 20px; margin: 0 3px; flex: none; background: color-mix(in srgb, #f2b632 55%, transparent); }
@@ -144,7 +142,7 @@ button { padding: 5px 10px; cursor: pointer; }
 button:hover:not(:disabled) { border-color: var(--accent); }
 button:disabled { opacity: .45; cursor: default; }
 button.primary { background: #1f4f86; border-color: #2d6bb3; }
-/* No printers yet: Printers… is where to start */
+/* No printers yet: Settings… is where to start */
 button.attention { background: #1f4f86; border-color: #6fb3f2; animation: glow 1.8s ease-in-out infinite; }
 @keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(111,179,242,0); } 50% { box-shadow: 0 0 10px 2px rgba(111,179,242,.7); } }
 @media (prefers-reduced-motion: reduce) { button.attention { animation: none; } }
@@ -211,8 +209,7 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
   <span class="spacer"></span>
   <a class="btnlink" id="btnFullPw" hidden href="#" title="Your PrintWarden server: the full Pegboard, with AI failure detection and timelapses">Full PrintWarden ↗</a>
   <button id="btnAbout" title="What these tools do, and how to get a plugin added"><span class="long">About · Add a plugin</span><span class="short">About</span></button>
-  <button id="btnPrinters" title="The printers the tools use">Printers…</button>
-  <button id="btnSettings" title="PrintWarden server, Spoolman and LaneTag Link">Settings…</button>
+  <button id="btnSettings" title="Printers, PrintWarden server, Spoolman and LaneTag Link">Settings…</button>
   <button id="navBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Tools, printers and settings"></button>
 </div>
 <div id="navMenu" hidden><div class="nm-panel" id="navPanel"></div></div>
@@ -255,7 +252,7 @@ a.btnlink { display: inline-block; padding: 5px 10px; border-radius: 6px; backgr
 <dialog id="dlgAbout">
   <h3 style="margin-top:0" id="aboutTitle">About Pegboard Online</h3>
   <p id="aboutEdition"><b>Pegboard is powered by PrintWarden.</b> <b>Pegboard Online</b> is the online version, nothing to install, powered by PrintWarden Lite. <b>The full Pegboard</b> is part of <a href="https://github.com/DIEHARDave/PrintWarden#readme" target="_blank" rel="noopener"><b>PrintWarden</b></a>, which runs on a small server on your network: the same tools, with the full PrintWarden in place of PrintWarden Lite.</p>
-  <p><b>All your printer tools, hung in one place.</b> Tools for Klipper printers and Spoolman that run in your browser and talk to the printer's Moonraker (and your Spoolman) over your own network. Nothing is installed on the printer for them, and nothing changes until you press a button and confirm. They share one printer list (<b>Printers…</b>) and one Spoolman address (<b>Settings…</b>).</p>
+  <p><b>All your printer tools, hung in one place.</b> Tools for Klipper printers and Spoolman that run in your browser and talk to the printer's Moonraker (and your Spoolman) over your own network. Nothing is installed on the printer for them, and nothing changes until you press a button and confirm. They share one printer list and one Spoolman address, both under <b>Settings…</b>.</p>
   <ul>
     <li id="aboutPw"><b>PrintWarden Lite</b>: all your printers on one page: cameras, temperatures, progress, spools and console. It's the monitor from PrintWarden, without its server. <a href="https://github.com/DIEHARDave/PrintWarden#readme" target="_blank" rel="noopener"><b>The full PrintWarden</b></a> runs on a small server on your network, comes with the full Pegboard, and adds AI failure detection that can pause a print, timelapse videos rendered for you, a bed check before every print and Discord alerts. Free and open source.</li>
     <li><b>Printer Plugins Manager</b>: install and update HelixScreen plugins from their GitHub releases, and turn the printer's own plugins on or off, update and install them (Zmod, DeltaKit, Kiln OS, Snapmaker U1).</li>
@@ -1027,7 +1024,7 @@ window.addEventListener("load", fitBar);
 function drawNavMenu() {
   const tab = (t) => `<a href="#${t.id}" data-id="${t.id}">${t.icon ? `<img src="${t.icon}" alt="">` : ""}${esc(t.label)}</a>`;
   const pw = TOOLS.filter((t) => t.pw);
-  const acts = [["btnFullPw", "Full PrintWarden ↗"], ["btnPrinters", "Printers…"], ["btnSettings", "Settings…"], ["btnAbout", "About · Add a plugin"]]
+  const acts = [["btnFullPw", "Full PrintWarden ↗"], ["btnSettings", "Settings…"], ["btnAbout", "About · Add a plugin"]]
     .filter(([id]) => !$(id).hidden).map(([id, label]) => `<button type="button" data-act="${id}">${label}</button>`).join("");
   const ext = TOOLS.filter((t) => t.ext && !t.pw), ws = TOOLS.filter((t) => !t.pw && !t.ext && t.id !== "monitor");
   $("navPanel").innerHTML = (pw.length ? `<div class="nm-group"><div class="nm-cap">PrintWarden</div>${pw.map(tab).join("")}</div>` : "")
@@ -1140,9 +1137,9 @@ wsOnChange((list) => { printers = list.map((p) => ({ ...p })); markEmpty(); link
 function savePrinters(replace = false) { wsWrite(printers, replace); markEmpty(); linkShare(); }
 function markEmpty() {
   const none = !(wsRead() || []).length;
-  $("btnPrinters").classList.toggle("attention", none);
+  $("btnSettings").classList.toggle("attention", none);
   $("navBtn").classList.toggle("attention", none);
-  $("btnPrinters").title = none ? "Start here: add your printers (Find printers scans your network)" : "The printers the tools use";
+  $("btnSettings").title = none ? "Start here: add your printers (Find printers scans your network)" : "Printers, PrintWarden server, Spoolman and LaneTag Link";
 }
 // Printers found here (network search, LaneTag Link) go into the Settings
 // window's list when it is open (saved with its Save); otherwise straight in
@@ -1167,7 +1164,7 @@ async function mrJson(base, path, ms = 5000) {
 }
 const soft = (p) => p.catch(() => null);
 // The name the owner gave the printer in Fluidd, else in Mainsail; else none
-// (the name is then typed in Printers…).
+// (the name is then typed in Settings…).
 async function friendlyName(base) {
   const fl = await soft(mrJson(base, "/server/database/item?namespace=fluidd&key=uiSettings.general.instanceName"));
   if (fl && typeof fl.value === "string" && fl.value.trim()) return fl.value.trim();
@@ -1264,10 +1261,9 @@ async function runScan() {
   $("scanStatus").textContent = `Done: ${found} Moonraker found.`;
   $("btnScanGo").disabled = false;
 }
-// Printers… and Settings…: the one Settings window, PrintWarden's (Lite on
-// Pegboard Online), opened over everything; Pegboard's own parts move in
-$("btnPrinters").onclick = () => openSettings("");
-$("btnSettings").onclick = () => openSettings("apps");
+// Settings…: the one Settings window, PrintWarden's (Lite on Pegboard
+// Online), opened over everything; Pegboard's own parts move in
+$("btnSettings").onclick = () => openSettings("");
 $("btnScanGo").onclick = runScan;
 function openSettings(part, then) {
   const fr = $("pegFrame");
@@ -1357,7 +1353,7 @@ function showSpoolman(t) {
       <div class="row"><a class="btnlink" href="https://github.com/Donkie/Spoolman#readme" target="_blank" rel="noopener">Get Spoolman ↗</a>
         <button type="button" id="smOpenSettings">Already have it? Set its address…</button></div>
       <p class="small">Spoolman is made by Donkie and contributors; it is not part of Pegboard.</p>`;
-    box.querySelector("#smOpenSettings").onclick = () => $("btnSettings").click();
+    box.querySelector("#smOpenSettings").onclick = () => openSettings("apps");
     const use = box.querySelector("#smUseFound");
     if (use) use.onclick = () => saveSpoolman(smFound);
     return;
@@ -1453,7 +1449,7 @@ function showPrintventory(t) {
         <button type="button" id="pvLook"${location.protocol === "https:" ? " hidden" : ""}>Look again</button>
         <button type="button" id="pvOpenSettings">Set its address…</button><span id="pvLookMsg" class="small"></span></div>
       <p class="small">Printventory is made by TechJeeper (<a href="https://github.com/TechJeeper/Printventory" target="_blank" rel="noopener">GitHub</a>); it is not part of Pegboard.</p>`;
-    box.querySelector("#pvOpenSettings").onclick = () => $("btnSettings").click();
+    box.querySelector("#pvOpenSettings").onclick = () => openSettings("apps");
     box.querySelector("#pvLook").onclick = async (e) => {
       e.target.disabled = true; box.querySelector("#pvLookMsg").textContent = "Looking…";
       const f = await findPrintventory();
@@ -1530,7 +1526,7 @@ onPrintWarden().then((pw) => {
   });
 });
 
-// The HTTPS requirements always show in Printers…, even after the banner was closed.
+// The HTTPS requirements always show in Settings…, even after the banner was closed.
 if (location.protocol === "https:") {
   $("dlgHttps").hidden = false;
   $("dlgHttps").innerHTML = `<b>This page is HTTPS.</b> It reaches printers only in <b>Chrome or Edge 142 or newer</b> (allow <b>local network access</b> when the browser asks), and each printer's Moonraker must allow it: in Mainsail or Fluidd, Machine › <code>moonraker.conf</code> (on Zmod <code>mod_data/user.moonraker.conf</code>), add this under <code>[authorization]</code>, keep the lines already there, and restart Moonraker:<pre style="margin:6px 0 0;padding:6px 8px;background:#101216;border-radius:6px;font-size:12px">[authorization]\ncors_domains:\n    ${location.origin}</pre><div style="margin-top:6px">Spoolman needs <code>SPOOLMAN_CORS_ORIGIN=${location.origin}</code> (or <code>*</code>) in its environment (<code>.env</code> or docker-compose), then a restart.</div>`;

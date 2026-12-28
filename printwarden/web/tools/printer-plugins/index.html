@@ -261,7 +261,7 @@ if (location.protocol === "https:") {
 
 const $ = (id) => document.getElementById(id);
 const EMBEDDED = document.documentElement.classList.contains("embed");
-const NO_PRINTER = EMBEDDED ? "Add your printers with Printers… in the top bar to start." : "Add your printer under Printers… to start.";
+const NO_PRINTER = EMBEDDED ? "Add your printers with Settings… in the top bar to start." : "Add your printer under Printers… to start.";
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
 function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
