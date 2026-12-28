@@ -746,6 +746,10 @@
   #pwFind { display: inline-flex; gap: 8px; align-items: center; }
   #pwSet .pwnote { color: var(--text); border-left: 3px solid var(--accent); padding: 4px 8px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
   #pwSet h3 { margin: 14px 0 4px; font-size: 13px; }
+  #pwSet .pwhelp { margin: 0 0 6px; font-size: 11px; color: var(--muted); }
+  #pwSet .pwrow { display: flex; gap: 4px; }
+  #pwSet .pwrow input { flex: 1; min-width: 0; }
+  #pwSet [hidden] { display: none; }
   /* Camera and screen pickers: the printer's own Moonraker webcam list,
      or Custom… with a typed path or URL */
   .row .pick { display: flex; gap: 4px; min-width: 0; }
@@ -914,10 +918,38 @@
     <div class="actions">
       <span id="pwHookState" class="pwmsg"></span>
       <button type="button" id="pwHookClear" hidden>Remove webhook</button>
-      <span class="spacer"></span>
-      <button type="button" id="pwTest">Send test alert</button><span id="pwTestMsg" class="pwmsg"></span>
     </div>
-    <p style="margin-top:10px">The webhook URL is never shown again once saved, here or anywhere else; paste a new one to replace it. Scoring follows Obico's failure detection: the first 30 checks of a print (5 min at 10 s) only learn what the print normally looks like; its thresholds are tuned for 10 s. Detached parts compares the last 2 minutes of snapshots with the 2 minutes before.</p>
+    <h3>Telegram</h3>
+    <p class="pwhelp">Make a bot by messaging <b>@BotFather</b> in Telegram (<code>/newbot</code>) and paste its token here. Then send your bot any message (for a group, add the bot and write there) and press <b>Find</b> to pick that chat.</p>
+    <div class="pwglob">
+      <label>Bot token <input id="pwTgToken" type="password" autocomplete="off" spellcheck="false"></label>
+      <label>Chat id <span class="pwrow"><input id="pwTgChat" placeholder="123456789 or @channelname" spellcheck="false"><button type="button" id="pwTgFind" title="List the chats that wrote to the bot in the last 24 hours">Find</button></span></label>
+      <label id="pwTgPick" hidden>Chats that wrote to the bot <select id="pwTgChats"></select></label>
+    </div>
+    <div class="actions">
+      <span id="pwTgState" class="pwmsg"></span>
+      <button type="button" id="pwTgClear" hidden>Remove bot</button>
+    </div>
+    <h3>Email</h3>
+    <p class="pwhelp">Any mail account that allows SMTP. Gmail: server <code>smtp.gmail.com</code>, STARTTLS, port 587, your address as the user name and an <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">app password</a> (not your normal password).</p>
+    <div class="pwglob">
+      <label>Send alerts to <input id="pwMailTo" type="text" placeholder="you@example.com, other@example.com" spellcheck="false"></label>
+      <label>Mail server (SMTP) <input id="pwSmtpHost" type="text" placeholder="smtp.gmail.com" spellcheck="false"></label>
+      <label>Security <select id="pwSmtpSec"><option value="starttls">STARTTLS (port 587)</option><option value="ssl">SSL/TLS (port 465)</option><option value="none">None (own network only)</option></select></label>
+      <label>Port <input id="pwSmtpPort" type="number" min="1" max="65535" step="1"></label>
+      <label>User name <input id="pwSmtpUser" type="text" autocomplete="off" spellcheck="false"></label>
+      <label>Password <input id="pwSmtpPass" type="password" autocomplete="new-password" spellcheck="false"></label>
+      <label title="Leave empty to send from the user name. Name &lt;address&gt; works too.">Sender (empty: the user name) <input id="pwMailFrom" type="text" placeholder="PrintWarden &lt;you@example.com&gt;" spellcheck="false"></label>
+    </div>
+    <div class="actions">
+      <span id="pwMailState" class="pwmsg"></span>
+      <button type="button" id="pwPassClear" hidden>Remove password</button>
+    </div>
+    <div class="actions">
+      <span class="spacer"></span>
+      <button type="button" id="pwTest" title="Sends a test to Discord, Telegram and email, wherever they are saved">Send test alert</button><span id="pwTestMsg" class="pwmsg"></span>
+    </div>
+    <p style="margin-top:10px">The webhook URL, the bot token and the mail password are never shown again once saved, here or anywhere else; type a new one to replace it. Changing the mail server, port, security or user name removes the saved password, so type it again. Scoring follows Obico's failure detection: the first 30 checks of a print (5 min at 10 s) only learn what the print normally looks like; its thresholds are tuned for 10 s. Detached parts compares the last 2 minutes of snapshots with the 2 minutes before.</p>
   </section>
   <section id="pwRemote" class="sset" hidden>
     <h2>Remote access</h2>
@@ -3581,7 +3613,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) fetc
 // PrintWarden. Per-printer ones sit under each printer's row in the
 // Settings dialog (matched by host); the rest are in their own section.
 // Save writes them to the server before the browser-side list.
-let pwSettings = null, pwOriginal = "", pwHookClear = false;
+let pwSettings = null, pwOriginal = "", pwHookClear = false, pwTgClear = false, pwPassClear = false;
 // Order-free form of a server printer list, to tell whether anything changed
 const pwKey = (list) => JSON.stringify([...list].sort((a, b) => a.host.localeCompare(b.host))
   .map((p) => Object.keys(p).sort().map((k) => [k, p[k]])));
@@ -3731,6 +3763,71 @@ function pwHookShow() {
   $("pwHookState").textContent = pwHookClear ? "Webhook will be removed when you save" : set ? "A webhook is saved" : "No webhook: alerts only go to the printer console";
   $("pwHookClear").hidden = !set;
 }
+// --- Telegram and email alerts. The bot token and the mail password are never sent
+// back by the server (only *_set); they are sent only when replaced or removed.
+const SMTP_PORTS = { starttls: 587, ssl: 465, none: 25 };
+const SMTP_SERVER_KEYS = ["smtp_host", "smtp_port", "smtp_security", "smtp_user"];
+function pwNotifyRead() {
+  return {
+    telegram_chat: $("pwTgChat").value.trim(),
+    email_to: $("pwMailTo").value.trim(),
+    email_from: $("pwMailFrom").value.trim(),
+    smtp_host: $("pwSmtpHost").value.trim(),
+    smtp_port: Number($("pwSmtpPort").value) || 0,
+    smtp_security: $("pwSmtpSec").value,
+    smtp_user: $("pwSmtpUser").value.trim(),
+  };
+}
+const pwNotifySame = (n) => Object.keys(n).every((k) => n[k] === pwSettings.notify[k]);
+function pwTgStateShow() {
+  const set = pwSettings.notify.telegram_token_set && !pwTgClear;
+  const typed = !!$("pwTgToken").value.trim(), chat = !!$("pwTgChat").value.trim();
+  $("pwTgState").className = "pwmsg";
+  $("pwTgState").textContent = pwTgClear ? "The bot will be removed when you save"
+    : !set && !typed ? "No bot: alerts don't go to Telegram"
+    : !chat ? "Add the chat id (Find lists the chats that wrote to the bot)"
+    : set && !typed && $("pwTgChat").value.trim() === pwSettings.notify.telegram_chat ? "A bot is saved: alerts go to this chat"
+    : "Save to send alerts to this chat";
+}
+function pwMailStateShow() {
+  const n = pwSettings.notify, now = pwNotifyRead();
+  const passSet = n.smtp_password_set && !pwPassClear;
+  const serverChanged = SMTP_SERVER_KEYS.some((k) => now[k] !== n[k]);
+  $("pwMailState").className = "pwmsg";
+  $("pwMailState").textContent = pwPassClear ? "The password will be removed when you save"
+    : passSet && serverChanged && !$("pwSmtpPass").value ? "Type the password again: changing the server, port, security or user name removes the saved one"
+    : !now.email_to ? "No addresses: alerts aren't emailed"
+    : pwNotifySame(now) && !$("pwSmtpPass").value ? `Alerts are emailed to ${n.email_to}`
+    : "Save to email alerts to these addresses";
+  if (passSet && serverChanged && !$("pwSmtpPass").value) $("pwMailState").className = "pwmsg bad";
+}
+function pwNotifyShow() {
+  const n = pwSettings.notify;
+  const tgSet = n.telegram_token_set && !pwTgClear;
+  $("pwTgToken").value = "";
+  $("pwTgToken").placeholder = tgSet ? "Saved (hidden). Paste a new token to replace it" : "123456789:AA...";
+  $("pwTgClear").hidden = !tgSet;
+  const passSet = n.smtp_password_set && !pwPassClear;
+  $("pwSmtpPass").value = "";
+  $("pwSmtpPass").placeholder = passSet ? "Saved (hidden). Type a new one to replace it" : "";
+  $("pwPassClear").hidden = !passSet;
+  pwTgStateShow();
+  pwMailStateShow();
+}
+function pwNotifyLoad() {
+  const n = pwSettings.notify;
+  pwTgClear = pwPassClear = false;
+  $("pwTgChat").value = n.telegram_chat || "";
+  $("pwTgPick").hidden = true;
+  $("pwMailTo").value = n.email_to || "";
+  $("pwMailFrom").value = n.email_from || "";
+  $("pwSmtpHost").value = n.smtp_host || "";
+  $("pwSmtpSec").value = n.smtp_security || "starttls";
+  $("pwSmtpPort").value = n.smtp_port || SMTP_PORTS[$("pwSmtpSec").value];
+  $("pwSmtpUser").value = n.smtp_user || "";
+  $("pwTestMsg").textContent = "";
+  pwNotifyShow();
+}
 async function pwLoad() {
   $("pwSaveMsg").textContent = "";
   $("pwFound").innerHTML = "";
@@ -3749,6 +3846,7 @@ async function pwLoad() {
   $("pwConsole").value = pwSettings.notify.console ? "1" : "0";
   $("pwUrl").value = pwSettings.web?.url || "";
   pwHookShow();
+  pwNotifyLoad();
   if (!$("pwSubnet").value) {
     const h = pwSettings.printers.concat(printers).find((p) => /^\d+\.\d+\.\d+\.\d+$/.test(p.host));
     $("pwSubnet").value = h ? h.host.replace(/\.\d+$/, ".0/24") : "192.168.1.0/24";
@@ -3826,11 +3924,54 @@ $("pwFound").addEventListener("click", (e) => {
   b.replaceWith(Object.assign(document.createElement("span"), { textContent: "added below" }));
 });
 $("pwHookClear").addEventListener("click", () => { pwHookClear = true; pwHookShow(); });
+$("pwTgClear").addEventListener("click", () => { pwTgClear = true; pwNotifyShow(); });
+$("pwPassClear").addEventListener("click", () => { pwPassClear = true; pwNotifyShow(); });
+for (const id of ["pwTgToken", "pwTgChat"]) $(id).addEventListener("input", () => pwTgStateShow());
+for (const id of ["pwMailTo", "pwMailFrom", "pwSmtpHost", "pwSmtpPort", "pwSmtpUser", "pwSmtpPass"])
+  $(id).addEventListener("input", () => pwMailStateShow());
+$("pwSmtpSec").addEventListener("change", () => {
+  // The port follows the security setting unless it was set to an unusual one
+  const port = Number($("pwSmtpPort").value);
+  if (!port || Object.values(SMTP_PORTS).includes(port)) $("pwSmtpPort").value = SMTP_PORTS[$("pwSmtpSec").value];
+  pwMailStateShow();
+});
+$("pwTgFind").addEventListener("click", async () => {
+  const token = $("pwTgToken").value.trim();
+  const say = (cls, text) => { $("pwTgState").className = "pwmsg " + cls; $("pwTgState").textContent = text; };
+  say("", "Asking Telegram…");
+  $("pwTgPick").hidden = true;
+  const res = await fetch("api/telegram/chats", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(token ? { token } : {}) }).catch(() => null);
+  const d = res ? await res.json().catch(() => ({})) : {};
+  if (!res?.ok) return say("bad", d.error || "Couldn't ask Telegram");
+  const chats = d.chats || [];
+  const label = (c) => `${c.name || c.id} (${c.type || "chat"}, ${c.id})`;
+  if (!chats.length) return say("bad", "No messages yet: send your bot a message in Telegram (in a group: add the bot, then write there) and press Find again.");
+  if (chats.length === 1) {
+    $("pwTgChat").value = chats[0].id;
+    return say("ok", "Found " + label(chats[0]) + ". Save to send alerts there.");
+  }
+  $("pwTgChats").innerHTML = '<option value="">Pick one…</option>'
+    + chats.map((c) => `<option value="${esc(c.id)}">${esc(label(c))}</option>`).join("");
+  $("pwTgPick").hidden = false;
+  say("", `${chats.length} chats wrote to the bot: pick one`);
+});
+$("pwTgChats").addEventListener("change", (e) => {
+  if (e.target.value) $("pwTgChat").value = e.target.value;
+  pwTgStateShow();
+});
 $("pwTest").addEventListener("click", async () => {
+  const unsaved = !pwNotifySame(pwNotifyRead()) || pwHookClear || pwTgClear || pwPassClear
+    || ["pwWebhook", "pwTgToken", "pwSmtpPass"].some((id) => $(id).value.trim());
+  $("pwTestMsg").className = "pwmsg";
+  if (unsaved) { $("pwTestMsg").className = "pwmsg bad"; $("pwTestMsg").textContent = "Save first: the test uses the saved settings"; return; }
   $("pwTestMsg").textContent = "Sending…";
   const res = await fetch("api/test-notify", { method: "POST" }).catch(() => null);
   const d = res ? await res.json().catch(() => ({})) : {};
-  $("pwTestMsg").textContent = res?.ok ? "Sent" : d.error || "Failed";
+  const names = { discord: "Discord", telegram: "Telegram", email: "Email" };
+  const parts = Object.entries(d.results || {}).map(([k, v]) => `${names[k] || k}: ${v || "sent"}`);
+  $("pwTestMsg").className = "pwmsg " + (res?.ok && d.ok ? "ok" : "bad");
+  $("pwTestMsg").textContent = parts.length ? parts.join(" · ") : d.error || "Failed";
 });
 // --- Storage: the timelapse folder, space, overwrite oldest, video quality ---
 const GBYTES = 1024 ** 3;
@@ -4078,12 +4219,20 @@ async function pwSave() {
     web: { url: $("pwUrl").value.trim().replace(/\/+$/, "") },
     ...pwStoreRead(),
   };
-  // The webhook is only sent when replaced or removed; left out, the server keeps it
+  const notifyFields = pwNotifyRead();
+  Object.assign(next.notify, notifyFields);
+  // Secrets are only sent when replaced or removed; left out, the server keeps them
+  const tgToken = $("pwTgToken").value.trim(), smtpPass = $("pwSmtpPass").value;
   if (hook) next.notify.discord_webhook = hook;
   else if (pwHookClear) next.notify.discord_webhook = "";
+  if (tgToken) next.notify.telegram_token = tgToken;
+  else if (pwTgClear) next.notify.telegram_token = "";
+  if (smtpPass) next.notify.smtp_password = smtpPass;
+  else if (pwPassClear) next.notify.smtp_password = "";
   const same = pwKey(next.printers) === pwOriginal
     && next.detection.interval === pwSettings.detection.interval && next.detection.threads === pwSettings.detection.threads
-    && next.notify.console === pwSettings.notify.console && !("discord_webhook" in next.notify)
+    && next.notify.console === pwSettings.notify.console && pwNotifySame(notifyFields)
+    && !["discord_webhook", "telegram_token", "smtp_password"].some((k) => k in next.notify)
     && next.web.url === (pwSettings.web?.url || "")
     && pwStoreSame({ timelapse: next.timelapse, storage: next.storage, ffmpeg: next.ffmpeg });
   if (same) return true;
@@ -4100,7 +4249,9 @@ async function pwSave() {
     if (!res.ok) throw new Error(d.error || res.status);
     pwSettings = d;
     pwOriginal = pwKey(d.printers);
-    $("pwWebhook").value = "";
+    pwHookClear = pwTgClear = pwPassClear = false;
+    pwHookShow();
+    pwNotifyShow();
     return true;
   } catch (e) {
     $("pwSaveMsg").className = "pwmsg bad";

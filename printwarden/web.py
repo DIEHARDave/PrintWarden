@@ -11,7 +11,7 @@ from importlib import resources
 import aiohttp
 from aiohttp import web
 
-from . import camera, config, faults, plugin, remote, storage, training
+from . import camera, config, faults, notify, plugin, remote, storage, training
 from .detect import VISUALIZATION_THRESH
 from .detect import Snapshot
 from .moonraker import MoonrakerError
@@ -319,11 +319,13 @@ async def flagged(request: web.Request) -> web.Response:
 
 
 def public_settings(cfg) -> dict:
-    """Settings for the page. The Discord webhook URL never goes back to a browser,
-    only whether one is set: anyone who can see the screen could use it. A save that
-    leaves discord_webhook out keeps the saved one; an empty string removes it."""
+    """Settings for the page. The Discord webhook URL, the Telegram bot token and the
+    mail password never go back to a browser, only whether one is set: anyone who can
+    see the screen could use them. A save that leaves one out keeps the saved one; an
+    empty string removes it."""
     data = config.settings_dict(cfg)
-    data["notify"]["discord_webhook_set"] = bool(data["notify"].pop("discord_webhook", ""))
+    for k in config.SECRETS:
+        data["notify"][k + "_set"] = bool(data["notify"].pop(k, ""))
     return data
 
 
@@ -465,14 +467,39 @@ async def scan(request: web.Request) -> web.Response:
 
 
 async def test_notify(request: web.Request) -> web.Response:
+    """Sends a test alert everywhere alerts are set up; says how each one went."""
     sup = request.app["sup"]
-    if not sup.cfg.notify.discord_webhook:
-        return web.json_response({"error": "save a Discord webhook first"}, status=400)
+    if not sup.notifier.channels():
+        return web.json_response({"error": "set up Discord, Telegram or email and save first"},
+                                 status=400)
     det = next((d for d, _ in sup.detectors.values()), None)
     snap = det.snap if det else None
-    await sup.notifier.send(det.mr, "Test from PrintWarden",
-                            "Failure-detection alerts will look like this.", 0x3D8BE8, snap)
-    return web.json_response({"ok": True})
+    results = await sup.notifier.send(det.mr if det else None, "Test from PrintWarden",
+                                      "Failure-detection alerts will look like this.",
+                                      0x3D8BE8, snap)
+    return web.json_response({"ok": not any(results.values()), "results": results})
+
+
+async def telegram_chats(request: web.Request) -> web.Response:
+    """Chats that wrote to the bot lately, for picking the alert chat on the page.
+    Uses the token typed on the page, else the saved one."""
+    storage._guard(request)
+    sup = request.app["sup"]
+    try:
+        data = await request.json()
+    except ValueError:
+        data = {}
+    token = str((data or {}).get("token") or "").strip() or sup.cfg.notify.telegram_token
+    if not token:
+        return web.json_response({"error": "paste the bot token first"}, status=400)
+    if not notify.TOKEN_RE.match(token):
+        return web.json_response({"error": "that doesn't look like a bot token "
+                                           "(123456789:AA... from @BotFather)"}, status=400)
+    try:
+        chats = await notify.telegram_chats(sup.session, token)
+    except ValueError as e:
+        return web.json_response({"error": str(e)}, status=502)
+    return web.json_response({"chats": chats})
 
 
 # LaneTag Link (lanetag-link): NFC tag readers and a spool scale on this
@@ -523,6 +550,7 @@ async def start(sup) -> web.AppRunner:
         web.put("/api/settings", put_settings),
         web.post("/api/scan", scan),
         web.post("/api/test-notify", test_notify),
+        web.post("/api/telegram/chats", telegram_chats),
         web.get("/files", to_files),
         web.get("/files/", files_page),
         web.get("/label", to_label),

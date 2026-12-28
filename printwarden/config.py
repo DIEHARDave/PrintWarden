@@ -9,6 +9,8 @@ from pathlib import Path
 
 import yaml
 
+from . import notify
+
 log = logging.getLogger(__name__)
 
 # Where state lives. The container uses /data, /work and /output; a native
@@ -118,6 +120,19 @@ class NotifyOptions:
     discord_webhook: str = ""
     # Also print the alert in the printer's console (Mainsail/Fluidd) via RESPOND.
     console: bool = True
+    # Telegram: a bot token from @BotFather and the chat the alerts go to
+    # (a chat id, or a public channel's @name).
+    telegram_token: str = ""
+    telegram_chat: str = ""
+    # Email: who gets the alerts (comma-separated), the sender (empty: smtp_user)
+    # and the mail server. smtp_security: starttls (port 587), ssl (465) or none.
+    email_to: str = ""
+    email_from: str = ""
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_security: str = "starttls"
+    smtp_user: str = ""
+    smtp_password: str = ""
 
 
 @dataclass
@@ -288,7 +303,10 @@ def load(path: Path) -> Config:
 
 # --- web-editable settings (printers + detection/notify) ---
 
-EDITABLE = {"detection": ("interval", "threads"), "notify": ("discord_webhook", "console"),
+EDITABLE = {"detection": ("interval", "threads"),
+            "notify": ("discord_webhook", "console", "telegram_token", "telegram_chat",
+                       "email_to", "email_from", "smtp_host", "smtp_port", "smtp_security",
+                       "smtp_user", "smtp_password"),
             "web": ("url",), "ffmpeg": ("crf", "preset"),
             "storage": ("low_space_gb", "overwrite_oldest", "max_gb", "keep_newest")}
 # Top-level Config fields the page edits, sent as the "timelapse" section
@@ -312,6 +330,57 @@ def check_output_dir(cfg: Config, value) -> Path:
     raise ValueError("timelapse folder must be inside " + " or ".join(str(r) for r in cfg.storage_roots())
                      + " (add others under storage: roots: in config.yaml)")
 URL_RE = re.compile(r"^https?://[^\s/?#]+(:\d+)?(/[^\s?#]*)?$")
+
+
+# Never sent back to the page, only whether one is saved (public_settings in web.py)
+SECRETS = ("discord_webhook", "telegram_token", "smtp_password")
+# A saved mail password only goes to the server it was typed in for: changing
+# any of these without typing it again removes it.
+SMTP_PASSWORD_FOR = ("smtp_host", "smtp_port", "smtp_security", "smtp_user")
+
+
+def check_notify(cur: NotifyOptions, updates: dict, loading: bool) -> None:
+    """Validate and tidy the Telegram and email settings in updates (in place)."""
+    for k in ("telegram_token", "telegram_chat", "email_to", "email_from", "smtp_host",
+              "smtp_security", "smtp_user"):
+        if ("notify", k) in updates:
+            updates[("notify", k)] = updates[("notify", k)].strip()
+    if ("notify", "smtp_security") in updates:
+        updates[("notify", "smtp_security")] = updates[("notify", "smtp_security")].lower()
+    get = lambda k: updates.get(("notify", k), getattr(cur, k))   # noqa: E731
+    if get("telegram_token") and not notify.TOKEN_RE.match(get("telegram_token")):
+        raise ValueError("Telegram bot token must look like 123456789:AA... (from @BotFather)")
+    if get("telegram_chat") and not notify.CHAT_RE.match(get("telegram_chat")):
+        raise ValueError("Telegram chat must be a chat id like 123456789 or -1001234567890, "
+                         "or a channel's @name")
+    to = notify.addresses(get("email_to"))
+    bad = [a for a in to if not notify.ADDR_RE.match(a)]
+    if bad:
+        raise ValueError(f"not an email address: {bad[0]}")
+    if len(to) > notify.MAX_RECIPIENTS:
+        raise ValueError(f"at most {notify.MAX_RECIPIENTS} email addresses")
+    if ("notify", "email_to") in updates:
+        updates[("notify", "email_to")] = ", ".join(to)
+    if get("email_from") and not notify.sender_address(get("email_from")):
+        raise ValueError("sender must be an email address, or Name <address>")
+    host = get("smtp_host")
+    if host and not notify.HOST_RE.match(host):
+        raise ValueError("mail server must be a host name or IP address, like smtp.gmail.com")
+    if not 1 <= get("smtp_port") <= 65535:
+        raise ValueError("mail server port must be 1..65535")
+    if get("smtp_security") not in notify.SECURITY:
+        raise ValueError("mail security must be one of " + ", ".join(notify.SECURITY))
+    if any(c in get("smtp_user") for c in "\r\n") or len(get("smtp_user")) > 254:
+        raise ValueError("mail user name can't have line breaks")
+    if to:
+        if not host:
+            raise ValueError("email alerts need a mail server (SMTP)")
+        if not notify.sender_address(get("email_from") or get("smtp_user")):
+            raise ValueError("email alerts need a sender address (or a user name that is one)")
+    if not loading and ("notify", "smtp_password") not in updates and any(
+            ("notify", k) in updates and updates[("notify", k)] != getattr(cur, k)
+            for k in SMTP_PASSWORD_FOR):
+        updates[("notify", "smtp_password")] = ""
 
 
 def server_url(cfg: Config) -> str:
@@ -349,6 +418,7 @@ def apply_settings(cfg: Config, data: dict | None, loading: bool = False) -> Non
     if hook and not re.match(r"^https://(discord\.com|discordapp\.com|ptb\.discord\.com|"
                              r"canary\.discord\.com)/api/webhooks/", hook):
         raise ValueError("Discord webhook must be a https://discord.com/api/webhooks/... URL")
+    check_notify(cfg.notify, updates, loading)
     url = updates.get(("web", "url"), "").strip().rstrip("/")
     if url and not URL_RE.match(url):
         raise ValueError("PrintWarden address must look like http://192.168.1.10:8095")

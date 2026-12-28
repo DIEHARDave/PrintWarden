@@ -62,6 +62,19 @@ detection:
 notify:
   discord_webhook: ""  # https://discord.com/api/webhooks/... ; alerts post the snapshot
   console: true        # also show alerts in the printer console (RESPOND)
+  # Telegram: a bot token from @BotFather and the chat id the alerts go to
+  # (Settings > AI Monitor panel > Find lists the chats that wrote to the bot).
+  telegram_token: ""
+  telegram_chat: ""
+  # Email over SMTP. email_to takes several addresses, comma-separated;
+  # email_from empty = smtp_user. smtp_security: starttls (587), ssl (465) or none.
+  email_to: ""
+  email_from: ""
+  smtp_host: ""        # e.g. smtp.gmail.com (with an app password)
+  smtp_port: 587
+  smtp_security: starttls
+  smtp_user: ""
+  smtp_password: ""
 
 web:
   enabled: true

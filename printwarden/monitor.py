@@ -11,7 +11,7 @@ from pathlib import Path
 
 import aiohttp
 
-from . import detect, faults, motion, training
+from . import detect, faults, motion, notify, training
 from .bedcheck import BedStore
 from .config import Config, Printer, server_url
 from .detect import ESCALATING_FACTOR, Model, Prediction, PredictionStore, Snapshot
@@ -79,10 +79,19 @@ class Notifier:
         self.session = session
         self.log = logging.getLogger("notify")
 
-    async def send(self, mr: Moonraker, title: str, text: str, color: int,
+    def channels(self) -> list[str]:
+        """The alert channels that are set up, besides the printer console."""
+        n = self.cfg.notify
+        return [name for name, on in (("discord", n.discord_webhook),
+                                      ("telegram", n.telegram_token and n.telegram_chat),
+                                      ("email", n.email_to and n.smtp_host)) if on]
+
+    async def send(self, mr: Moonraker | None, title: str, text: str, color: int,
                    snap: Snapshot | None, before: bytes | None = None,
-                   console: bool = True) -> None:
-        if self.cfg.notify.console and console:
+                   console: bool = True) -> dict[str, str]:
+        """Sends the alert everywhere it is set up, all at once. Returns each channel's
+        result: "" when sent, else what went wrong (also logged)."""
+        if self.cfg.notify.console and console and mr is not None:
             msg = f"{title}: {text}".replace('"', "'").replace("\n", " ")
             try:
                 # echo, not error: an error line ("!! ...") during a pause makes HelixScreen open a
@@ -91,9 +100,45 @@ class Notifier:
                 await mr.post("/printer/gcode/script", script=f'RESPOND TYPE=echo MSG="{msg}"')
             except (MoonrakerError, aiohttp.ClientError, asyncio.TimeoutError) as e:
                 self.log.debug("%s: console message failed: %s", mr.printer.name, e)
+        images = []
+        if snap is not None:
+            images.append(("snapshot", snap.jpeg, ""))
+        if before is not None:
+            images.append(("before", before, "A few minutes earlier"))
+        senders = {"discord": lambda: self.discord(title, text, color, snap, before),
+                   "telegram": lambda: self.telegram(title, text, images),
+                   "email": lambda: self.email(title, text, images)}
+        names = self.channels()
+        results = await asyncio.gather(*(senders[name]() for name in names),
+                                       return_exceptions=True)
+        out = {}
+        for name, res in zip(names, results):
+            if isinstance(res, BaseException):
+                res = f"{type(res).__name__}: {res}"
+            if res:
+                self.log.warning("%s alert failed: %s", name.capitalize(), res)
+            out[name] = res
+        return out
+
+    async def telegram(self, title: str, text: str, images: list) -> str:
+        n = self.cfg.notify
+        return await notify.send_telegram(self.session, n.telegram_token, n.telegram_chat,
+                                          title, text, images)
+
+    async def email(self, title: str, text: str, images: list) -> str:
+        n = self.cfg.notify
+        try:
+            msg = notify.build_email(n.email_from or n.smtp_user, notify.addresses(n.email_to),
+                                     title, text, images)
+            await asyncio.to_thread(notify.send_email, n.smtp_host, n.smtp_port,
+                                    n.smtp_security, n.smtp_user, n.smtp_password, msg)
+        except Exception as e:      # smtplib, socket, TLS and header errors alike
+            return notify.email_error(e)
+        return ""
+
+    async def discord(self, title: str, text: str, color: int, snap: Snapshot | None,
+                      before: bytes | None) -> str:
         hook = self.cfg.notify.discord_webhook
-        if not hook:
-            return
         embed = {"title": title, "description": text, "color": color}
         embeds = [embed]
         form = aiohttp.FormData()
@@ -113,10 +158,10 @@ class Notifier:
             async with self.session.post(hook, data=form,
                                          timeout=aiohttp.ClientTimeout(total=30)) as resp:
                 if resp.status >= 300:
-                    self.log.warning("Discord webhook: HTTP %s %s", resp.status,
-                                     (await resp.text())[:200])
+                    return f"HTTP {resp.status} {(await resp.text())[:200]}"
         except (aiohttp.ClientError, asyncio.TimeoutError) as e:
-            self.log.warning("Discord webhook failed: %s", e)
+            return type(e).__name__ if not str(e) else f"{type(e).__name__}: {e}"
+        return ""
 
 
 class Detector:
