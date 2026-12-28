@@ -11,6 +11,8 @@ services:
       - "8095:8095"   # monitor + settings page
     environment:
       TZ: ${TZ:-UTC}
+      # PUID: 1000          # owner of the files in /data, /work, /output
+      # PGID: 1000          # (Unraid and some NAS systems: 99 / 100)
     volumes:
       - ./config:/config:ro   # optional config.yaml; printers can be added on the page
       - work:/work

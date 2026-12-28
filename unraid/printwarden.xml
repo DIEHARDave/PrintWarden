@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>PrintWarden</Name>
+  <Repository>ghcr.io/diehardave/printwarden:latest</Repository>
+  <Registry>https://github.com/DIEHARDave/PrintWarden/pkgs/container/printwarden</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/DIEHARDave/PrintWarden/issues</Support>
+  <Project>https://github.com/DIEHARDave/PrintWarden</Project>
+  <Overview>Watches all your Klipper/Moonraker printers from one web page (camera, screen, progress, spools), renders their timelapses off the printer, and looks for failed prints with AI (spaghetti, moved parts, empty-bed check). Add printers on the page under Settings. Nothing is installed on the printers.</Overview>
+  <Category>Tools: HomeAutomation:</Category>
+  <WebUI>http://[IP]:[PORT:8095]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/DIEHARDave/PrintWarden/main/unraid/printwarden.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/DIEHARDave/PrintWarden/main/docs/logo/icon-512.png</Icon>
+  <ExtraParams/>
+  <PostArgs/>
+  <Requires>Your printers' Moonraker port (7125) must be reachable from Unraid. The AI model downloads on first start.</Requires>
+  <Config Name="WebUI port" Target="8095" Default="8095" Mode="tcp" Description="Port of the PrintWarden page." Type="Port" Display="always" Required="true" Mask="false">8095</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/printwarden/data" Mode="rw" Description="Settings, printers, detection models and flagged frames." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/printwarden/data</Config>
+  <Config Name="Timelapses" Target="/output" Default="/mnt/user/appdata/printwarden/output" Mode="rw" Description="Rendered timelapse videos. Point this at a share (for example /mnt/user/timelapses) to keep them out of appdata." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/printwarden/output</Config>
+  <Config Name="Work" Target="/work" Default="/mnt/user/appdata/printwarden/work" Mode="rw" Description="Frames waiting to be rendered (temporary)." Type="Path" Display="advanced" Required="true" Mask="false">/mnt/user/appdata/printwarden/work</Config>
+  <Config Name="Config" Target="/config" Default="/mnt/user/appdata/printwarden/config" Mode="ro" Description="Optional config.yaml (printers in a file instead of the page). Leave empty to use the page only." Type="Path" Display="advanced" Required="false" Mask="false">/mnt/user/appdata/printwarden/config</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Description="User ID that owns PrintWarden's files (99 = nobody)." Type="Variable" Display="advanced" Required="true" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Description="Group ID that owns PrintWarden's files (100 = users)." Type="Variable" Display="advanced" Required="true" Mask="false">100</Config>
+</Container>

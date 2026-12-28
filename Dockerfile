@@ -15,12 +15,16 @@ COPY requirements.txt lanetag_link*.whl* /tmp/
 RUN if [ -n "$LANETAG_LINK" ]; then pip install --no-cache-dir "$LANETAG_LINK"; fi && rm -f /tmp/lanetag_link* /tmp/requirements.txt
 COPY printwarden ./printwarden
 
+# Runs as PUID:PGID (default 1000:1000, Unraid 99:100): docker-entrypoint.sh
+# sets the owner of /data, /work and /output, then drops root.
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN useradd --uid 1000 --create-home app \
+    && chmod 777 /home/app \
+    && chmod 755 /usr/local/bin/docker-entrypoint.sh \
     && mkdir -p /config /work /data /output \
     && chown app:app /work /data /output
-USER app
 
 EXPOSE 8095
-ENV PYTHONUNBUFFERED=1 PRINTWARDEN_CONFIG=/config/config.yaml
-ENTRYPOINT ["python", "-m", "printwarden"]
+ENV PYTHONUNBUFFERED=1 PRINTWARDEN_CONFIG=/config/config.yaml PUID=1000 PGID=1000
+ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["serve"]

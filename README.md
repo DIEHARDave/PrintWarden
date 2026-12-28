@@ -66,6 +66,17 @@ docker compose logs -f
 - **Update:** `docker compose pull && docker compose up -d`. Pin a version with `image: ghcr.io/diehardave/printwarden:0.2.0`.
 - **Build from source:** `docker compose up -d --build`.
 - **From anywhere:** add `docker-compose.tailscale.yml`, see [Remote access](#remote-access-tailscale).
+- **File owner:** the container runs as user 1000:1000. Set `PUID` and `PGID` under `environment:` for another owner of the files in `/data`, `/work` and `/output` (it changes their owner at start).
+
+### On Unraid
+
+Docker tab > **Add Container**, then paste this into **Template**:
+
+```
+https://raw.githubusercontent.com/DIEHARDave/PrintWarden/main/unraid/printwarden.xml
+```
+
+It uses the same image, keeps settings in `/mnt/user/appdata/printwarden/` and runs as `nobody:users` (`PUID` 99, `PGID` 100). Point **Timelapses** at a share (e.g. `/mnt/user/timelapses`) to keep videos out of appdata. Open it with **WebUI** on the container's menu, then add printers under **Settings**.
 
 ### Requirements
 
