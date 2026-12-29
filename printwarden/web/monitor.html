@@ -207,7 +207,7 @@
   .rcol .rtools { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; flex: none; cursor: default; }
   .rcol .rtools:empty { display: none; }
   /* AI Monitor: title and status on the first line, the chips on their own (more if needed) */
-  .rw[data-row="ai"] > .rcol { height: auto; flex-wrap: wrap; row-gap: 3px; }
+  .rw[data-row="ai"] > .rcol { height: auto; flex-wrap: wrap; row-gap: 3px; align-content: flex-start; }
   .rw[data-row="ai"] > .rcol .rtools { flex: 1 0 100%; min-width: 0; margin-left: 0; }
   .rw[data-row="ai"] .wchips { flex-wrap: wrap; }
   .rw > .rcol:hover .rtxt, .rw > .rcol:hover .rarr { color: var(--accent); }
@@ -1708,11 +1708,15 @@ function equalizeRows() {
   requestAnimationFrame(() => {
     eqQueued = false;
     for (const r of ALL_ROWS) {
-      // Open rows level their content; a folded Spools row levels its lane list
-      const bodies = [...document.querySelectorAll(`.tile:not(.hidden) > .rw[data-row="${r}"]:not(.collapsed) > .rbody, .tile:not(.hidden) > .rw.collapsed[data-row="${r}"] > .scompact`)];
-      bodies.forEach((b) => { b.style.minHeight = ""; });
-      const max = Math.max(0, ...bodies.map((b) => b.offsetHeight));
-      bodies.forEach((b) => { b.style.minHeight = max ? max + "px" : ""; });
+      const row = `.tile:not(.hidden) > .rw[data-row="${r}"]`;
+      // Headers too: the AI Monitor chips take no line, one or two. Open rows
+      // level their content; a folded Spools row levels its lane list.
+      for (const part of [`${row} > .rcol`, `${row}:not(.collapsed) > .rbody, ${row}.collapsed > .scompact`]) {
+        const els = [...document.querySelectorAll(part)];
+        els.forEach((b) => { b.style.minHeight = ""; });
+        const max = Math.max(0, ...els.map((b) => b.getBoundingClientRect().height));
+        els.forEach((b) => { b.style.minHeight = max ? max + "px" : ""; });
+      }
     }
   });
 }
@@ -2083,7 +2087,7 @@ function buildGrid() {
     if (isWebrtc(p.stream)) makeWebrtc(t);
     // Watch what is inside each row, not the row itself: the row is held at the
     // tallest copy's height, so content shrinking (Activity closed) would go unseen
-    el.querySelectorAll(".rbody > *").forEach((c) => rowObserver.observe(c));
+    el.querySelectorAll(".rbody > *, .rcol > .rtools").forEach((c) => rowObserver.observe(c));
     el.querySelectorAll(".rw").forEach((w) => {
       w.classList.toggle("collapsed", view.collapsed.includes(w.dataset.row));
       w.querySelector(".rcol").addEventListener("click", (e) => { if (!e.target.closest(".rtools")) toggleCollapse(w.dataset.row); });
