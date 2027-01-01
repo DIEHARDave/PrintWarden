@@ -10,6 +10,8 @@
 #   TS_LOGIN_SERVER another control server (Headscale)
 #   TS_HOSTNAME     this machine's name in Tailscale
 #   TS_RESET=1      sign in with only the options given here
+#   TS_PORT         UDP port tailscaled listens on (default 41641), so a
+#                   router can forward it for direct connections
 #   KEEP_ROUTES     routes this machine advertised before, comma separated
 set -u
 umask 022
@@ -33,7 +35,7 @@ if [ "${START_DAEMON:-0}" = 1 ]; then
   rm -f "$SOCK"
   # Userspace networking: no extra rights or /dev/net/tun, and printers see
   # the connections come from this server.
-  tailscaled --tun=userspace-networking --statedir=/var/lib/tailscale --socket="$SOCK" &
+  tailscaled --tun=userspace-networking --statedir=/var/lib/tailscale --socket="$SOCK" --port="${TS_PORT:-41641}" &
   DAEMON=$!
 fi
 trap '[ -n "$UP" ] && kill "$UP" 2>/dev/null; [ -n "$DAEMON" ] && kill "$DAEMON" 2>/dev/null; exit 0' TERM INT

@@ -22,6 +22,13 @@ services:
       TS_HOSTNAME: ${TS_HOSTNAME:-printwarden}
       TS_AUTHKEY: ${TS_AUTHKEY:-}             # optional: sign in without the link on the page
       TS_LOGIN_SERVER: ${TS_LOGIN_SERVER:-}   # optional: your own Headscale server
+      TS_PORT: ${TS_PORT:-41641}
+    # Tailscale's own UDP port on this computer. Without it, devices away from
+    # home may only reach PrintWarden through a Tailscale relay (slow). With a
+    # router that changes ports (strict NAT), also forward this UDP port to this
+    # computer there.
+    ports:
+      - "${TS_PORT:-41641}:${TS_PORT:-41641}/udp"
     volumes:
       - ./printwarden/remote-agent.sh:/remote-agent.sh:ro
       - tailscale:/var/lib/tailscale          # the sign-in; keep it private

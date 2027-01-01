@@ -372,6 +372,7 @@ use the addresses is up to your Tailscale access rules.
 - **Use IP addresses** for the printers: names such as `t1.local` can't be looked up from away.
 - **The same network at both ends:** if the place you are at also uses, say, `192.168.1.x`, some addresses can clash.
 - **Cameras** come through the PrintWarden server as light H.264 video while you are away, see [The page](#the-page).
+- **Slow or dropping away from home?** Tailscale may be going through one of its relays: `tailscale ping <your phone>` on the server says `via DERP`. A router that changes ports for every destination (strict NAT) causes that. Docker publishes Tailscale's UDP port 41641 (`TS_PORT` in `.env` changes it); forward that UDP port on your router to the PrintWarden computer, and where the router allows it, keep the port unchanged for its outgoing traffic too (a static source NAT), so both ends can connect directly.
 - **At home**, turn Tailscale off on the phone if cameras feel slow; otherwise its traffic to the printers takes a detour through the server.
 - **Without the page:** `TS_AUTHKEY` in `.env` signs the container in with an auth key; `TS_LOGIN_SERVER` uses your own Headscale server.
 
