@@ -165,6 +165,18 @@ main iframe.under-phone { top: 52px; height: calc(100% - 52px); }
   #phoneBar .ph-msg { flex-basis: 100%; white-space: normal; line-height: 1.3; max-height: 2.6em; }
   main iframe.under-phone { top: 78px; height: calc(100% - 78px); }
 }
+/* LaneTag on an Android phone, on its own */
+#phoneView { position: absolute; inset: 0; box-sizing: border-box; overflow-y: auto; padding: 20px 16px 40px; }
+#phoneView pre { margin: 4px 0; padding: 6px 8px; background: #101216; border-radius: 6px; font-size: 12px; overflow-x: auto; }
+#phoneView .row { flex-wrap: wrap; } #phoneView button, #phoneView select, #phoneView input { min-height: 38px; }
+#phoneView button.on { background: #1f4f86; border-color: #2d6bb3; }
+.ph-card { margin: 10px 0; padding: 10px 12px; background: var(--panel2); border-radius: 6px; overflow-wrap: anywhere; }
+.ph-head { display: flex; align-items: center; gap: 8px; }
+.ph-dot { display: inline-block; flex: none; width: 14px; height: 14px; margin-right: 6px; border-radius: 50%; border: 1px solid var(--dim); vertical-align: -2px; }
+.ph-slots { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.ph-bad { color: #ff8a80; }
+#phQ { width: 100%; box-sizing: border-box; margin: 8px 0; }
+#phList { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; } #phList button { text-align: left; flex: none; }
 .ws-strip { flex: none; padding: 3px 16px; font-size: 11px; color: var(--dim); background: #101216; border-top: 1px solid #2a2f39; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ws-strip a { color: var(--dim); } .ws-strip a:hover { color: var(--accent); }
 .small { font-size: 12px; color: var(--dim); }
@@ -549,7 +561,6 @@ async function linkConnect() {
       clearInterval(pairing);
       if (p.state === "allowed") {
         store(LINK_KEY, { url: c.url, token: p.token }); $("linkPair").hidden = true; linkShare();
-        if (phonePairing) { phonePairing = false; closeSettings(false); }
         if ((document.querySelector("#toolNav a.active") || {}).dataset?.id === "lanetag") show("lanetag");
       }
       else $("linkPair").innerHTML = `<p class="small">Not connected: ${p.state === "denied" ? "denied on LaneTag Link's page" : "the request ran out; press Connect again"}.</p>`;
@@ -794,65 +805,705 @@ $("btnPwFind").onclick = async () => {
   st.textContent = found ? "✓ Found PrintWarden." : "No PrintWarden (0.11 or newer) found on " + nets.map((n) => n + ".0/24").join(", ") + ".";
 };
 
-// --- An Android phone as the reader (Web NFC) -------------------------------
-// Chrome on Android, on an https page (Pegboard Online), at the top level: a
-// page inside a frame can't use NFC, so this lives here and not on Link's
-// page. A tag read here goes to Link (POST /api/phone/scan) and from there
-// to the printer and Spoolman like a USB reader's scan; writing puts the
-// OpenSpool record Link builds for a Spoolman spool on the tag.
+// --- LaneTag on an Android phone (Web NFC) ----------------------------------
+// Chrome on Android, on an https page (this site), at the top level: a page
+// inside a frame can't use NFC, so this lives here and not on Link's page.
+// Two ways:
+// - On its own (the default): this page does what LaneTag Link does. A tag
+//   goes straight to the printer's LaneTag for Klipper (its network reader API,
+//   lanetag-klipper docs/remote-api.md) and is looked up in Spoolman. The
+//   printers' Moonraker must allow this page (cors_domains).
+// - Through LaneTag Link, when it is connected and chosen: a tag goes to Link
+//   (POST /api/phone/scan) like a USB reader's scan.
 const PHONE_NFC = "NDEFReader" in window && window.isSecureContext && window.top === window;
 const ANDROID = /Android/i.test(navigator.userAgent);
 const PHONE_SITE = "https://projects.die-hard.net/tools/pegboard/";
 // This browser is used as the reader: PrintWarden's own page (http) can't use
 // NFC, so Pegboard must not switch over to it by itself any more.
 const PHONE_KEY = "pegboard.phoneNfc";
-const phoneMode = () => PHONE_NFC && load(PHONE_KEY, false) === true;
-let phoneSetup = false;  // "Use this phone's NFC" was tapped: go on to Connect once Link is found
-let phonePairing = false;  // ...and close Settings… again once it is connected
-let phoneLink = "";      // Link's address, handed over by PrintWarden's page
-// From an http page: the same tab on the https site. The address goes in the
-// hash, which the browser doesn't send to the site; there it only fills in the form.
-const phoneSiteUrl = () => PHONE_SITE + "#lanetag" + (linkLocal() ? "" : "?phone=" + encodeURIComponent(linkConf().url));
+const phoneMode = () => PHONE_NFC && (load(PHONE_KEY, false) === true || !!($("phoneView") && !$("phoneView").hidden));
+// "phone" (on its own) or "link"; not chosen yet: Link only when it is connected
+const PHONE_WAY = "pegboard.phoneWay";
+const phoneWay = () => load(PHONE_WAY, "") || (linkConf().token ? "link" : "phone");
+function phoneSetWay(way) { phoneStop(); store(PHONE_WAY, way); show("lanetag"); }
+
+// From an http page: the same tab on the https site. The printers and Spoolman
+// known here go along in the hash, which the browser doesn't send to the site;
+// there they are only offered, and added once the user says so.
+let pwHosts = [];        // PrintWarden's own printers, on its server's page
+function phoneSiteUrl() {
+  const list = new Map();
+  for (const p of [...printers, ...pwHosts]) { const u = wsNorm(p.url); if (!list.has(u)) list.set(u, p.name || ""); }
+  const give = { p: [...list].slice(0, 40).map(([u, n]) => [n, u]), s: localStorage.getItem(WS_SPOOLMAN) || "" };
+  return PHONE_SITE + "#lanetag" + (give.p.length || give.s ? "?phone=" + encodeURIComponent(JSON.stringify(give)) : "");
+}
+let phoneGiven = null;   // {printers, spoolman} handed over, waiting for the user's yes
 function phoneArrive() {
   const m = location.hash.match(/^#lanetag\?phone=(.*)$/);
   if (!m) return;
   history.replaceState(null, "", "#lanetag");
   if (!PHONE_NFC) return;
   store(PHONE_KEY, true);
-  try { const u = new URL(decodeURIComponent(m[1])); if (u.protocol === "http:") phoneLink = u.host + u.pathname.replace(/\/+$/, ""); } catch (e) {}
+  try {
+    const g = JSON.parse(decodeURIComponent(m[1]));
+    const ok = (u) => { try { return /^https?:$/.test(new URL(u).protocol); } catch (e) { return false; } };
+    const have = new Set(printers.map((p) => wsNorm(p.url)));
+    const add = (Array.isArray(g.p) ? g.p : []).slice(0, 40).filter((x) => Array.isArray(x) && ok(x[1]))
+      .map((x) => ({ name: String(x[0] || "").slice(0, 60), url: wsNorm(x[1]) })).filter((p) => !have.has(p.url));
+    const sm = typeof g.s === "string" && ok(g.s) && !localStorage.getItem(WS_SPOOLMAN) ? g.s : "";
+    if (add.length || sm) phoneGiven = { printers: add, spoolman: sm };
+  } catch (e) {}
 }
-// The setup panel's button: find Link, then Connect; the scan bar follows
-async function phoneUse() {
-  store(PHONE_KEY, true); phoneSetup = true;
-  $("ltPhone").disabled = true;
-  const st = await linkState();
-  if (!$("ltPhone")) return;
-  $("ltPhone").disabled = false;
-  if (st === "paired") { phoneSetup = false; show("lanetag"); return; }
-  if (st === "found") { phoneSetup = false; phonePairing = true; openSettings("apps", linkConnect); return; }
-  const box = $("ltScanBox");
-  scanLinks(box, $("ltScan"));
-  if (phoneLink) { box.querySelector(".ls-addr").value = phoneLink; box.querySelector(".ls-out").innerHTML = '<p class="small">This is the address PrintWarden\'s page gave: tap <b>Use</b> if it is yours.</p>'; }
-  else if (linkNets().length) box.querySelector(".ls-go").click();
-  else box.querySelector(".ls-out").innerHTML = '<p class="small">Check the network above and tap <b>Search</b>, or type LaneTag Link\'s address.</p>';
-  box.scrollIntoView({ block: "nearest" });
+
+// >>> lanetag-core: tags and spools, without the page (tests/test_phone_core.py
+// runs this part in Node). The same results as LaneTag for Klipper's decoders
+// and tag writer (python/lanetag), for the formats a phone can read.
+const LT = (() => {
+  const utf8 = (b) => new TextDecoder("utf-8").decode(b);
+  const enc = (s) => new TextEncoder().encode(s);
+  const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase();
+  const int = (v) => { if (v === null || v === undefined || v === "" || typeof v === "object") return null; const n = Number(v); return Number.isFinite(n) ? Math.trunc(n) : null; };
+  const num = (v, d) => { if (v === null || v === undefined || v === "" || typeof v === "object") return d; const n = Number(v); return Number.isFinite(n) ? n : d; };
+  // The tag's serial number as its UID. Android gives an ISO 15693 tag's last
+  // byte first; readers and Spoolman have it as printed (E0 04 ...).
+  function uid(serial) {
+    const h = String(serial || "").replace(/[^0-9a-f]/gi, "").toUpperCase();
+    if (h.length === 16 && h.endsWith("E0") && !h.startsWith("E0")) return h.match(/../g).reverse().join("");
+    return h;
+  }
+  const normUid = (u) => { const t = String(u || "").replace(/[: -]/g, "").toUpperCase(); return /^[0-9A-F]+$/.test(t) ? t : ""; };
+  function color(v) {
+    if (v === null || v === undefined) return null;
+    if (typeof v === "number") return (v & 0xFFFFFF).toString(16).padStart(6, "0").toUpperCase();
+    let t = String(v).trim().replace(/^#+/, "").toUpperCase();
+    if (t.length === 3) t = [...t].map((c) => c + c).join("");
+    if (t.length === 8) t = t.slice(0, 6);
+    return /^[0-9A-F]{6}$/.test(t) ? t : null;
+  }
+  const ALIASES = { "PLA+": "PLA", "PLA PLUS": "PLA", "PLA-PLUS": "PLA", "PLA-S": "PLA", "PETG+": "PETG", "PET-G": "PETG", "ABS+": "ABS", "ABS-S": "ABS",
+    "NYLON": "PA", "PA-S": "PA", "TPU-AMS": "TPU", "TPU 95A": "TPU", "COPE": "CPE", "PCTG+": "PCTG" };
+  function material(text, mods) {
+    mods = [...(mods || [])];
+    const t = String(text || "").trim().toUpperCase();
+    if (!t) return [null, mods];
+    if (ALIASES[t]) return [ALIASES[t], mods];
+    const words = t.split(/[\s_]+/).filter(Boolean);
+    let base = words[0];
+    for (const w of words.slice(1)) {
+      if (w === "CF" || w === "GF") base += "-" + w;
+      else mods.push(/^\p{L}+$/u.test(w) && w.length > 2 ? w[0] + w.slice(1).toLowerCase() : w);
+    }
+    if (base.endsWith("+")) { base = base.slice(0, -1); mods.push("+"); }
+    return [ALIASES[base] || base, mods];
+  }
+  const BED = { "PLA": 55, "PLA-CF": 60, "PETG": 70, "PETG-CF": 70, "ABS": 95, "ASA": 95, "TPU": 38, "PA": 110, "PA-CF": 110, "PC": 100, "PCTG": 80, "PVA": 45, "HIPS": 100, "PP": 90, "BVOH": 60 };
+  function filament(format, f, defaults) {
+    const out = { format, modifiers: [], alpha: 255, ...f };
+    out.color = color(out.color);
+    out.extra_colors = (out.extra_colors || []).map(color).filter(Boolean);
+    if (defaults && BED[out.material]) out.bed_temp = out.bed_temp || BED[out.material];
+    for (const k of Object.keys(out)) if (out[k] === null || out[k] === undefined || out[k] === "" || (Array.isArray(out[k]) && !out[k].length)) delete out[k];
+    return out;
+  }
+  function title(f) {
+    let t = [f.brand, f.material, ...(f.modifiers || [])].filter(Boolean).join(" ");
+    if (f.name && !t.toLowerCase().includes(String(f.name).toLowerCase())) t = (t + " " + f.name).trim();
+    return t || f.format;
+  }
+  const even = (x) => { const r = Math.round(x); return Math.abs(x % 1) === 0.5 && r % 2 ? r - 1 : r; };
+  const nozzle = (f) => (f.nozzle_min && f.nozzle_max ? even((f.nozzle_min + f.nozzle_max) / 2) : Math.trunc(f.nozzle_max || f.nozzle_min || 0)) || null;
+
+  // CBOR (RFC 8949), what OpenPrintTag uses: maps become Map
+  function cbor(d, at) {
+    const BREAK = {};
+    const need = (n) => { if (at + n > d.length) throw new Error("truncated"); };
+    const view = new DataView(d.buffer, d.byteOffset, d.byteLength);
+    const arg = (info) => {
+      if (info < 24) return info;
+      const n = { 24: 1, 25: 2, 26: 4, 27: 8 }[info];
+      if (!n) throw new Error("bad CBOR");
+      need(n); let v = 0;
+      for (let i = 0; i < n; i++) v = v * 256 + d[at++];
+      return v;
+    };
+    const join = (parts) => { const o = new Uint8Array(parts.reduce((a, b) => a + b.length, 0)); let i = 0; for (const p of parts) { o.set(p, i); i += p.length; } return o; };
+    function item(depth) {
+      if (depth > 16) throw new Error("too deep");
+      need(1);
+      const b = d[at++], major = b >> 5, info = b & 31;
+      if (major === 7) {
+        if (info === 31) return BREAK;
+        if (info === 25) { need(2); const h = view.getUint16(at); at += 2; const s = h & 0x8000 ? -1 : 1, e = (h >> 10) & 31, f = h & 1023;
+          return e === 0 ? s * f * 2 ** -24 : e === 31 ? (f ? NaN : s * Infinity) : s * (1 + f / 1024) * 2 ** (e - 15); }
+        if (info === 26) { need(4); at += 4; return view.getFloat32(at - 4); }
+        if (info === 27) { need(8); at += 8; return view.getFloat64(at - 8); }
+        return { 20: false, 21: true }[arg(info)] ?? null;
+      }
+      const open = info === 31;
+      if (open && (major < 2 || major > 5)) throw new Error("bad CBOR");
+      const n = open ? Infinity : arg(info);
+      if (major === 0) return n;
+      if (major === 1) return -1 - n;
+      if (major === 2 || major === 3) {
+        let raw;
+        if (open) { const parts = []; for (;;) { const c = item(depth + 1); if (c === BREAK) break; parts.push(typeof c === "string" ? enc(c) : c); } raw = join(parts); }
+        else { need(n); raw = d.slice(at, at + n); at += n; }
+        return major === 2 ? raw : utf8(raw);
+      }
+      if (major === 4) { const a = []; for (let i = 0; i < n; i++) { const v = item(depth + 1); if (v === BREAK) { if (open) break; throw new Error("bad CBOR"); } a.push(v); } return a; }
+      if (major === 5) { const m = new Map(); for (let i = 0; i < n; i++) { const k = item(depth + 1); if (k === BREAK) { if (open) break; throw new Error("bad CBOR"); } const v = item(depth + 1); if (v === BREAK) throw new Error("bad CBOR"); m.set(k, v); } return m; }
+      return item(depth + 1);  // a tagged item: its content
+    }
+    const v = item(0);
+    if (v === BREAK) throw new Error("bad CBOR");
+    return [v, at];
+  }
+  const OPT = "PLA PETG TPU ABS ASA PC PCTG PP PA6 PA11 PA12 PA66 CPE TPE HIPS PHA PET PEI PBT PVB PVA PEKK PEEK BVOH TPC PPS PPSU PVC PEBA PVDF PPA PCL PES PMMA POM PPE PS PSU TPI SBS OBC EVA PA612".split(" ");
+
+  // rec: a Web NFC record {recordType, mediaType, encoding, lang, id, data: Uint8Array}
+  const mime = (r) => (r.recordType === "mime" ? String(r.mediaType || "").split(";")[0].trim().toLowerCase() : "");
+  const isUri = (r) => r.recordType === "url" || r.recordType === "absolute-url";
+  function text(r) { try { return new TextDecoder(r.recordType === "text" && r.encoding ? r.encoding : "utf-8").decode(r.data); } catch (e) { return utf8(r.data); } }
+  const json = (r) => { try { const v = JSON.parse(text(r)); return v && typeof v === "object" && !Array.isArray(v) ? v : null; } catch (e) { return null; } };
+
+  function spoolmanRef(recs) {
+    let spool = null, fil = null;
+    for (const r of recs) {
+      if (r.recordType === "text") for (const line of text(r).split(/\r?\n/)) {
+        const m = line.match(/^\s*(SPOOL|FILAMENT)\s*:\s*(\d+)\s*$/i);
+        if (m) { if (m[1].toUpperCase() === "SPOOL") spool = Number(m[2]); else fil = Number(m[2]); }
+      } else if (isUri(r)) {
+        const u = utf8(r.data);
+        let m = u.match(/(?:web\+spoolman:s-|\/spool\/show\/)(\d+)/i); if (m) spool = Number(m[1]);
+        m = u.match(/(?:web\+spoolman:f-|\/filament\/show\/)(\d+)/i); if (m) fil = Number(m[1]);
+      }
+    }
+    return spool === null && fil === null ? null : filament("Spoolman", { spool_id: spool, filament_id: fil });
+  }
+  function openPrintTag(recs) {
+    for (const r of recs) {
+      if (mime(r) !== "application/vnd.openprinttag") continue;
+      let main, aux = new Map();
+      try {
+        const [meta, end] = cbor(r.data, 0);
+        if (!(meta instanceof Map)) continue;
+        [main] = cbor(r.data, meta.get(0) ?? end);
+        if (meta.has(2)) try { [aux] = cbor(r.data, meta.get(2)); } catch (e) {}
+      } catch (e) { continue; }
+      if (!(main instanceof Map)) continue;
+      if (!(aux instanceof Map)) aux = new Map();
+      const rgb = (v) => (v instanceof Uint8Array && v.length >= 3 ? hex(v.slice(0, 3)) : null);
+      const [mat, mods] = material(main.get(52) || OPT[main.get(9)]);
+      let weight = main.get(17) || main.get(16);
+      if (weight && typeof aux.get(0) === "number") weight = Math.max(0, weight - aux.get(0));
+      const c = main.get(19), inst = main.get(0);
+      return filament("OpenPrintTag", { material: mat, modifiers: mods, brand: main.get(11), name: main.get(10), color: rgb(c),
+        alpha: c instanceof Uint8Array && c.length > 3 ? c[3] : 255, extra_colors: [20, 21, 22, 23, 24].map((k) => rgb(main.get(k))).filter(Boolean),
+        diameter: main.get(30) || 1.75, weight: weight ? Math.trunc(weight) : null, nozzle_min: main.get(34), nozzle_max: main.get(35),
+        bed_temp: main.get(38) || main.get(37), external_id: inst instanceof Uint8Array ? hex(inst).toLowerCase() : main.get(5),
+        spool_id: aux.get(2) === "spoolman" ? int(aux.get(65400)) : null }, true);
+    }
+    return null;
+  }
+  function openTag3d(recs) {
+    for (const r of recs) {
+      const d = r.data;
+      if (mime(r) !== "application/opentag3d" || d.length < 2) continue;
+      const at = (a, n = 1) => { let v = 0; for (let i = 0; i < n; i++) v = v * 256 + (d[a + i] || 0); return v; };
+      const str = (a, n) => { const b = d.slice(a, a + n), z = b.indexOf(0); return utf8(z < 0 ? b : b.slice(0, z)).trim(); };
+      const rgb = (a) => hex(Uint8Array.from([0, 1, 2], (i) => d[a + i] || 0));
+      const version = at(0, 2);
+      if (version >= 2000) {
+        const [mat, mods] = material(str(0x02, 5), str(0x07, 5) ? [str(0x07, 5)] : []);
+        return filament("OpenTag3D", { material: mat, modifiers: mods, brand: str(0x0C, 16), name: str(0x1C, 32), color: rgb(0x3C), alpha: at(0x3F),
+          extra_colors: [0x40, 0x44, 0x48].filter((a) => at(a, 4)).map(rgb), diameter: at(0x8C, 2) / 1000 || 1.75, weight: at(0x9E, 2) || null,
+          nozzle_min: (at(0x91) || at(0x90)) * 5 || null, nozzle_max: (at(0x92) || at(0x90)) * 5 || null, bed_temp: at(0x94) * 5 || null,
+          external_id: str(0x4C, 32) || str(0x6C, 16) });
+      }
+      if (version >= 12 && d.length >= 0x64) {
+        const [mat, mods] = material(str(0x02, 5), str(0x07, 5) ? [str(0x07, 5)] : []);
+        return filament("OpenTag3D", { material: mat, modifiers: mods, brand: str(0x1B, 16), name: str(0x2B, 32), color: rgb(0x4B), alpha: at(0x4E),
+          diameter: at(0x5C, 2) / 1000 || 1.75, weight: at(0x5E, 2) || null, nozzle_max: at(0x60) * 5 || null, bed_temp: at(0x61) * 5 || null });
+      }
+    }
+    return null;
+  }
+  function openSpool(recs) {
+    for (const r of recs) {
+      if (mime(r) !== "application/json") continue;
+      const d = json(r);
+      if (!d || String(d.protocol || "").toLowerCase() !== "openspool") continue;
+      const [mat, mods] = material(d.type || "PLA", d.subtype ? [d.subtype] : []);
+      let alpha = typeof d.alpha === "string" ? (/^[0-9a-f]+$/i.test(d.alpha) ? parseInt(d.alpha, 16) : null) : int(d.alpha);
+      alpha = alpha === null ? 255 : Math.max(0, Math.min(255, alpha));
+      return filament("OpenSpool", { material: mat, modifiers: mods, brand: d.brand, color: d.color_hex, alpha,
+        extra_colors: Array.isArray(d.additional_color_hexes) ? d.additional_color_hexes : [], diameter: num(d.diameter, 1.75), weight: int(d.weight),
+        nozzle_min: int(d.min_temp), nozzle_max: int(d.max_temp), bed_temp: int(d.bed_max_temp) || int(d.bed_min_temp), spool_id: int(d.spool_id) }, true);
+    }
+    return null;
+  }
+  function spoolEase(recs) {
+    for (const r of recs) {
+      if (!isUri(r)) continue;
+      let u; try { u = new URL(utf8(r.data)); } catch (e) { continue; }
+      if (u.host.toLowerCase() !== "tag.spoolease.io" || !u.pathname.startsWith("/S1")) continue;
+      const g = (k) => u.searchParams.get(k) || null;
+      const [mat, mods] = material(g("M") || "PLA", g("MS") ? [g("MS")] : []);
+      const cs = (g("CC") || "FFFFFFFF").split(";").map((c) => c.trim().replace(/^#/, "")).filter(Boolean);
+      return filament("SpoolEase", { material: mat, modifiers: mods, brand: g("B"), color: cs[0], alpha: cs[0] && cs[0].length === 8 ? parseInt(cs[0].slice(6), 16) : 255,
+        extra_colors: cs.slice(1, 5), weight: int(g("WL")), nozzle_min: int(g("NN")), nozzle_max: int(g("NX")) }, true);
+    }
+    return null;
+  }
+  function plain(recs) {
+    for (const r of recs) {
+      if (!(r.recordType === "text" || ["text/plain", "application/json"].includes(mime(r)))) continue;
+      const t = text(r).trim();
+      if (t.startsWith("{")) {
+        const d = json(r);
+        if (d && String(d.protocol || "").toLowerCase() !== "openspool" && (d.material || d.type) && color(d.color_hex || d.color)) {
+          const [mat, mods] = material(d.material || d.type);
+          return filament("Text", { material: mat, modifiers: mods, color: d.color_hex || d.color, brand: d.brand || d.vendor, alpha: 255, spool_id: int(d.spool_id) }, true);
+        }
+        continue;
+      }
+      const m = t.match(/^\s*([A-Za-z][A-Za-z0-9+\- ]{1,15}?)\s*[:;,# ]\s*#?([0-9A-Fa-f]{6})\b(?:\s*[:;,]\s*(.+))?$/);
+      if (m) { const [mat, mods] = material(m[1]); return filament("Text", { material: mat, modifiers: mods, color: m[2], alpha: 255, brand: (m[3] || "").trim() }, true); }
+    }
+    return null;
+  }
+  function decode(recs) {
+    const ref = spoolmanRef(recs);
+    for (const d of [openPrintTag, openTag3d, openSpool, spoolEase, plain]) {
+      let f = null;
+      try { f = d(recs); } catch (e) {}
+      if (!f) continue;
+      if (ref) { if (!f.spool_id && ref.spool_id) f.spool_id = ref.spool_id; if (!f.filament_id && ref.filament_id) f.filament_id = ref.filament_id; }
+      return f;
+    }
+    return ref;
+  }
+
+  // The NDEF message as the tag holds it, rebuilt from Web NFC's records (as Link's phone.py does)
+  const PREFIX = ["", "http://www.", "https://www.", "http://", "https://", "tel:", "mailto:", "ftp://anonymous:anonymous@", "ftp://ftp.", "ftps://", "sftp://", "smb://", "nfs://",
+    "ftp://", "dav://", "news:", "telnet://", "imap:", "rtsp://", "urn:", "pop:", "sip:", "sips:", "tftp:", "btspp://", "btl2cap://", "btgoep://", "tcpobex://", "irdaobex://",
+    "file://", "urn:epc:id:", "urn:epc:tag:", "urn:epc:pat:", "urn:epc:raw:", "urn:epc:", "urn:nfc:"];
+  function ndef(recs) {
+    const use = recs.filter((r) => r.recordType !== "empty"), out = [];
+    use.forEach((r, i) => {
+      const k = String(r.recordType || ""), data = r.data, id = enc(r.id || "").slice(0, 255);
+      let tnf = 1, type = enc(k), body = data;
+      if (k === "mime") { tnf = 2; type = enc(String(r.mediaType || "application/octet-stream").split(";")[0].trim()); }
+      else if (k === "text") { const l = enc(r.lang || "en").slice(0, 63); type = enc("T"); body = [(/^utf-16/i.test(r.encoding || "") ? 128 : 0) | l.length, ...l, ...data]; }
+      else if (k === "url") { const u = utf8(data); let c = 0; PREFIX.forEach((p, j) => { if (p && u.startsWith(p) && p.length > PREFIX[c].length) c = j; }); type = enc("U"); body = [c, ...enc(u.slice(PREFIX[c].length))]; }
+      else if (k === "absolute-url") { tnf = 3; type = data; body = []; }
+      else if (k === "smart-poster") type = enc("Sp");
+      else if (k === "unknown") { tnf = 5; type = []; }
+      else if (/^[A-Za-z0-9.\-]+:\S+$/.test(k)) tnf = 4;
+      else if (k.startsWith(":")) type = enc(k.slice(1));
+      type = type.slice(0, 255);
+      const n = body.length, short = n < 256;
+      out.push((i ? 0 : 128) | (i === use.length - 1 ? 64 : 0) | (short ? 16 : 0) | (id.length ? 8 : 0) | tnf, type.length);
+      if (short) out.push(n); else out.push((n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255);
+      if (id.length) out.push(id.length);
+      for (const part of [type, id, body]) for (const x of part) out.push(x);
+    });
+    return Uint8Array.from(out);
+  }
+
+  // The OpenSpool record for a Spoolman spool, sized for the tag's NDEF room:
+  // {text, bytes, skipped}, or null when it doesn't fit.
+  function openSpoolFor(spool, room) {
+    const f = spool.filament || {}, raw = String(f.color_hex || "").replace(/^#+/, "");
+    let c = raw.length >= 6 ? raw.slice(0, 6) : null;
+    if (!c) c = String(f.multi_color_hexes || "").split(",").map((x) => x.trim().replace(/^#+/, "")).filter((x) => x.length >= 6).map((x) => x.slice(0, 6))[0] || null;
+    const alpha = raw.length === 8 && /^[0-9a-f]{2}$/i.test(raw.slice(6)) ? parseInt(raw.slice(6), 16) : null;
+    const t = (v) => Math.trunc(Number(v) || 0);
+    const noz = t(f.settings_extruder_temp), bed = t(f.settings_bed_temp), weight = t(spool.initial_weight || f.weight), dia = Number(f.diameter) || 0;
+    const q = (s) => '"' + [...String(s)].map((ch) => (ch === '"' || ch === "\\" ? "\\" + ch : ch.codePointAt(0) < 32 ? "\\u" + ch.codePointAt(0).toString(16).padStart(4, "0") : ch)).join("") + '"';
+    const fit = (numeric) => {
+      const temp = (v) => (numeric ? String(v) : q(v));
+      const fields = [["protocol", q("openspool")], ["version", q("1.0")], ["type", q((f.material || "PLA").toUpperCase())], ["color_hex", q(color(c) || "FFFFFF")], ["brand", q((f.vendor || {}).name || "Generic")]];
+      if (noz > 0) fields.push(["min_temp", temp(noz)], ["max_temp", temp(noz)]);
+      const must = fields.length, skipped = [];
+      if (spool.id > 0) fields.push(["spool_id", String(spool.id)]);
+      if (bed > 0) fields.push(["bed_max_temp", temp(bed)], ["bed_min_temp", temp(bed)]);
+      if (alpha !== null && alpha < 255) fields.push(["alpha", q(alpha.toString(16).padStart(2, "0").toUpperCase())]);
+      if (dia > 0) fields.push(["diameter", dia.toFixed(2).replace(/0+$/, "").replace(/\.$/, "")]);
+      if (weight > 0) fields.push(["weight", String(weight)]);
+      for (;;) {
+        const s = "{" + fields.map(([k, v]) => `"${k}":${v}`).join(",") + "}", n = enc(s).length;
+        const msg = 2 + (n < 256 ? 1 : 4) + 16 + n;  // 16: "application/json"
+        if ((msg < 255 ? 2 : 4) + msg <= room) return { text: s, bytes: n, skipped };
+        if (fields.length <= must) return null;
+        skipped.unshift(fields.pop()[0]);
+      }
+    };
+    let a = fit(false);
+    if (!a || a.skipped.includes("spool_id")) { const b = fit(true); if (b && (!a || b.skipped.join(", ").length < a.skipped.join(", ").length)) a = b; }
+    return a;
+  }
+
+  // Spoolman's spools
+  function extra(o, k) { const raw = (o.extra || {})[k] || ""; try { const v = JSON.parse(raw); if (typeof v === "string") return v; } catch (e) {} return String(raw); }
+  const cardUids = (s) => extra(s, "card_uids").split(",").map(normUid).filter(Boolean);
+  const linkedUids = (s) => (Array.isArray(s.tags) ? s.tags : []).map((t) => normUid(t && t.uid)).filter(Boolean);
+  const spoolUids = (s) => [...cardUids(s), normUid(extra(s, "nfc_id")), ...linkedUids(s)].filter(Boolean);
+  function spoolTitle(s) {
+    const f = s.filament || {}, words = [];
+    for (const part of [(f.vendor || {}).name, f.material, f.name]) for (const w of String(part || "").split(/\s+/).filter(Boolean)) if (!words.some((x) => x.toLowerCase() === w.toLowerCase())) words.push(w);
+    return words.join(" ") || "spool " + s.id;
+  }
+  function spoolColor(s) {
+    const f = s.filament || {};
+    for (const c of [f.color_hex || "", ...String(f.multi_color_hexes || "").split(",")]) { const x = String(c).replace(/#/g, "").trim().toUpperCase().slice(0, 6); if (/^[0-9A-F]{6}$/.test(x)) return x; }
+    return "";
+  }
+  return { uid, normUid, decode, title, nozzle, ndef, openSpoolFor, cardUids, linkedUids, spoolUids, spoolTitle, spoolColor, extra };
+})();
+// <<< lanetag-core
+
+const b64bytes = (view) => { let s = ""; const u = new Uint8Array(view.buffer, view.byteOffset, view.byteLength); for (const x of u) s += String.fromCharCode(x); return btoa(s); };
+const fromB64 = (s) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
+
+// --- The printer: LaneTag for Klipper, through its Moonraker ---
+const PH_TARGET = "pegboard.phoneTarget";   // a printer's url, "spoolman" or "page"
+const PH_PLUGINS = ["lanetag_klipper", "ff_nfc", "flsun_nfc", "zmod_nfc", "kiln_nfc"];  // newest name first
+function phTarget() {
+  const v = load(PH_TARGET, "");
+  if (v === "spoolman" || v === "page" || printers.some((p) => wsNorm(p.url) === v)) return v;
+  return printers.length === 1 ? wsNorm(printers[0].url) : "";
 }
-// Top of the setup panel, on Android only
+const phPrinter = (url) => printers.find((p) => wsNorm(p.url) === url);
+const phName = (url) => { const p = phPrinter(url); return (p && p.name) || hostOf(url); };
+class PhError extends Error { constructor(msg, kind) { super(msg); this.kind = kind || ""; } }
+async function phMr(base, path, body) {
+  const opt = { cache: "no-store", signal: AbortSignal.timeout(body === undefined ? 6000 : 15000) };
+  if (body !== undefined) Object.assign(opt, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let r;
+  try { r = await fetch(base + path, opt); }
+  catch (e) {
+    if (e.name === "TimeoutError") throw new PhError(`${phName(base)} didn't answer in time.`, "off");
+    throw new PhError(`${phName(base)} is off, or its Moonraker doesn't allow this page.`, "cors");
+  }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) throw new PhError(`${phName(base)}'s Moonraker wants a login: add this phone's network under [authorization] trusted_clients.`, "auth");
+  if (!r.ok) throw new PhError((j.error && j.error.message) || `${phName(base)} answered HTTP ${r.status}`);
+  return j.result;
+}
+const phPlugin = new Map();
+async function phPluginName(base) {
+  if (phPlugin.has(base)) return phPlugin.get(base);
+  const have = new Set(((await phMr(base, "/printer/objects/list")) || {}).objects || []);
+  const name = PH_PLUGINS.find((n) => have.has(n));
+  if (!name) throw new PhError(`${phName(base)} has no LaneTag for Klipper (or Klipper isn't ready).`, "plugin");
+  phPlugin.set(base, name);
+  return name;
+}
+async function phSend(e, base) {
+  const sent = e.sent = { base, state: "sending", outcome: "", message: "", slots: null };
+  // The printer waits for its newest scan only: no slots on the older ones
+  for (const o of phScans) if (o !== e && o.sent && o.sent.slots && o.sent.base === base) Object.assign(o.sent, { slots: null, outcome: "closed", message: "not assigned, a newer scan took its place." });
+  phRender();
+  try {
+    const name = await phPluginName(base);
+    const body = { reader: "Phone (Pegboard)", uid: e.uid, kind: "type4", memory: "", incomplete: false };
+    if (e.ndef.length) body.ndef = b64bytes(e.ndef);
+    const r = (await phMr(base, `/printer/${name}/scan`, body)) || {};
+    if (!r.accepted) { sent.state = "done"; sent.outcome = r.outcome || "refused"; return; }
+    const until = Date.now() + 15000;
+    let got = null;
+    while (!got && Date.now() < until) {
+      const q = await phMr(base, `/printer/objects/query?${name}=remote`).catch(() => null);
+      const rem = q && q.status && q.status[name] && q.status[name].remote;
+      if (rem && rem.id === r.id && rem.outcome) got = rem; else await new Promise((ok) => setTimeout(ok, 400));
+    }
+    sent.state = "done";
+    if (!got) { sent.outcome = "unknown"; return; }
+    Object.assign(sent, { outcome: got.outcome, message: got.message || got.error || "", spoolman: got.spoolman || "" });
+    const s = got.scan || {};
+    if (!e.title && s.title) e.title = s.title;
+    if (!e.color && /^[0-9a-f]{6}$/i.test(s.color || "")) e.color = s.color;
+    if (s.spool_id && !e.spool) phFind(e, s.spool_id);   // the printer can match by filament too
+    if (got.outcome === "prompt") sent.slots = ((await phMr(base, `/printer/${name}/info`)) || {}).slots || [];
+  } catch (err) { sent.state = "failed"; sent.message = err.message; sent.kind = err.kind; if (err.kind !== "plugin") phPlugin.delete(base); }
+  finally { phRender(); }
+}
+// The printer's prompt is for the last scan it got, from any reader: only answer for this one
+async function phAssign(e, slot) {
+  const sent = e.sent;
+  if (sent.busy) return;
+  sent.busy = true; phRender();
+  try {
+    const name = await phPluginName(sent.base);
+    const info = (await phMr(sent.base, `/printer/${name}/info`)) || {};
+    if (!info.pending || LT.normUid(info.pending.uid) !== e.uid) throw new PhError("The printer no longer waits for this spool: tap Send again.");
+    const r = await phMr(sent.base, `/printer/${name}/${slot ? "assign" : "cancel"}`, slot ? { slot } : {});
+    sent.outcome = slot ? "assigned" : "cancelled";
+    sent.message = (slot && r && r.message) || "";
+  } catch (err) { sent.message = err.message; sent.outcome = "closed"; }
+  sent.slots = null; sent.busy = false; phRender();
+}
+
+// --- Spoolman: its own address, else through a printer's Moonraker ([spoolman]) ---
+let phSmWay = null;      // {key, direct} or {key, via}
+async function phSmFind() {
+  const u = smNorm(localStorage.getItem(WS_SPOOLMAN)), t = phTarget(), key = u + "|" + t;
+  if (phSmWay && phSmWay.key === key) return phSmWay;
+  if (u) try { const r = await fetch(u + "/api/v1/info", { cache: "no-store", signal: AbortSignal.timeout(4000) }); if (r.ok && (await r.json()).version) return (phSmWay = { key, direct: u }); } catch (e) {}
+  const viaOf = async (base) => { if (!(await phSmProxy(base, "GET", "/v1/info")).version) throw new Error("no"); return base; };
+  const bases = printers.map((p) => wsNorm(p.url));
+  if (bases.includes(t)) try { return (phSmWay = { key, via: await viaOf(t) }); } catch (e) {}
+  try { return (phSmWay = { key, via: await Promise.any(bases.filter((b) => b !== t).map(viaOf)) }); } catch (e) {}
+  throw new PhError(u ? `No answer from Spoolman at ${u}.` : "No Spoolman yet: enter its address under Settings….", "spoolman");
+}
+async function phSmProxy(base, method, path, query, body) {
+  const req = { request_method: method, path, use_v2_response: true };
+  if (query) req.query = new URLSearchParams(query).toString();
+  if (body !== undefined) req.body = body;
+  const r = (await phMr(base, "/server/spoolman/proxy", req)) || {};
+  if (r.error) throw new PhError("Spoolman: " + (r.error.message || r.error));
+  return r.response;
+}
+async function phSm(method, path, query, body) {
+  const w = await phSmFind();
+  if (w.via) return phSmProxy(w.via, method, path, query, body);
+  const opt = { method, cache: "no-store", signal: AbortSignal.timeout(15000) };
+  if (body !== undefined) { opt.headers = { "Content-Type": "application/json" }; opt.body = JSON.stringify(body); }
+  let r;
+  try { r = await fetch(w.direct + "/api" + path + (query ? "?" + new URLSearchParams(query) : ""), opt); }
+  catch (e) { phSmWay = null; throw new PhError("No answer from Spoolman at " + w.direct + "."); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new PhError("Spoolman: " + ((j && j.message) || "HTTP " + r.status));
+  return j;
+}
+const phSpools = (archived) => phSm("GET", "/v1/spool", { allow_archived: archived ? "true" : "false" }).then((l) => (Array.isArray(l) ? l : []));
+async function phFind(e, id) {
+  e.smNote = "Looking in Spoolman…"; phRender();
+  try {
+    let s = null;
+    id = id || (e.filament || {}).spool_id;
+    if (id) s = await phSm("GET", "/v1/spool/" + Number(id)).catch((err) => { if (err.kind === "spoolman") throw err; return null; });
+    if (!s || !s.id) s = (await phSpools()).find((x) => LT.spoolUids(x).includes(e.uid)) || null;
+    if (s) { e.spool = s; e.smNote = ""; } else if (!e.spool) { e.smNote = "Not in Spoolman."; e.canAdd = true; }
+  } catch (err) { if (!e.spool) e.smNote = err.message; }
+  phRender();
+}
+// The tag's UID on the spool, as LaneTag for Klipper keeps it: Spoolman's own
+// tag list (0.27 and later) and the card_uids field, and off any other spool.
+const phFmt = (e) => (e.filament && e.filament.format !== "Text" ? e.filament.format.toLowerCase() : "ntag");
+async function phCardField() {
+  const fields = (await phSm("GET", "/v1/field/spool")) || [];
+  if (!fields.some((f) => f.key === "card_uids")) await phSm("POST", "/v1/field/spool/card_uids", null, { name: "Card UIDs", field_type: "text", order: 1, default_value: JSON.stringify("") });
+}
+async function phLinkTag(s, e) {
+  if (!("tags" in s) || LT.linkedUids(s).includes(e.uid)) return;
+  await phSm("POST", `/v1/spool/${s.id}/tag`, null, { uid: e.uid, format: phFmt(e) }).catch(() => {});  // held by another spool: left there
+}
+async function phBind(s, e) {
+  await phLinkTag(s, e);
+  if (LT.cardUids(s).includes(e.uid)) return s;
+  await phCardField();
+  const put = (o, uids) => phSm("PATCH", "/v1/spool/" + o.id, null, { extra: { ...(o.extra || {}), card_uids: JSON.stringify(uids.join(",")) } });
+  for (const o of await phSpools(true)) if (o.id !== s.id && LT.cardUids(o).includes(e.uid)) await put(o, LT.cardUids(o).filter((u) => u !== e.uid));
+  s = await phSm("GET", "/v1/spool/" + s.id);
+  return put(s, [...LT.cardUids(s), e.uid]);
+}
+const PH_DENSITY = { PLA: 1.24, PETG: 1.27, ABS: 1.04, ASA: 1.07, TPU: 1.21, PA: 1.14, PC: 1.20, PCTG: 1.23, PVA: 1.23, HIPS: 1.04, PP: 0.90 };
+async function phCreate(e) {
+  const f = e.filament;
+  let vendor = null;
+  if (f.brand) {
+    vendor = ((await phSm("GET", "/v1/vendor", { name: f.brand })) || []).find((v) => String(v.name).toLowerCase() === String(f.brand).toLowerCase())
+      || await phSm("POST", "/v1/vendor", null, { name: f.brand });
+  }
+  const name = f.name || [f.material || "", ...(f.modifiers || [])].join(" ").trim();
+  const q = { material: f.material || "" };
+  if (vendor) q["vendor.id"] = vendor.id;
+  if (f.color) q.color_hex = f.color;
+  let fil = ((await phSm("GET", "/v1/filament", q)) || []).find((x) => (x.name || "") === name);
+  if (!fil) {
+    const b = { name: name || "Unnamed", material: f.material, density: PH_DENSITY[(f.material || "").split("-")[0]] || 1.24, diameter: f.diameter || 1.75 };
+    if (vendor) b.vendor_id = vendor.id;
+    if (f.extra_colors) { b.multi_color_hexes = [f.color, ...f.extra_colors].filter(Boolean).join(","); b.multi_color_direction = "coaxial"; } else if (f.color) b.color_hex = f.color;
+    if (f.weight) b.weight = f.weight;
+    if (LT.nozzle(f)) b.settings_extruder_temp = LT.nozzle(f);
+    if (f.bed_temp) b.settings_bed_temp = Math.trunc(f.bed_temp);
+    if (f.external_id) b.external_id = String(f.external_id);
+    fil = await phSm("POST", "/v1/filament", null, b);
+  }
+  await phCardField();
+  const body = { filament_id: fil.id, extra: { card_uids: JSON.stringify(e.uid) } };
+  if (f.weight) body.initial_weight = f.weight;
+  const s = await phSm("POST", "/v1/spool", null, body);
+  await phLinkTag(s, e);
+  return s;
+}
+
+// --- Scans ---
+let phScans = [], phSeq = 0;
+function phOnTag(serial, recs) {
+  const uid = LT.uid(serial), last = phScans[0];
+  if (last && last.uid === uid && Date.now() - last.time < 3000) return;   // the same tag, still at the phone
+  const f = LT.decode(recs);
+  const e = { id: ++phSeq, time: Date.now(), uid, filament: f, title: f && f.format !== "Spoolman" ? LT.title(f) : "", color: (f && f.color) || "", ndef: LT.ndef(recs), sent: null, spool: null, smNote: "", weigh: "" };
+  phScans.unshift(e); phScans = phScans.slice(0, 10);
+  const t = phTarget();
+  phPick = null;
+  phoneSay("Tag read. Hold the next one, or tap Stop scanning.");
+  if (t === "page") { e.test = true; phRender(); return; }
+  if (!/^([0-9A-F]{2}){4,10}$/.test(uid)) { e.smNote = "The phone didn't give this tag's serial number, so it can't be sent."; phRender(); return; }
+  phFind(e);
+  if (t && t !== "spoolman") phSend(e, t);
+}
+const PH_SAYS = { assigned: "Assigned.", cancelled: "Cancelled.", no_slot: "The printer has no such slot.", disabled: "Tag scans are turned off on the printer (NFC_DISABLE).",
+  printing: "The printer is printing: it ignores scans until the print ends.", no_data: "The printer found no filament data on this tag.",
+  unknown: "The printer took the scan but didn't say what it did with it.", incomplete: "The tag wasn't read completely: hold it again.", closed: "" };
+const phDot = (c) => `<span class="ph-dot" style="background:${/^[0-9a-f]{6}$/i.test(c || "") ? "#" + c : "transparent"}"></span>`;
+function phCorsHelp() {
+  return `<p class="small">If the printer is on: in its Moonraker settings (Mainsail or Fluidd: Machine › <code>moonraker.conf</code>; on Zmod <code>mod_data/user.moonraker.conf</code>), add this page under <code>[authorization]</code>, keep the lines already there, and restart Moonraker:</p><pre>[authorization]\ncors_domains:\n    ${esc(location.origin)}</pre>`;
+}
+function phEntry(e, first) {
+  const s = e.spool, sent = e.sent, f = e.filament || {};
+  const head = s ? `#${s.id} ${LT.spoolTitle(s)}` : e.title || (f.spool_id ? "Spoolman spool " + f.spool_id : "Tag without filament data a phone can read");
+  let h = `<div class="ph-card"><div class="ph-head">${phDot((s && LT.spoolColor(s)) || e.color)}<b>${esc(head)}</b></div>`;
+  h += `<div class="small">${esc([f.format, LT.nozzle(f) && LT.nozzle(f) + " °C", s && s.remaining_weight != null && Math.round(s.remaining_weight) + " g left", e.uid].filter(Boolean).join(" · "))}</div>`;
+  if (e.test) h += '<div class="small">Test: shown here only.</div>';
+  if (sent) {
+    const where = esc(phName(sent.base));
+    if (sent.state === "sending") h += `<div>Sending to ${where}…</div>`;
+    else if (sent.outcome === "prompt" && sent.slots) h += `<div>Which slot on ${where}?</div><div class="ph-slots">` + sent.slots.map((x) =>
+      `<button data-act="slot" data-slot="${Number(x.slot) || 0}" ${sent.busy ? "disabled" : ""}>${phDot(x.color)}${esc(x.label || "Slot " + x.slot)}${x.material ? ` <span class="small">${esc(x.material)}</span>` : ""}</button>`).join("") + `<button data-act="cancel" ${sent.busy ? "disabled" : ""}>None</button></div>`;
+    else h += `<div class="${sent.state === "failed" ? "ph-bad" : ""}">${where}: ${esc(sent.message || PH_SAYS[sent.outcome] || sent.outcome)}</div>`;
+    if (sent.kind === "cors") h += phCorsHelp();
+    if (sent.kind === "plugin") h += '<p class="small"><a href="https://github.com/DIEHARDave/lanetag-klipper" target="_blank" rel="noopener">LaneTag for Klipper ↗</a> is the printer\'s side of LaneTag.</p>';
+  }
+  if (e.smNote) h += `<div class="small">${esc(e.smNote)}</div>`;
+  if (first && !e.test) {
+    const b = [];
+    if (phTarget() && phPrinter(phTarget()) && !(sent && (sent.state === "sending" || sent.slots))) b.push(`<button data-act="send">${sent ? "Send again" : "Send to " + esc(phName(phTarget()))}</button>`);
+    if (!s && e.canAdd && f.material) b.push(`<button data-act="create" ${e.busy ? "disabled" : ""}>Add to Spoolman</button>`);
+    if (e.canAdd || s) b.push(`<button data-act="link" ${e.busy ? "disabled" : ""}>${s ? "Another spool…" : "Link to a spool…"}</button>`);
+    if (b.length) h += `<div class="row">${b.join("")}</div>`;
+    if (s) h += `<div class="row"><label class="small">On the scale, with its spool: <input data-weigh inputmode="numeric" size="5" value="${esc(e.weigh)}"> g</label><button data-act="weigh" ${e.busy ? "disabled" : ""}>Save weight</button>${e.before ? '<button data-act="undo">Undo</button>' : ""}</div>`;
+  }
+  return h + (e.note ? `<div class="small">${esc(e.note)}</div>` : "") + "</div>";
+}
+async function phAct(e, fn) {
+  if (e.busy) return;
+  e.busy = true; e.note = "Saving…"; phRender();
+  try { e.note = await fn(); } catch (err) { e.note = err.message; }
+  e.busy = false; phRender();
+}
+function phResend(e) { const t = phTarget(); if (phPrinter(t)) phSend(e, t); }
+const PH_ACTS = {
+  send: (e) => phResend(e),
+  slot: (e, b) => phAssign(e, Number(b.dataset.slot)),
+  cancel: (e) => phAssign(e, 0),
+  create: (e) => phAct(e, async () => { e.spool = await phCreate(e); e.smNote = ""; phResend(e); return `Added to Spoolman as spool ${e.spool.id}.`; }),
+  link: (e) => phPickSpool("Which spool is this tag on?", (s) => phAct(e, async () => { e.spool = await phBind(s, e); e.smNote = ""; phResend(e); return `This tag now belongs to spool ${e.spool.id}.`; })),
+  weigh: (e) => phAct(e, async () => {
+    const g = Number(String(e.weigh).replace(",", "."));
+    if (!(g > 0 && g < 20000)) throw new Error("Type what the scale shows, in grams.");
+    const before = e.before || { id: e.spool.id, used_weight: Number((await phSm("GET", "/v1/spool/" + e.spool.id)).used_weight) || 0 };
+    e.spool = await phSm("PUT", `/v1/spool/${e.spool.id}/measure`, null, { weight: g });
+    e.before = before;
+    return `Saved: ${Math.round(e.spool.remaining_weight)} g of filament left.`;
+  }),
+  undo: (e) => phAct(e, async () => { e.spool = await phSm("PATCH", "/v1/spool/" + e.before.id, null, { used_weight: e.before.used_weight }); e.before = null; return "Weight undone."; }),
+};
+
+// A spool from Spoolman's list (to write to a tag, or to link a tag to)
+let phPick = null;       // {title, use, list, error}
+async function phPickSpool(title, use) {
+  const p = phPick = { title, use, list: null, error: "" };
+  phRender();
+  try { p.list = (await phSpools()).sort((a, b) => b.id - a.id); } catch (err) { p.error = err.message; }
+  if (phPick === p) { phRender(); const q = $("phQ"); if (q) q.focus(); }
+}
+function phPickRows() {
+  const words = ($("phQ") ? $("phQ").value : "").toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = phPick.list.filter((s) => { const t = `#${s.id} ${LT.spoolTitle(s)} ${s.location || ""}`.toLowerCase(); return words.every((w) => t.includes(w)); });
+  $("phList").innerHTML = hit.slice(0, 40).map((s) => `<button data-spool="${Number(s.id)}">${phDot(LT.spoolColor(s))}#${Number(s.id)} ${esc(LT.spoolTitle(s))}</button>`).join("") + (hit.length > 40 ? `<p class="small">${hit.length - 40} more: type to narrow it down.</p>` : hit.length ? "" : '<p class="small">No spool matches.</p>');
+  for (const b of $("phList").querySelectorAll("button")) b.onclick = () => { const s = phPick.list.find((x) => x.id === Number(b.dataset.spool)), use = phPick.use; phPick = null; phRender(); use(s); };
+}
+
+// --- The view, in the LaneTag tab ---
+function phRender() {
+  const box = $("phoneView");
+  if (!box) return;
+  const t = phTarget(), sel = $("phTo");
+  const opts = [["", "Choose…"], ...printers.map((p) => [wsNorm(p.url), p.name || hostOf(p.url)]), ["spoolman", "No printer (Spoolman only)"], ["page", "This page only (test)"]];
+  const html = opts.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join("");
+  if (sel.dataset.h !== html) { sel.innerHTML = html; sel.dataset.h = html; }
+  sel.value = t;
+  $("phNone").hidden = !!printers.length;
+  const g = phoneGiven;
+  $("phGiven").hidden = !g;
+  if (g) $("phGivenText").innerHTML = `<b>From the PrintWarden page you came from:</b> ${g.printers.map((p) => `${esc(p.name || "printer")} <code>${esc(p.url.replace(/^https?:\/\//, ""))}</code>`).join(", ")}${g.spoolman ? `${g.printers.length ? "; " : ""}Spoolman <code>${esc(g.spoolman)}</code>` : ""}. Add them here?`;
+  const p = phPick;
+  $("phPick").hidden = !p;
+  if (p && $("phPick").dataset.for !== p.title + !!p.list + p.error) {
+    $("phPick").dataset.for = p.title + !!p.list + p.error;
+    $("phPick").innerHTML = `<div class="ph-head"><b>${esc(p.title)}</b><span style="flex:1"></span><button id="phPickX">Close</button></div>` +
+      (p.list ? '<input id="phQ" placeholder="Number, brand, material, color name…"><div id="phList"></div>' : `<p class="small">${esc(p.error || "Loading spools from Spoolman…")}</p>`);
+    $("phPickX").onclick = () => { phPick = null; phRender(); };
+    if (p.list) { $("phQ").oninput = phPickRows; phPickRows(); }
+  } else if (!p) { $("phPick").innerHTML = ""; $("phPick").dataset.for = ""; }
+  // Keep a weight being typed: its field is only replaced with the same value
+  const typing = document.activeElement && document.activeElement.hasAttribute && document.activeElement.hasAttribute("data-weigh");
+  $("phScansBox").innerHTML = phScans.map((e, i) => phEntry(e, !i)).join("");
+  const w = $("phScansBox").querySelector("[data-weigh]");
+  if (w) { w.oninput = () => { phScans[0].weigh = w.value; }; if (typing) { w.focus(); w.setSelectionRange(w.value.length, w.value.length); } }
+  const cards = $("phScansBox").children;
+  phScans.forEach((e, i) => { for (const b of cards[i].querySelectorAll("button[data-act]")) b.onclick = () => PH_ACTS[b.dataset.act](e, b); });
+}
+function phoneView(on) {
+  let box = $("phoneView");
+  if (!on) { if (box && !box.hidden) { box.hidden = true; phoneStop(); } return; }
+  if (!box) {
+    box = document.createElement("div"); box.id = "phoneView"; box.className = "link-off";
+    box.innerHTML = `<h2>LaneTag on this phone</h2>
+      <div id="phGiven" class="ph-card" hidden><div id="phGivenText"></div><div class="row"><button id="phGivenYes" class="primary">Add</button><button id="phGivenNo">No</button></div></div>
+      <p id="phNone">No printers yet. <button id="phFindPr">Add printers…</button></p>
+      <div class="row"><label>Send scans to <select id="phTo"></select></label></div>
+      <div class="row"><button id="phScan" class="primary">Scan tags</button><button id="phWrite">Write a spool…</button></div>
+      <p class="lt-status ph-msg" id="phMsg">Tap Scan tags, then hold a spool's tag to the back of the phone.</p>
+      <div id="phPick" class="ph-card" hidden></div>
+      <div id="phScansBox"></div>
+      <p class="small">Nothing else has to run: this page talks to the printer's <a href="https://github.com/DIEHARDave/lanetag-klipper" target="_blank" rel="noopener">LaneTag for Klipper</a> and to Spoolman itself. Chrome can't read the data on Bambu, Creality, Snapmaker, Anycubic, Elegoo, Qidi and TigerTag tags. If it gives their serial number, <b>Link to a spool…</b> makes the tag work from then on.</p>
+      <p class="small">Have a USB reader, a scale or LaneTag Stations? <button id="phUseLink">Use LaneTag Link instead</button></p>`;
+    $("frames").appendChild(box);
+    $("phTo").onchange = () => { store(PH_TARGET, $("phTo").value); phRender(); };
+    $("phScan").onclick = () => (phoneScan ? phoneStop("Stopped.") : phoneStart());
+    $("phWrite").onclick = () => phPickSpool("Which spool goes on the tag?", (s) => phoneWriteSpool(s.id, async (room) => {
+      const o = LT.openSpoolFor(s, room);
+      if (!o) throw new Error("the spool does not fit on a tag that small");
+      return { records: [{ recordType: "mime", mediaType: "application/json", data: new TextEncoder().encode(o.text) }], bytes: o.bytes, skipped: o.skipped };
+    }));
+    $("phUseLink").onclick = () => phoneSetWay("link");
+    $("phFindPr").onclick = () => openSettings("");
+    $("phGivenYes").onclick = () => { const g = phoneGiven; phoneGiven = null; for (const p of g.printers) addPrinter(p.name, p.url); if (g.spoolman) saveSpoolman(g.spoolman); phRender(); };
+    $("phGivenNo").onclick = () => { phoneGiven = null; phRender(); };
+  }
+  box.hidden = false;
+  phRender();
+}
+
+// On Android only: the setup panel's way (back) to the phone on its own
 function phonePanel() {
-  if (PHONE_NFC) return '<div class="row"><button id="ltPhone" class="primary">Use this phone\'s NFC</button><span class="small">Reads and writes spool tags with this phone, through LaneTag Link.</span></div>';
+  if (PHONE_NFC) return '<div class="row"><button id="ltPhone" class="primary">Use this phone\'s NFC</button><span class="small">Without LaneTag Link: nothing else has to run.</span></div>';
   if (!ANDROID) return "";
   if (!window.isSecureContext) return `<div class="row"><a class="btnlink" id="ltPhone" href="${esc(phoneSiteUrl())}" target="_blank" rel="noopener">Use this phone's NFC ↗</a><span class="small">Opens projects.die-hard.net: Chrome allows NFC only on https pages.</span></div>`;
   return '<p class="small"><b>To use this phone\'s NFC</b>, open this page in Chrome: this browser can\'t read tags.</p>';
 }
-let phoneScan = null;   // AbortController while scanning
-const b64bytes = (view) => { let s = ""; const u = new Uint8Array(view.buffer, view.byteOffset, view.byteLength); for (const x of u) s += String.fromCharCode(x); return btoa(s); };
-const fromB64 = (s) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
+// Above Link's page: this phone as Link's reader, or (http) the way to the https page
 const PHONE_BAR = PHONE_NFC || (ANDROID && !window.isSecureContext);
-function phoneSay(text) { const m = $("phMsg"); if (m) { m.textContent = text; m.title = text; } }
+function phoneSay(text) { for (const id of ["phMsg", "pbMsg"]) { const m = $(id); if (m) { m.textContent = text; m.title = text; } } }
 function phoneBar(on) {
   let bar = $("phoneBar");
   if (!PHONE_BAR) return;
-  if (!on) { if (bar) bar.hidden = true; return; }
+  if (!on) { if (bar && !bar.hidden) { bar.hidden = true; phoneStop(); } return; }
   if (!bar) {
     bar = document.createElement("div"); bar.id = "phoneBar";
     if (!PHONE_NFC) {  // an http page: the button opens the https one
@@ -861,52 +1512,71 @@ function phoneBar(on) {
       bar.hidden = false;
       return;
     }
-    bar.innerHTML = `<b>This phone's NFC</b><button id="phScan">Scan tags</button><button id="phWrite">Write a spool…</button><span class="ph-msg" id="phMsg">Tap Scan tags, then hold a spool's tag to the back of the phone.</span>`;
+    bar.innerHTML = `<button id="pbScan">Scan tags</button><button id="pbWrite">Write a spool…</button><button id="pbAlone" title="This phone on its own: straight to the printer and Spoolman">Without Link</button><span class="ph-msg" id="pbMsg">Tap Scan tags, then hold a spool's tag to the back of the phone.</span>`;
     $("frames").appendChild(bar);
-    $("phScan").onclick = () => (phoneScan ? phoneStop() : phoneStart());
-    $("phWrite").onclick = phoneWrite;
+    $("pbScan").onclick = () => (phoneScan ? phoneStop() : phoneStart());
+    $("pbWrite").onclick = () => {
+      const id = (prompt("Spoolman spool number to write to a tag:") || "").trim();
+      if (/^\d+$/.test(id)) phoneWriteSpool(id, async (room) => { const d = await linkApi(`/api/phone/tag/${id}?capacity=${room}`); return { ...d, records: d.records.map((r) => ({ recordType: r.recordType, mediaType: r.mediaType, data: fromB64(r.data) })) }; });
+    };
+    $("pbAlone").onclick = () => phoneSetWay("phone");
   }
   bar.hidden = false;
 }
+
+// --- The phone's NFC ---
+let phoneScan = null, phoneWriting = null;   // AbortControllers
+function phoneButtons() {
+  for (const id of ["phScan", "pbScan"]) if ($(id)) { $(id).textContent = phoneScan ? "Stop scanning" : "Scan tags"; $(id).classList.toggle("on", !!phoneScan); }
+}
 function phoneStop(text) {
   if (phoneScan) phoneScan.abort();
-  phoneScan = null;
-  $("phScan").textContent = "Scan tags"; $("phScan").classList.remove("on");
+  if (phoneWriting) phoneWriting.abort();
+  phoneScan = phoneWriting = null;
+  phoneButtons();
   if (text) phoneSay(text);
 }
 async function phoneStart() {
   store(PHONE_KEY, true);
-  const ctrl = new AbortController();
+  const alone = phoneWay() === "phone";
+  if (alone && !phTarget()) { phoneSay("First choose where scans go."); return; }
+  phoneStop();
+  const ctrl = phoneScan = new AbortController();
   try {
     const reader = new NDEFReader();
-    await reader.scan({ signal: ctrl.signal });
-    phoneScan = ctrl;
-    $("phScan").textContent = "Stop scanning"; $("phScan").classList.add("on");
-    phoneSay("Hold a spool's tag to the back of the phone…");
-    reader.onreadingerror = () => phoneSay("Couldn't read that tag. Hold it still against the phone, or try again.");
+    reader.onreadingerror = () => phoneSay("Couldn't read that tag: Chrome can't read its kind, or it moved. Hold it still against the phone and try again.");
     reader.onreading = async (ev) => {
-      const records = [...ev.message.records].map((r) => ({ recordType: r.recordType, mediaType: r.mediaType || "",
-        encoding: r.encoding || "", lang: r.lang || "", id: r.id || "", data: r.data ? b64bytes(r.data) : "" }));
+      if (phoneScan !== ctrl) return;
+      const recs = [...ev.message.records].map((r) => ({ recordType: r.recordType, mediaType: r.mediaType || "", encoding: r.encoding || "", lang: r.lang || "", id: r.id || "",
+        data: r.data ? new Uint8Array(r.data.buffer, r.data.byteOffset, r.data.byteLength) : new Uint8Array(0) }));
+      if (alone) { phOnTag(ev.serialNumber || "", recs); return; }
       phoneSay("Read it, sending to LaneTag Link…");
       try {
-        const e = await linkApi("/api/phone/scan", { serial: ev.serialNumber || "", records });
+        const e = await linkApi("/api/phone/scan", { serial: ev.serialNumber || "", records: recs.map((r) => ({ ...r, data: b64bytes(r.data) })) });
         phoneSay(`${e.title || e.describe || "Tag " + (e.uid || "")}: ${e.page_only ? "shown on Link's page only" : "sent to LaneTag Link"}. Hold the next one…`);
       } catch (err) { phoneSay("LaneTag Link didn't take it: " + err.message); }
     };
+    await reader.scan({ signal: ctrl.signal });
+    if (phoneScan !== ctrl) return;
+    phoneButtons();
+    phoneSay("Hold a spool's tag to the back of the phone…");
   } catch (err) {
-    phoneStop(err.name === "NotAllowedError" ? "NFC permission was refused: allow it for this site in Chrome's settings." : "Can't scan: " + err.message);
+    if (phoneScan === ctrl) phoneStop(err.name === "NotAllowedError" ? "NFC permission was refused: allow it for this site in Chrome's settings." : err.name === "NotSupportedError" ? "This phone has no NFC." : err.name === "NotReadableError" ? "NFC is off: turn it on in Android's settings." : "Can't scan: " + err.message);
   }
 }
-async function phoneWrite() {
-  const id = prompt("Spoolman spool number to write to a tag:");
-  if (!id || !/^\d+$/.test(id.trim())) return;
+// get(room) gives the records for a tag with that much NDEF room: NTAG215/216
+// first, then the short form for an NTAG213.
+async function phoneWriteSpool(id, get) {
+  store(PHONE_KEY, true);
   // Scanning stays off afterwards: the tag just written is still at the phone,
   // and would go straight to the printer as a scan.
   phoneStop();
-  const attempt = async (capacity) => {
-    const d = await linkApi(`/api/phone/tag/${id.trim()}?capacity=${capacity}`);
-    phoneSay(`Hold a blank or OpenSpool tag to the phone to write spool ${id.trim()}…`);
-    await new NDEFReader().write({ records: d.records.map((r) => ({ recordType: r.recordType, mediaType: r.mediaType, data: fromB64(r.data) })) });
+  const ctrl = phoneWriting = new AbortController();
+  const attempt = async (room) => {
+    const d = await get(room);
+    if (phoneWriting !== ctrl) throw new DOMException("stopped", "AbortError");
+    phoneSay(room === 144 ? "That tag is small: hold it again for the short form…" : `Hold a tag to the phone to write spool ${id}. What is on the tag is replaced…`);
+    await new NDEFReader().write({ records: d.records }, { signal: ctrl.signal });
     return d;
   };
   try {
@@ -914,13 +1584,13 @@ async function phoneWrite() {
     try { d = await attempt(480); }
     catch (err) {
       if (err.name === "AbortError" || err.name === "NotAllowedError" || !/NetworkError|NotSupported|space|large|size/i.test(err.name + " " + err.message)) throw err;
-      phoneSay("That tag is small: hold it again for the short form…");
       d = await attempt(144);
     }
-    phoneSay(`Spool ${id.trim()} written (${d.bytes} bytes${d.skipped && d.skipped.length ? `, left out: ${d.skipped.join(", ")}` : ""}). Tap Scan tags to read spools again.`);
+    phoneSay(`Spool ${id} written (${d.bytes} bytes${d.skipped && d.skipped.length ? `, left out: ${d.skipped.join(", ")}` : ""}). Tap Scan tags to read spools again.`);
   } catch (err) {
-    phoneSay("Not written: " + (err.name === "NotAllowedError" ? "NFC permission was refused." : err.message));
+    if (err.name !== "AbortError") phoneSay("Not written: " + (err.name === "NotAllowedError" ? "NFC permission was refused." : err.message));
   }
+  if (phoneWriting === ctrl) phoneWriting = null;
 }
 
 // The LaneTag tab: always there. Link's own page in the frame once Pegboard
@@ -928,6 +1598,15 @@ async function phoneWrite() {
 // same status and buttons as in Settings…).
 const LANETAG_PAGE = "https://projects.die-hard.net/lanetag";
 async function showLink(t) {
+  // An Android phone on its own: no Link needed
+  if (PHONE_NFC && phoneWay() === "phone") {
+    if (frames[t.id]) { frames[t.id].remove(); delete frames[t.id]; }
+    if ($("linkOff")) $("linkOff").hidden = true;
+    phoneBar(false);
+    phoneView(true);
+    return;
+  }
+  phoneView(false);
   const st = await linkState(), c = linkConf();
   const f = frames[t.id];
   if (!(st === "paired" || (st === "found" && PW_LINK))) {
@@ -951,16 +1630,14 @@ async function showLink(t) {
         <li>Weigh spools on a scale and keep what's left up to date in Spoolman.</li>
         <li>Run your LaneTag Stations (the Wi-Fi readers) from here.</li>
         <li>Find your printers, and reach the ones whose Moonraker doesn't allow this page yet, without editing <code>cors_domains</code>.</li>
-        <li>On an Android phone (Chrome, in Pegboard on projects.die-hard.net): read and write spool tags with the phone's own NFC.</li>
       </ul>
-      ${PHONE_NFC ? '<p><b>On this phone:</b> once LaneTag Link is connected, this tab reads and writes spool tags with the phone\'s own NFC.</p>' : ""}
+      <p><b>Only an Android phone?</b> In Chrome, this tab on <a href="https://projects.die-hard.net/tools/pegboard/#lanetag">projects.die-hard.net</a> reads and writes spool tags with the phone's own NFC, without LaneTag Link.</p>
       <p>LaneTag Link runs on your computer, or built into PrintWarden on a server. Pegboard looks for it on this computer and on your network; once it's found, <b>Connect</b> it here or under <b>Settings…</b> (you allow Pegboard once on Link's own page, with a code shown on both).</p>
       <p><a class="btnlink" href="${LANETAG_PAGE}" target="_blank" rel="noopener">All about LaneTag ↗</a> <span class="small">The LaneTag project page: Stations, Link, the Bridge, the Hub, tags and guides.</span></p>`;
-    if (PHONE_NFC) $("ltPhone").onclick = phoneUse;
+    if (PHONE_NFC) $("ltPhone").onclick = () => phoneSetWay("phone");
     if ($("ltConnect")) $("ltConnect").onclick = () => openSettings("apps", linkConnect);
     if ($("ltScan")) $("ltScan").onclick = () => scanLinks($("ltScanBox"), $("ltScan"));
     $("ltRetry").onclick = () => show(t.id);
-    if (phoneSetup && st === "found") { phoneSetup = false; phonePairing = true; openSettings("apps", linkConnect); }
     return;
   }
   if ($("linkOff")) $("linkOff").hidden = true;
@@ -989,6 +1666,7 @@ async function onPrintWarden() {
       const j = await r.json();
       if (!j || !Array.isArray(j.printers)) break;
       PW_LINK = !!j.lanetag;
+      pwHosts = j.printers.filter((p) => p && p.host).map((p) => ({ name: p.name, url: `http://${p.host}:7125` }));
       return true;
     } catch (e) {}
   }
@@ -1030,7 +1708,7 @@ function show(id) {
     else if (f) f.hidden = true;
   }
   if ($("linkOff") && !t.link) $("linkOff").hidden = true;
-  if (!t.link) phoneBar(false);
+  if (!t.link) { phoneBar(false); phoneView(false); }
   if ($("smOff") && !t.sm) $("smOff").hidden = true;
   if ($("pvOff") && !t.pv) $("pvOff").hidden = true;
   if (t.link) showLink(t);
@@ -1222,6 +1900,7 @@ wsOnChange((list) => { printers = list.map((p) => ({ ...p })); markEmpty(); link
 function savePrinters(replace = false) { wsWrite(printers, replace); markEmpty(); linkShare(); }
 function markEmpty() {
   const none = !(wsRead() || []).length;
+  phRender();
   $("btnSettings").classList.toggle("attention", none);
   $("navBtn").classList.toggle("attention", none);
   $("btnSettings").title = none ? "Start here: add your printers (Find printers scans your network)" : "Printers, PrintWarden server, Spoolman and LaneTag Link";
@@ -1378,7 +2057,6 @@ function openSettings(part, then) {
 }
 function closeSettings(saved) {
   const parts = $("pegParts");
-  phonePairing = false;
   for (const id of ["pegScan", "pegPw", "pegLink", "pegApps"]) {
     // by class too: the Settings page has a #pegLink of its own
     const el = pegDoc && pegDoc.querySelector(".pegpart#" + id);
