@@ -549,6 +549,7 @@ async function linkConnect() {
       clearInterval(pairing);
       if (p.state === "allowed") {
         store(LINK_KEY, { url: c.url, token: p.token }); $("linkPair").hidden = true; linkShare();
+        if (phonePairing) { phonePairing = false; closeSettings(false); }
         if ((document.querySelector("#toolNav a.active") || {}).dataset?.id === "lanetag") show("lanetag");
       }
       else $("linkPair").innerHTML = `<p class="small">Not connected: ${p.state === "denied" ? "denied on LaneTag Link's page" : "the request ran out; press Connect again"}.</p>`;
@@ -709,7 +710,7 @@ function offerPw(url) {
   $("btnFullPw").onclick = (e) => { e.preventDefault(); go(); };
   const ban = $("pwBanner");
   ban.hidden = true;
-  if (load(STAY_KEY, "") === url) return;
+  if (load(STAY_KEY, "") === url || phoneMode()) return;
   let left = 8;
   const draw = () => {
     ban.innerHTML = `<span><b>Your PrintWarden answers</b> at <code>${esc(url.replace(/^https?:\/\//, ""))}</code>: all your printers with AI failure detection and timelapses, and these tools as its Pegboard tab. Switching in ${left} s…</span>
@@ -718,7 +719,7 @@ function offerPw(url) {
     $("pwStay").onclick = () => { clearInterval(timer); store(STAY_KEY, url); ban.hidden = true; };
   };
   ban.hidden = false; draw();
-  const timer = setInterval(() => { if (--left <= 0) { clearInterval(timer); go(); } else draw(); }, 1000);
+  const timer = setInterval(() => { if (phoneMode()) { clearInterval(timer); ban.hidden = true; } else if (--left <= 0) { clearInterval(timer); go(); } else draw(); }, 1000);
 }
 
 // PrintWarden's address: typed in Settings…, or remembered once found. Every
@@ -800,16 +801,66 @@ $("btnPwFind").onclick = async () => {
 // to the printer and Spoolman like a USB reader's scan; writing puts the
 // OpenSpool record Link builds for a Spoolman spool on the tag.
 const PHONE_NFC = "NDEFReader" in window && window.isSecureContext && window.top === window;
+const ANDROID = /Android/i.test(navigator.userAgent);
+const PHONE_SITE = "https://projects.die-hard.net/tools/pegboard/";
+// This browser is used as the reader: PrintWarden's own page (http) can't use
+// NFC, so Pegboard must not switch over to it by itself any more.
+const PHONE_KEY = "pegboard.phoneNfc";
+const phoneMode = () => PHONE_NFC && load(PHONE_KEY, false) === true;
+let phoneSetup = false;  // "Use this phone's NFC" was tapped: go on to Connect once Link is found
+let phonePairing = false;  // ...and close Settings… again once it is connected
+let phoneLink = "";      // Link's address, handed over by PrintWarden's page
+// From an http page: the same tab on the https site. The address goes in the
+// hash, which the browser doesn't send to the site; there it only fills in the form.
+const phoneSiteUrl = () => PHONE_SITE + "#lanetag" + (linkLocal() ? "" : "?phone=" + encodeURIComponent(linkConf().url));
+function phoneArrive() {
+  const m = location.hash.match(/^#lanetag\?phone=(.*)$/);
+  if (!m) return;
+  history.replaceState(null, "", "#lanetag");
+  if (!PHONE_NFC) return;
+  store(PHONE_KEY, true);
+  try { const u = new URL(decodeURIComponent(m[1])); if (u.protocol === "http:") phoneLink = u.host + u.pathname.replace(/\/+$/, ""); } catch (e) {}
+}
+// The setup panel's button: find Link, then Connect; the scan bar follows
+async function phoneUse() {
+  store(PHONE_KEY, true); phoneSetup = true;
+  $("ltPhone").disabled = true;
+  const st = await linkState();
+  if (!$("ltPhone")) return;
+  $("ltPhone").disabled = false;
+  if (st === "paired") { phoneSetup = false; show("lanetag"); return; }
+  if (st === "found") { phoneSetup = false; phonePairing = true; openSettings("apps", linkConnect); return; }
+  const box = $("ltScanBox");
+  scanLinks(box, $("ltScan"));
+  if (phoneLink) { box.querySelector(".ls-addr").value = phoneLink; box.querySelector(".ls-out").innerHTML = '<p class="small">This is the address PrintWarden\'s page gave: tap <b>Use</b> if it is yours.</p>'; }
+  else if (linkNets().length) box.querySelector(".ls-go").click();
+  else box.querySelector(".ls-out").innerHTML = '<p class="small">Check the network above and tap <b>Search</b>, or type LaneTag Link\'s address.</p>';
+  box.scrollIntoView({ block: "nearest" });
+}
+// Top of the setup panel, on Android only
+function phonePanel() {
+  if (PHONE_NFC) return '<div class="row"><button id="ltPhone" class="primary">Use this phone\'s NFC</button><span class="small">Reads and writes spool tags with this phone, through LaneTag Link.</span></div>';
+  if (!ANDROID) return "";
+  if (!window.isSecureContext) return `<div class="row"><a class="btnlink" id="ltPhone" href="${esc(phoneSiteUrl())}" target="_blank" rel="noopener">Use this phone's NFC ↗</a><span class="small">Opens projects.die-hard.net: Chrome allows NFC only on https pages.</span></div>`;
+  return '<p class="small"><b>To use this phone\'s NFC</b>, open this page in Chrome: this browser can\'t read tags.</p>';
+}
 let phoneScan = null;   // AbortController while scanning
 const b64bytes = (view) => { let s = ""; const u = new Uint8Array(view.buffer, view.byteOffset, view.byteLength); for (const x of u) s += String.fromCharCode(x); return btoa(s); };
 const fromB64 = (s) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
+const PHONE_BAR = PHONE_NFC || (ANDROID && !window.isSecureContext);
 function phoneSay(text) { const m = $("phMsg"); if (m) { m.textContent = text; m.title = text; } }
 function phoneBar(on) {
   let bar = $("phoneBar");
-  if (!PHONE_NFC) return;
+  if (!PHONE_BAR) return;
   if (!on) { if (bar) bar.hidden = true; return; }
   if (!bar) {
     bar = document.createElement("div"); bar.id = "phoneBar";
+    if (!PHONE_NFC) {  // an http page: the button opens the https one
+      bar.innerHTML = `<a class="btnlink" href="${esc(phoneSiteUrl())}" target="_blank" rel="noopener">Use this phone's NFC ↗</a><span class="ph-msg">Opens projects.die-hard.net: Chrome allows NFC only on https pages.</span>`;
+      $("frames").appendChild(bar);
+      bar.hidden = false;
+      return;
+    }
     bar.innerHTML = `<b>This phone's NFC</b><button id="phScan">Scan tags</button><button id="phWrite">Write a spool…</button><span class="ph-msg" id="phMsg">Tap Scan tags, then hold a spool's tag to the back of the phone.</span>`;
     $("frames").appendChild(bar);
     $("phScan").onclick = () => (phoneScan ? phoneStop() : phoneStart());
@@ -824,6 +875,7 @@ function phoneStop(text) {
   if (text) phoneSay(text);
 }
 async function phoneStart() {
+  store(PHONE_KEY, true);
   const ctrl = new AbortController();
   try {
     const reader = new NDEFReader();
@@ -884,6 +936,7 @@ async function showLink(t) {
     if (!box) { box = document.createElement("div"); box.id = "linkOff"; box.className = "link-off"; $("frames").appendChild(box); }
     box.hidden = false;
     box.innerHTML = `<h2>LaneTag Link</h2>
+      ${phonePanel()}
       <p class="lt-status"><b>${esc(c.url.replace(/^https?:\/\//, ""))}</b>: ${esc(linkWhat(st))}</p>
       <div class="row">
         ${st === "found" ? '<button id="ltConnect" class="primary">Connect…</button>' : ""}
@@ -903,9 +956,11 @@ async function showLink(t) {
       ${PHONE_NFC ? '<p><b>On this phone:</b> once LaneTag Link is connected, this tab reads and writes spool tags with the phone\'s own NFC.</p>' : ""}
       <p>LaneTag Link runs on your computer, or built into PrintWarden on a server. Pegboard looks for it on this computer and on your network; once it's found, <b>Connect</b> it here or under <b>Settings…</b> (you allow Pegboard once on Link's own page, with a code shown on both).</p>
       <p><a class="btnlink" href="${LANETAG_PAGE}" target="_blank" rel="noopener">All about LaneTag ↗</a> <span class="small">The LaneTag project page: Stations, Link, the Bridge, the Hub, tags and guides.</span></p>`;
+    if (PHONE_NFC) $("ltPhone").onclick = phoneUse;
     if ($("ltConnect")) $("ltConnect").onclick = () => openSettings("apps", linkConnect);
     if ($("ltScan")) $("ltScan").onclick = () => scanLinks($("ltScanBox"), $("ltScan"));
     $("ltRetry").onclick = () => show(t.id);
+    if (phoneSetup && st === "found") { phoneSetup = false; phonePairing = true; openSettings("apps", linkConnect); }
     return;
   }
   if ($("linkOff")) $("linkOff").hidden = true;
@@ -913,7 +968,7 @@ async function showLink(t) {
   if (!f) {
     const fr = document.createElement("iframe");
     fr.src = c.url + "/?embed"; fr.title = t.title;
-    if (PHONE_NFC) fr.classList.add("under-phone");
+    if (PHONE_BAR) fr.classList.add("under-phone");
     fr.allow = "local-network-access; local-network";  // Chrome's Local Network Access, for frames
     $("frames").appendChild(fr); frames[t.id] = fr;
   }
@@ -1323,7 +1378,12 @@ function openSettings(part, then) {
 }
 function closeSettings(saved) {
   const parts = $("pegParts");
-  for (const id of ["pegScan", "pegPw", "pegLink", "pegApps"]) { const el = $(id); if (el) parts.appendChild(document.adoptNode(el)); }
+  phonePairing = false;
+  for (const id of ["pegScan", "pegPw", "pegLink", "pegApps"]) {
+    // by class too: the Settings page has a #pegLink of its own
+    const el = pegDoc && pegDoc.querySelector(".pegpart#" + id);
+    if (el) parts.appendChild(document.adoptNode(el));
+  }
   pegDoc = null; pegApi = null;
   $("pegSettings").hidden = true;
   $("pegFrame").onload = null;
@@ -1520,6 +1580,7 @@ $("btnAboutClose").onclick = () => $("dlgAbout").close();
 $("httpsAbout").hidden = location.protocol !== "https:";
 markEmpty();
 
+phoneArrive();
 const wanted = location.hash.slice(1) || load("pt.tool", "");
 toolPaths();
 $("btnLite").querySelector("img").src = LITE.icon;
