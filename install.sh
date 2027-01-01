@@ -155,6 +155,10 @@ fi
 "$PREFIX/venv/bin/python" -c 'import onnxruntime' 2>/dev/null \
   || warn "onnxruntime is not available here: failure detection is off, the page and timelapses work"
 
+say "Installing the video server (MediaMTX)"
+"$PREFIX/venv/bin/python" "$PREFIX/app/printwarden/getmediamtx.py" "$PREFIX/bin" \
+  || warn "MediaMTX not installed: cameras come straight from the printers, not through PrintWarden"
+
 # --- settings that survive updates -------------------------------------------
 ENV_FILE="$CONF_DIR/printwarden.env"
 if [ ! -f "$ENV_FILE" ]; then
@@ -166,6 +170,7 @@ PRINTWARDEN_WORK=$DATA/work
 PRINTWARDEN_OUTPUT=${OUTPUT:-$DATA/timelapses}
 EOF
 fi
+grep -q '^PRINTWARDEN_MEDIAMTX=' "$ENV_FILE" || echo "PRINTWARDEN_MEDIAMTX=$PREFIX/bin/mediamtx" >> "$ENV_FILE"
 [ -n "$OUTPUT" ] && sed -i "s#^PRINTWARDEN_OUTPUT=.*#PRINTWARDEN_OUTPUT=$OUTPUT#" "$ENV_FILE"
 OUT_DIR=$(sed -n 's/^PRINTWARDEN_OUTPUT=//p' "$ENV_FILE")
 mkdir -p "$OUT_DIR"

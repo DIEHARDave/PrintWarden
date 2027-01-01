@@ -16,6 +16,8 @@
   <PostArgs/>
   <Requires>Your printers' Moonraker port (7125) must be reachable from Unraid. The AI model downloads on first start.</Requires>
   <Config Name="WebUI port" Target="8095" Default="8095" Mode="tcp" Description="Port of the PrintWarden page." Type="Port" Display="always" Required="true" Mask="false">8095</Config>
+  <Config Name="Video port (UDP)" Target="8189" Default="8189" Mode="udp" Description="Live video through PrintWarden (WebRTC). Keep the same number." Type="Port" Display="advanced" Required="false" Mask="false">8189</Config>
+  <Config Name="Video port (TCP)" Target="8189" Default="8189" Mode="tcp" Description="Live video where UDP is blocked. Keep the same number." Type="Port" Display="advanced" Required="false" Mask="false">8189</Config>
   <Config Name="Data" Target="/data" Default="/mnt/user/appdata/printwarden/data" Mode="rw" Description="Settings, printers, detection models and flagged frames." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/printwarden/data</Config>
   <Config Name="Timelapses" Target="/output" Default="/mnt/user/appdata/printwarden/output" Mode="rw" Description="Rendered timelapse videos. Point this at a share (for example /mnt/user/timelapses) to keep them out of appdata." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/printwarden/output</Config>
   <Config Name="Work" Target="/work" Default="/mnt/user/appdata/printwarden/work" Mode="rw" Description="Frames waiting to be rendered (temporary)." Type="Path" Display="advanced" Required="true" Mask="false">/mnt/user/appdata/printwarden/work</Config>

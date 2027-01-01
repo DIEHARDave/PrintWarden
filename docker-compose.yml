@@ -9,6 +9,8 @@ services:
     restart: unless-stopped
     ports:
       - "8095:8095"   # monitor + settings page
+      - "8189:8189/udp"   # live video (WebRTC); the same number on both sides
+      - "8189:8189/tcp"
     environment:
       TZ: ${TZ:-UTC}
       # PUID: 1000          # owner of the files in /data, /work, /output

@@ -102,6 +102,17 @@ class FfmpegOptions:
 
 
 @dataclass
+class VideoOptions:
+    # Live cameras through this server as WebRTC (see video.py).
+    enabled: bool = True
+    # UDP and TCP, from the browser straight to this server. In Docker, publish
+    # the same number on the host.
+    port: int = 8189
+    # Cameras encoded at once for the page's tiles; 0 = two per CPU core.
+    max_tiles: int = 0
+
+
+@dataclass
 class DetectionOptions:
     # Seconds between snapshots while printing. Obico's scoring is tuned for 10.
     interval: int = 10
@@ -198,6 +209,7 @@ class Config:
     notify: NotifyOptions = field(default_factory=NotifyOptions)
     web: WebOptions = field(default_factory=WebOptions)
     storage: StorageOptions = field(default_factory=StorageOptions)
+    video: VideoOptions = field(default_factory=VideoOptions)
     # output_dir as config.yaml (or PRINTWARDEN_OUTPUT) set it, before the page
     # changed it: always an allowed place for the timelapses.
     output_base: Path | None = None
@@ -288,7 +300,7 @@ def load(path: Path) -> Config:
     sub = {k: _build(cls, raw.pop(k, None), f"{path}: {k}")
            for k, cls in (("ffmpeg", FfmpegOptions), ("detection", DetectionOptions),
                           ("notify", NotifyOptions), ("web", WebOptions),
-                          ("storage", StorageOptions))}
+                          ("storage", StorageOptions), ("video", VideoOptions))}
     for key in ("output_dir", "work_dir", "state_file", "settings_file"):
         if key in raw:
             raw[key] = Path(raw[key])

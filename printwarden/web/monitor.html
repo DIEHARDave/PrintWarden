@@ -286,7 +286,7 @@
     background: var(--video-bg);
     cursor: zoom-in;
   }
-  .video img.cam {
+  .video img.cam, .video video.cam {
     position: absolute; inset: 0;
     width: 100%; height: 100%;
     object-fit: var(--fit, contain);
@@ -609,6 +609,7 @@
     max-height: calc(100vh - 64px);
     background: #000; cursor: auto;
   }
+  .zoom .zframe video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
   .zoom .zframe iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
   .zoom .hint { position: absolute; bottom: 10px; left: 16px; color: #bbb; font-size: 12px; }
 
@@ -969,6 +970,9 @@
   <section id="pwRemote" class="sset" hidden>
     <h2>Remote access</h2>
     <p>Reach this page and the printers from anywhere, as if you were at home, through your own private <a href="https://tailscale.com" target="_blank" rel="noopener">Tailscale</a> network. Nothing is opened to the internet: only devices signed in to your Tailscale can use it.</p>
+    <div class="pwglob">
+      <label id="videoViaL" title="The server reads each camera once and sends it here as light H.264 video (WebRTC), instead of a full MJPEG stream from the printer. Cameras with their own WebRTC player, such as the Snapmaker U1's, always use that. Kept in this browser.">Camera video through this server <select id="videoVia"><option value="auto">When I'm away from home</option><option value="always">Always</option><option value="never">Never: straight from the printers</option></select></label>
+    </div>
     <div id="rmState" class="pwnote"></div>
     <div id="rmForm">
       <div class="pwglob">
@@ -1580,6 +1584,7 @@ function applyOrientation(t) {
   t.img.style.transform = tr;
   t.lov.style.transform = tr;
   if (t.webrtc) t.webrtc.style.transform = tr;
+  if (t.relay) t.relay.video.style.transform = tr;
 }
 
 // --- view controls ----------------------------------------------------
@@ -2149,6 +2154,7 @@ function setCam(t, i) {
   const c = t.cams[i];
   if (!c) return;
   stopStream(t);
+  t.relaySkip = false;
   t.camIdx = i;
   t.stream = i ? c.stream : "";
   t.cam = c.cam;
@@ -2176,6 +2182,92 @@ function makeWebrtc(t) {
   t.webrtc = f;
   t.msg.style.display = "none";
 }
+// --- camera video through the PrintWarden server ------------------------
+// The server reads the camera once and sends it to this browser as H.264 over
+// WebRTC (api/video): a fifth of the MJPEG's bandwidth or less, and however many
+// watch, the printer serves one. Used when this browser is away from home (the
+// server tells, over Tailscale), or always / never as set in Settings.
+// WebRTC cameras keep their own player: as light, and never MJPEG on a U1.
+const RELAY_WAIT_MS = 8000;      // from the server's answer to the first picture
+const RELAY_RETRY_MS = 60000;    // straight from the printer meanwhile
+let videoVia = store.get("videoVia", "auto");
+let relayInfo = store.get("relayInfo", { available: false, away: false });   // from the last visit until the server answers
+const relayOn = () => relayInfo.available && (videoVia === "always" || (videoVia === "auto" && relayInfo.away));
+function setRelayInfo(info) {
+  const was = relayOn();
+  const next = { available: !!info?.available, away: !!info?.away };
+  if (next.available !== relayInfo.available || next.away !== relayInfo.away) { relayInfo = next; store.set("relayInfo", next); }
+  if (was !== relayOn()) restartRelayed();
+}
+function restartRelayed() {
+  tiles.forEach((t) => { if (!t.webrtc && t.snapMode !== true) { t.relaySkip = false; stopStream(t); startStream(t); } });
+}
+// The camera's address as the server reaches it
+const relayUrl = (t) => { const s = t.stream || t.p.stream; return isRtsp(s) ? s : streamUrl(t.p, s); };
+// Plays url in video. onEnd(busy, played) once, when it can't start or stops.
+function playRelay(video, url, quality, onEnd) {
+  const pc = new RTCPeerConnection();
+  let over = false, played = false, timer = 0;
+  const end = (busy) => { if (over) return; over = true; clearTimeout(timer); pc.close(); onEnd(busy, played); };
+  const onPlaying = () => { played = true; clearTimeout(timer); };
+  pc.addTransceiver("video", { direction: "recvonly" });
+  pc.ontrack = (e) => { const ms = e.streams[0] || new MediaStream([e.track]); video.addEventListener("playing", onPlaying, { once: true }); video.srcObject = ms; video.play().catch(() => {}); };
+  pc.onconnectionstatechange = () => { if (pc.connectionState === "failed") end(false); };
+  (async () => {
+    await pc.setLocalDescription(await pc.createOffer());
+    if (pc.iceGatheringState !== "complete") {
+      await new Promise((res) => {
+        setTimeout(res, 1000);
+        pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") res(); });
+      });
+    }
+    if (over) return;
+    const r = await fetch("api/video", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url, quality, sdp: pc.localDescription.sdp }) });
+    const d = await r.json().catch(() => ({}));
+    if (over) return;
+    if (!r.ok) { end(!!d.busy); return; }
+    await pc.setRemoteDescription({ type: "answer", sdp: d.sdp });
+    timer = setTimeout(() => { if (!played) end(false); }, RELAY_WAIT_MS);
+  })().catch(() => end(false));
+  return { video, close() { over = true; clearTimeout(timer); pc.close(); } };
+}
+function newVideo() {
+  const v = document.createElement("video");
+  v.autoplay = v.muted = v.playsInline = true;
+  return v;
+}
+function startRelay(t) {
+  if (t.relay) return;
+  const v = newVideo();
+  v.className = "cam";
+  v.title = "Through the PrintWarden server";
+  v.style.transform = imgTransform(t.p, t.cam);
+  v.addEventListener("playing", () => { t.msg.style.display = "none"; });
+  t.img.style.visibility = "hidden";   // empty meanwhile
+  t.img.after(v);
+  t.relay = playRelay(v, relayUrl(t), "tile", (busy, played) => {
+    dropRelay(t);
+    if (played) { t.retry = setTimeout(() => startStream(t), 1000); return; }   // the network changed: open it again
+    // No video from the server: straight from the printer. When the server is
+    // only busy, snapshots: full MJPEG would be the slowest thing to add.
+    t.relaySkip = true;
+    if (busy && t.cam?.snapshot_url) {
+      t.snapMode = "busy";
+      t.img.title = "Snapshots every 2 s: the PrintWarden server already sends as many cameras as it can";
+    }
+    startStream(t);
+    t.relayT = setTimeout(() => { stopStream(t); t.relaySkip = false; startStream(t); }, RELAY_RETRY_MS);
+  });
+}
+function dropRelay(t) {
+  if (!t.relay) return;
+  t.relay.close();
+  t.relay.video.srcObject = null;
+  t.relay.video.remove();
+  t.img.style.visibility = "";
+  t.relay = null;
+}
 function startStream(t) {
   if (t.p.show === false || document.hidden || !showRow("cam")) return;
   if (!(t.stream || t.p.stream)) {   // Camera: None in Settings
@@ -2189,6 +2281,7 @@ function startStream(t) {
     if (t.webrtc.getAttribute("src") !== u) t.webrtc.src = u;
     return;
   }
+  if (!t.snapMode && !t.relaySkip && relayOn()) { startRelay(t); return; }
   if (t.snapMode) {
     clearTimeout(t.snapT);
     const u = snapshotUrl(t);
@@ -2202,6 +2295,9 @@ function startStream(t) {
 function stopStream(t) {
   clearTimeout(t.retry);
   clearTimeout(t.snapT);
+  clearTimeout(t.relayT);
+  dropRelay(t);
+  if (t.snapMode === "busy") { t.snapMode = false; t.relaySkip = false; t.img.title = ""; }
   if (t.webrtc) {
     // Dropping the frame ends the session, freeing one of the printer's few WebRTC slots
     t.webrtc.removeAttribute("src");
@@ -3578,6 +3674,7 @@ async function fetchWatch() {
     const data = res.ok ? await res.json() : null;
     if (!Array.isArray(data?.printers)) throw new Error("no PrintWarden server here");
     watchOn = true;
+    setRelayInfo(data.video);
     watchMeta = { interval: data.interval, model_ready: data.model_ready, model_error: data.model_error, to_review: data.to_review || 0, storage_low: !!data.storage_low };
     tiles.forEach((t) => {
       t.watch = data.printers.find((w) => w.host === t.p.host) || null;
@@ -4305,6 +4402,22 @@ function openZoom(t) {
     $("zoom").classList.add("open");
     return;
   }
+  if (t.relay) {
+    // The tile's own picture at once, full quality as soon as it plays
+    $("zoomCap").textContent = displayName(t);
+    $("zoomHint").textContent = "";
+    $("zoomImg").style.display = "none";
+    const box = document.createElement("div");
+    box.className = "zframe";
+    box.style.setProperty("--zoom-ar", view.ar);
+    const small = newVideo(), big = newVideo();
+    for (const v of [small, big]) { v.style.transform = imgTransform(t.p, t.cam); box.appendChild(v); }
+    small.srcObject = t.relay.video.srcObject;
+    zoomRelay = playRelay(big, relayUrl(t), "full", () => { zoomRelay = null; big.remove(); });
+    $("zoom").appendChild(box);
+    $("zoom").classList.add("open");
+    return;
+  }
   $("zoomCap").textContent = displayName(t);
   $("zoomHint").textContent = "";
   $("zoomImg").style.display = "";
@@ -4332,7 +4445,9 @@ function openScreenZoom(t) {
 }
 let zoomScreen = null;
 let zoomCam = null;   // a WebRTC tile paused while its camera is enlarged
+let zoomRelay = null;  // the full-quality video from the PrintWarden server
 function closeZoom() {
+  if (zoomRelay) { zoomRelay.close(); zoomRelay = null; }
   if (zoomCam) { const t = zoomCam; zoomCam = null; startStream(t); }
   $("zoom").classList.remove("open");
   $("zoomImg").src = "data:,";
@@ -4614,6 +4729,7 @@ $("settingsBtn").addEventListener("click", (e) => {
   $("spoolmanUrl").value = spoolmanBase;
   $("autoSync").checked = autoSync;
   $("hideTimelapse").checked = hideTimelapse;
+  $("videoVia").value = videoVia;
   $("hideWeight").checked = hideWeight;
   $("consoleFilters").value = consoleFilters.join("\n");
   $("cfMsg").textContent = "";
@@ -4686,6 +4802,8 @@ $("saveSettings").addEventListener("click", async () => {
   store.set("autoSync", autoSync);
   hideTimelapse = $("hideTimelapse").checked;
   store.set("hideTimelapse", hideTimelapse);
+  videoVia = $("videoVia").value;
+  store.set("videoVia", videoVia);
   hideWeight = $("hideWeight").checked;
   store.set("hideWeight", hideWeight);
   settingsSaved = true;
