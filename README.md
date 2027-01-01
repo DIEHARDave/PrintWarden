@@ -17,12 +17,68 @@ Pegboard is powered by PrintWarden. PrintWarden comes with **the full Pegboard**
 
 ![PrintWarden showing five printers: camera, AI Monitor card, remote screen, print preview, temperatures and spools for each](docs/ai-monitor-overview.png)
 
-## What it does
+## Why PrintWarden?
 
-- **Watches every printer on one page** at `http://<docker host>:8095/`: live camera, remote screen, a Mainsail-style card with progress, ETA and temperatures, and the spool in each lane (from Moonraker `lane_data`, AFC and Spoolman).
-- **Renders timelapses off the printer.** When a print finishes, it downloads the moonraker-timelapse frames, renders them with ffmpeg and saves the video to a network share. Printers that render on-device (Snapmaker U1) have their finished videos copied instead.
-- **Looks for failures while printing**: Obico's spaghetti model, a detached-part check (moved, tipped over or came off the bed), and our own problem-type detector (trial). Each can alert (Discord, Telegram, email, printer console) or alert and pause the print.
-- **Collects training data.** Capture frames from any camera, label problems on the AI Training page, and export a YOLO dataset to train the next detector.
+Every part of PrintWarden started as a problem with my own printers. Here is the list.
+
+**Lite** works in your browser with nothing to install. **Server** needs PrintWarden running in Docker on another machine. **Plugin** also needs the small [printer plugin](#printer-plugin).
+
+### "I have five printers and five browser tabs."
+
+One page shows every printer: its camera, its touchscreen, progress, time left, temperatures and the spool in each lane. It finds the printers on your network for you. *(Lite)*
+
+### "I came back to a bird's nest of filament."
+
+PrintWarden runs Obico's spaghetti model on your own machine: no account and no cloud. It learns what each printer normally looks like, so a cluttered camera view doesn't keep setting it off. Set each printer to alert you, or to alert you and pause. *(Server)* See [Failure detection](#failure-detection).
+
+### "The part came off the bed, and nothing looked wrong until it was too late."
+
+The spaghetti model can't see a part that tipped over or got knocked aside, because it still looks like a clean part. A second check watches for parts that moved and tells you within a few minutes. *(Server)* See [Detached parts](#detached-parts).
+
+### "I started a print on top of the last one."
+
+Before a print starts, PrintWarden compares a camera picture with pictures of that bed when empty. If something is on the bed, the print waits before anything homes or moves, and you get the picture with a button to start or cancel. *(Server + Plugin)* See [Printer plugin](#printer-plugin).
+
+### "What if PrintWarden itself is down?"
+
+You choose what happens. By default, the print starts with a warning in the printer's console. Set it to pause, and the print waits until you start or cancel it, so nothing runs without the bed check. The setting lives on the printer, so it works even while PrintWarden is off. *(Plugin)*
+
+### "It paused my print. Now what?"
+
+A window opens on the page with the picture that caused the pause and what found it (spaghetti or a moved part). Look closer, or label it for training, then choose **Resume**, or **Resume & Disable**. That one switches the check to alert only, so it keeps watching but won't pause again. *(Server)*
+
+### "My printer has its own AI, but it pauses and doesn't tell anyone."
+
+When the Snapmaker U1, the Sovol M1D or a Zmod printer with its spaghetti detector pauses by itself, PrintWarden tells you and keeps the picture. On the M1D, it also turns detection on for every print, so you don't have to. *(Server + Plugin)* See [Printer's own AI detection](#printers-own-ai-detection).
+
+### "Timelapses fill up my printer and take forever to render there."
+
+When a print finishes, PrintWarden downloads the frames, renders the video on a faster machine and saves it to your network share. *(Server)* See [Timelapses](#timelapses).
+
+### "My alerts only come to one app."
+
+Discord, Telegram, email and the printer's own console, all at once, each with the picture. *(Server)* See [Alert channels](#alert-channels).
+
+### "Too many false alarms."
+
+Press **Not a failure** to quiet it for the rest of that print. Label the frames it flagged on the AI Training page, and they go into training the next detector. *(Server)* See [Training data](#training-data).
+
+### "I want to check on a print from my phone when I'm out."
+
+Remote access over Tailscale, without opening ports on your router. *(Server)* See [Remote access](#remote-access-tailscale).
+
+### "Which spool is in which lane again?"
+
+The spool in each lane comes from AFC, Spoolman and LaneTag tag readers, which are built in. *(Lite shows spools; the Server adds LaneTag readers)* See [LaneTag Link](#lanetag-link-tag-readers-and-a-scale).
+
+### What about Mainsail, Fluidd and Obico?
+
+- **Mainsail and Fluidd** control one printer. PrintWarden doesn't replace them. It watches all your printers, and **OPEN PRINTER** on a printer's card takes you to Mainsail or Fluidd when you need it.
+- **Obico** finds spaghetti. PrintWarden runs the same model locally in one container, and adds the moved-part check, the bed check, the printers' own AI, timelapses and the multi-printer page.
+
+### Works with
+
+Zmod (AD5X, Creator 5), Kiln OS, Snapmaker U1, Sovol M1D, FLSUN T1 and any printer running Klipper with Moonraker. Nothing has to be installed on a printer. The plugin is optional and adds the bed check and the printers' own AI. See [Not supported](#not-supported).
 
 ## Install
 
