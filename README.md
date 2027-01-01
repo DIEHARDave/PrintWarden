@@ -9,11 +9,11 @@
 
 One app that watches all your Klipper/Moonraker printers from a web page, renders their timelapses off the printer, and looks for failed prints with AI.
 
-> **New here?** The [getting started guide](https://projects.die-hard.net/guides/printwarden-getting-started) walks through what PrintWarden does, trying it in your browser with Pegboard Online, and installing it.
+> **New here?** The [getting started guide](https://projects.die-hard.net/guides/printwarden-getting-started) walks through what PrintWarden does, trying it in your browser with PrintWarden Lite, and installing it.
 
 It brings three earlier projects together: Printer Monitor (the multi-printer page), Print Watch (failure detection) and TimelapseOffload (timelapse rendering). It runs in Docker on another machine. Nothing is installed on the printers.
 
-Pegboard is powered by PrintWarden. PrintWarden comes with **the full Pegboard**, the Workshop's printer tools in one window (Printer Plugins Manager, HelixScreen Layout Editor, Spool Rack), as its front page. The online version, **[Pegboard Online](https://projects.die-hard.net/tools/pegboard/)**, runs in your browser with no server and is powered by **PrintWarden Lite**, the monitor without detection or timelapses.
+**[PrintWarden Lite](https://projects.die-hard.net/printwarden/lite/)** is the monitor on its own: it runs in your browser with no server, without detection or timelapses. The server has **[Pegboard](https://projects.die-hard.net/tools.html)**, the Workshop's printer tools (Printer Plugins Manager, HelixScreen Layout Editor, Spool Rack), as a tab.
 
 ![PrintWarden showing five printers: camera, AI Monitor card, remote screen, print preview, temperatures and spools for each](docs/ai-monitor-overview.png)
 
@@ -75,6 +75,10 @@ The spool in each lane comes from AFC, Spoolman and LaneTag tag readers, which a
 
 - **Mainsail and Fluidd** control one printer. PrintWarden doesn't replace them. It watches all your printers, and **OPEN PRINTER** on a printer's card takes you to Mainsail or Fluidd when you need it.
 - **Obico** finds spaghetti. PrintWarden runs the same model locally in one container, and adds the moved-part check, the bed check, the printers' own AI, timelapses and the multi-printer page.
+
+### Also in the box: Pegboard
+
+The Workshop's printer tools in one place: the Printer Plugins Manager, the HelixScreen Layout Editor and Spool Rack. On the server they are the **Pegboard** tab; [Pegboard](https://projects.die-hard.net/tools.html) also runs on its own in your browser.
 
 ### Works with
 
@@ -169,7 +173,7 @@ PrintWarden only needs Moonraker. A few things come from a web interface when th
 
 ![One printer column during a detached-part alert, with flagged frames in the activity list and a Printer Error dialog on the remote screen](docs/moved-part-alert.png)
 
-`http://<docker host>:8095/` opens **the full Pegboard**, which is part of PrintWarden: the Workshop's printer tools in one window, with PrintWarden as its first tab (the full version, since it runs on this server). Its online version, **[Pegboard Online](https://projects.die-hard.net/tools/pegboard/)**, needs no server and has PrintWarden Lite in that place. Next to it are Printer Plugins Manager, the HelixScreen Layout Editor and Spool Rack, all sharing one printer list and one Spoolman address. PrintWarden on its own is at `/monitor/`; the tools are at `/tools/<name>/`. `tools/sync-pegboard.sh` refreshes the bundled copies from the site.
+`http://<docker host>:8095/` opens PrintWarden: the monitor with its Timelapses, AI Monitoring and LaneTag tabs, then a **Pegboard** tab with the Workshop's printer tools (Printer Plugins Manager, the HelixScreen Layout Editor and Spool Rack), all sharing one printer list and one Spoolman address. [PrintWarden Lite](https://projects.die-hard.net/printwarden/lite/) is the same monitor in a browser without a server. PrintWarden on its own is at `/monitor/`; the tools are at `/tools/<name>/`. Pegboard's own page lives here (`printwarden/web/tools/pegboard/`, which the site copies); `tools/sync-pegboard.sh` refreshes the other tools' bundled copies from the site.
 
 One **Settings** window holds everything: Pegboard's **Printers…** and **Settings…** buttons and PrintWarden's own **Settings** button all open PrintWarden's Settings over the whole page, with Pegboard's parts in it (finding printers from the browser or through LaneTag Link, Printventory, the LaneTag Link connection). Each printer's **⟳** reads that printer again: its name from Fluidd or Mainsail, its camera and screen from Moonraker's webcam list (orientation back to the printer's own), and its timelapse kind for AI Monitoring (Render frames with moonraker-timelapse's frames folder, Copy videos for a printer that renders its own, such as the Snapmaker U1). Like every change there, it is kept when you press **Save**.
 
@@ -376,9 +380,10 @@ use the addresses is up to your Tailscale access rules.
 - **At home**, turn Tailscale off on the phone if cameras feel slow; otherwise its traffic to the printers takes a detour through the server.
 - **Without the page:** `TS_AUTHKEY` in `.env` signs the container in with an auth key; `TS_LOGIN_SERVER` uses your own Headscale server.
 
-[Pegboard Online](https://projects.die-hard.net/tools/pegboard/) remembers this
+[Pegboard](https://projects.die-hard.net/tools/pegboard/) remembers this
 server (Settings… > PrintWarden server, or by itself once it has found it) and
-switches to it whenever it answers, at home or over Tailscale. Checking needs
+switches to it whenever it answers, at home or over Tailscale;
+[PrintWarden Lite](https://projects.die-hard.net/printwarden/lite/) then shows a note with an **Open it** link. Checking needs
 Chrome or Edge 142 or newer; in other browsers use its **Open it** button. For
 that, PrintWarden tells that one site its name and version (`/api/hello`),
 nothing else.
