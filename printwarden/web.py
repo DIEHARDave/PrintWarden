@@ -64,6 +64,9 @@ async def front(request: web.Request) -> web.Response:
     # the page names itself PrintWarden once it finds this server; the tab
     # title says so from the start
     page.text = re.sub(r"<title>[^<]*</title>", "<title>PrintWarden</title>", page.text, count=1)
+    # and it knows it is on PrintWarden without waiting for /api/status, which
+    # can be slow over Tailscale through a relay
+    page.text = page.text.replace("<head>", '<head>\n<meta name="printwarden" content="server">', 1)
     return page
 
 

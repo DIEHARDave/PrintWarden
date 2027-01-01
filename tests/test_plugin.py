@@ -520,13 +520,14 @@ def test_pegboard_front_page(tmp_path):
                 out[t] = (r.status, "<!doctype html" in (await r.text()).lower())
             r = await client.get("/")
             front = await r.text()
-            out["front"] = (r.status, "<title>PrintWarden</title>" in front, "const TOOLS" in front)
+            out["front"] = (r.status, "<title>PrintWarden</title>" in front, "const TOOLS" in front,
+                            '<meta name="printwarden"' in front)
             r = await client.get("/monitor/")
             out["monitor"] = '<base href="/">' in await r.text()
         return out
 
     out = asyncio.run(run())
-    assert out["front"] == (200, True, True)          # the front page itself, named PrintWarden
+    assert out["front"] == (200, True, True, True)    # the front page itself, named PrintWarden, marked as ours
     assert out["/tools/pegboard/"] == (302, "/")       # its old address
     assert out["/tools/pegboard/?x=1"] == (302, "/?x=1")
     assert out["/tools/pegboard"] == (302, "/")
