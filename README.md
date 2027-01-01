@@ -312,6 +312,13 @@ Pegboard's **Timelapses** tab (only with the full PrintWarden; also `/files/`, a
 
 ## LaneTag Link (tag readers and a scale)
 
+Only want to use an Android phone's NFC? That needs no LaneTag Link. Open the
+LaneTag tab in Chrome on the phone and tap **Use this phone's NFC**: it opens
+[Pegboard](https://projects.die-hard.net/tools/pegboard/#lanetag) on https
+(Chrome allows NFC only there), which offers to take over your printer list.
+Each printer needs [LaneTag for Klipper](https://github.com/DIEHARDave/lanetag-klipper)
+and `https://projects.die-hard.net` in its Moonraker `cors_domains`.
+
 [LaneTag Link](https://github.com/DIEHARDave/LaneTag) (NFC filament tags and
 spool weights for your printers and Spoolman) can run inside PrintWarden: a
 PN532 board or a LaneTag Bridge on the server's USB reads spool tags, and
