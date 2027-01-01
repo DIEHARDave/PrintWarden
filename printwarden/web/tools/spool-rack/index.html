@@ -1855,7 +1855,7 @@ function needUrl() {
   if (!none) return false;
   $("welcome").innerHTML = `<h2>Where is your Spoolman?</h2>
     <p>Spool Rack shows your <a href="https://github.com/Donkie/Spoolman" target="_blank" rel="noopener">Spoolman</a> spools by printer and lane.
-      Enter Spoolman's address, for example <code>http://192.168.1.20:7912</code>${EMBEDDED ? " (it's also under <b>Settings…</b> in Pegboard's top bar)" : ""}.</p>
+      Enter Spoolman's address, for example <code>http://192.168.1.20:7912</code>${EMBEDDED ? " (it's also under <b>Settings…</b> in the top bar)" : ""}.</p>
     <div class="row"><input id="wUrl" placeholder="http://192.168.1.20:7912"><button class="primary" id="wGo">Connect</button></div>
     <p class="muted">Lanes come from each spool's <b>Location</b> in Spoolman: <code>&lt;printer&gt; lane1</code>, <code>T0</code>, <code>slot2</code>…
       (LaneTag, PrintWarden's Sync and AFC write them this way). Spools without a printer location wait in the <b>Unassigned</b> column.</p>`;
