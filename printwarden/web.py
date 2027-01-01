@@ -58,9 +58,13 @@ TOOL_PAGES = ("pegboard", "printer-plugins", "helix-layout", "spool-rack")
 
 
 async def front(request: web.Request) -> web.Response:
-    """/ opens the front page (the hash, e.g. #spools, is kept by the browser)."""
+    """The front page, at / (it opens the tab in the hash, e.g. #spools)."""
     learn_url(request)
-    raise web.HTTPFound("/tools/pegboard/" + (f"?{request.query_string}" if request.query_string else ""))
+    page = _page("tools/pegboard/index.html")
+    # the page names itself PrintWarden once it finds this server; the tab
+    # title says so from the start
+    page.text = re.sub(r"<title>[^<]*</title>", "<title>PrintWarden</title>", page.text, count=1)
+    return page
 
 
 async def tool_page(request: web.Request) -> web.Response:
@@ -69,15 +73,11 @@ async def tool_page(request: web.Request) -> web.Response:
         raise web.HTTPFound("/monitor/" + (f"?{request.query_string}" if request.query_string else ""))
     if name not in TOOL_PAGES:
         raise web.HTTPNotFound(text="no such tool")
+    if name == "pegboard":              # the front page moved to / (the browser keeps the hash)
+        raise web.HTTPFound("/" + (f"?{request.query_string}" if request.query_string else ""))
     if not request.path.endswith("/"):
         raise web.HTTPFound(f"/tools/{name}/")
-    page = _page(f"tools/{name}/index.html")
-    if name == "pegboard":
-        learn_url(request)
-        # the page names itself PrintWarden once it finds this server; the tab
-        # title says so from the start
-        page.text = re.sub(r"<title>[^<]*</title>", "<title>PrintWarden</title>", page.text, count=1)
-    return page
+    return _page(f"tools/{name}/index.html")
 
 
 async def to_monitor(request: web.Request) -> web.Response:

@@ -838,7 +838,7 @@
   <details class="rowsmenu pmenu" id="printersMenu"><summary title="Show or hide printers">Printers ▾</summary><div id="printersList"></div></details>
   <a class="wlink pwfull" id="fullLink" href="https://github.com/DIEHARDave/PrintWarden#readme" target="_blank" rel="noopener" hidden title="The full PrintWarden runs on a small server on your network (Docker or Linux): AI failure detection that can pause a print before it turns to spaghetti, timelapse videos rendered for you, a bed check before every print, Discord alerts, and more. Free and open source.">Get the full PrintWarden: AI failure detection, timelapses ↗</a>
   <span class="spacer"></span>
-  <a class="wlink" id="filesLink" href="tools/pegboard/#timelapses" target="_top" data-tab="timelapses" hidden title="Timelapse videos on the PrintWarden server: watch, download, delete">Timelapses</a>
+  <a class="wlink" id="filesLink" href="/#timelapses" target="_top" data-tab="timelapses" hidden title="Timelapse videos on the PrintWarden server: watch, download, delete">Timelapses</a>
   <a class="wlink" id="watchLink" href="label/" target="_blank" rel="noopener" data-tab="ai" hidden title="AI Training: label frames for the next detector">AI Training<span class="wcount" id="watchCount"></span></a>
   <button id="settingsBtn" type="button">Settings</button>
 </div>
@@ -1000,7 +1000,7 @@
       <label title="ffmpeg preset: slower makes smaller files at the same quality and takes more CPU on the server.">Encoder speed <select id="pwPreset"><option>ultrafast</option><option>superfast</option><option>veryfast</option><option>faster</option><option>fast</option><option>medium</option><option>slow</option><option>slower</option><option>veryslow</option></select></label>
       <label>Cancelled or failed prints <select id="pwCancelled"><option value="0">No timelapse</option><option value="1">Render them too</option></select></label>
     </div>
-    <div class="actions"><a class="btn" id="pwOpenTl" href="tools/pegboard/#timelapses" target="_top" data-tab="timelapses">Open Timelapses</a><span class="pwmsg">watch, download and delete the videos (Pegboard's Timelapses tab)</span><span id="pwDirMsg" class="pwmsg"></span></div>
+    <div class="actions"><a class="btn" id="pwOpenTl" href="/#timelapses" target="_top" data-tab="timelapses">Open Timelapses</a><span class="pwmsg">watch, download and delete the videos (Pegboard's Timelapses tab)</span><span id="pwDirMsg" class="pwmsg"></span></div>
     <p style="margin-top:10px"><b>Running PrintWarden in Docker?</b> It saves inside the container, at the folder above. Out of the box, <code>/output</code> is a Docker volume on the Docker machine's own disk; on Windows and Mac that is inside Docker Desktop's virtual disk, which grows as videos are added and doesn't give the space back by itself. If you plan to keep lots of timelapses, mount a folder or NAS share from outside the container in <code>docker-compose.yml</code> (for example <code>- D:/Timelapses:/output</code> under <code>volumes:</code>, or use <code>docker-compose.nas.yml</code> for a NAS share), then recreate the container. Folders you can pick here: <span id="pwRoots"></span> (add more under <code>storage: roots:</code> in config.yaml). Changing the folder doesn't move videos already saved: new ones go to the new folder, and the Timelapses tab shows the folder set here.</p>
   </section>
   <div class="actions">
@@ -3704,6 +3704,8 @@ async function fetchWatch() {
   $("fullBanner").hidden = watchOn || store.get("fullBannerClosed", false);
   if (bannerWas !== $("fullBanner").hidden && fitting()) scheduleFit();
   $("brandBox").classList.toggle("lite", !watchOn);
+  // Inside PrintWarden's front page, whose top bar already carries the name: no second one
+  $("brandBox").style.display = watchOn && IN_PEGBOARD ? "none" : "";
   if ($("brand").textContent !== brand) {
     // The tab's icon too: PrintWarden Lite's favicon without a server (docs/logo/favicon-lite.svg)
     const icon = document.querySelector('link[rel="icon"]');

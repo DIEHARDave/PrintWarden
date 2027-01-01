@@ -511,21 +511,26 @@ def test_pegboard_front_page(tmp_path):
                         web.get("/tools/{tool}/", pwweb.tool_page)])
         out = {}
         async with TestClient(TestServer(app)) as client:
-            for path in ("/", "/?x=1", "/monitor", "/tools/pegboard", "/tools/printwarden-lite/?embed", "/tools/nope/"):
+            for path in ("/tools/pegboard/", "/tools/pegboard/?x=1", "/tools/pegboard", "/monitor",
+                         "/tools/printwarden-lite/?embed", "/tools/nope/"):
                 r = await client.get(path, allow_redirects=False)
                 out[path] = (r.status, r.headers.get("Location"))
             for t in pwweb.TOOL_PAGES:
                 r = await client.get(f"/tools/{t}/")
                 out[t] = (r.status, "<!doctype html" in (await r.text()).lower())
+            r = await client.get("/")
+            front = await r.text()
+            out["front"] = (r.status, "<title>PrintWarden</title>" in front, "const TOOLS" in front)
             r = await client.get("/monitor/")
             out["monitor"] = '<base href="/">' in await r.text()
         return out
 
     out = asyncio.run(run())
-    assert out["/"] == (302, "/tools/pegboard/")
-    assert out["/?x=1"] == (302, "/tools/pegboard/?x=1")
+    assert out["front"] == (200, True, True)          # the front page itself, named PrintWarden
+    assert out["/tools/pegboard/"] == (302, "/")       # its old address
+    assert out["/tools/pegboard/?x=1"] == (302, "/?x=1")
+    assert out["/tools/pegboard"] == (302, "/")
     assert out["/monitor"] == (302, "/monitor/")
-    assert out["/tools/pegboard"] == (302, "/tools/pegboard/")
     assert out["/tools/printwarden-lite/?embed"] == (302, "/monitor/?embed")
     assert out["/tools/nope/"][0] == 404
     for t in pwweb.TOOL_PAGES:
