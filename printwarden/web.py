@@ -47,16 +47,18 @@ async def monitor(request: web.Request) -> web.Response:
     return web.Response(text=html, content_type="text/html", headers={"Cache-Control": "no-cache"})
 
 
-# Pegboard (projects.die-hard.net/tools/pegboard/) is PrintWarden's front page:
-# the Workshop tools in one window, with the full PrintWarden as its first tool
-# (Pegboard asks /api/status and uses /monitor/ when it answers). The tool pages
-# are copies under web/tools/<name>/index.html, refreshed by tools/sync-pegboard.sh;
-# they keep their site paths so their links to each other work.
+# The front page is the page Pegboard Online uses on the site
+# (projects.die-hard.net/tools/pegboard/). It asks /api/status, and when this
+# server answers it becomes PrintWarden: its own tabs first (the full monitor at
+# /monitor/, Timelapses, AI Monitoring, LaneTag), then a Pegboard tab with the
+# printer tools and extras. The tool pages are copies under
+# web/tools/<name>/index.html, refreshed by tools/sync-pegboard.sh; they keep
+# their site paths so their links to each other work.
 TOOL_PAGES = ("pegboard", "printer-plugins", "helix-layout", "spool-rack")
 
 
 async def front(request: web.Request) -> web.Response:
-    """/ opens Pegboard (the hash, e.g. #spools, is kept by the browser)."""
+    """/ opens the front page (the hash, e.g. #spools, is kept by the browser)."""
     learn_url(request)
     raise web.HTTPFound("/tools/pegboard/" + (f"?{request.query_string}" if request.query_string else ""))
 
@@ -69,9 +71,13 @@ async def tool_page(request: web.Request) -> web.Response:
         raise web.HTTPNotFound(text="no such tool")
     if not request.path.endswith("/"):
         raise web.HTTPFound(f"/tools/{name}/")
+    page = _page(f"tools/{name}/index.html")
     if name == "pegboard":
         learn_url(request)
-    return _page(f"tools/{name}/index.html")
+        # the page names itself PrintWarden once it finds this server; the tab
+        # title says so from the start
+        page.text = re.sub(r"<title>[^<]*</title>", "<title>PrintWarden</title>", page.text, count=1)
+    return page
 
 
 async def to_monitor(request: web.Request) -> web.Response:
