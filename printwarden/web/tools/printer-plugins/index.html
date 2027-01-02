@@ -1033,7 +1033,7 @@ async function loadZmod(base) {
   Q.rows = Object.values(rows).filter((r) => showOwn || !r.own).sort((a, b) => (a.own - b.own) || a.title.localeCompare(b.title));
   Q.ownCount = [ownAll.length, ownAll.filter((r) => r.on).length];
   // Installed already: by folder, the old folder name, the entry name, the catalog id or the repository.
-  const have = new Set(Object.keys(rows)), entries = new Set(Object.values(rows).map((r) => r.entry)),
+  const have = new Set(Object.keys(rows)), entries = new Set(Object.values(rows).map((r) => r.entry).filter(Boolean)),
     repos = new Set(Object.values(rows).map((r) => (r.repo || "").toLowerCase()).filter(Boolean));
   Q.more = catalogFor("zmod").filter((k) => !have.has(k.printer.zmod) && !(k.printer_old && have.has(k.printer_old.zmod))
     && !have.has(k.id) && !entries.has(k.entry) && !entries.has(k.printer.zmod) && !repos.has(k.repo.toLowerCase()));
