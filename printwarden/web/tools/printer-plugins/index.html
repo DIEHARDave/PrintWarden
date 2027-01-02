@@ -759,7 +759,7 @@ async function mrPostJson(base, path, body, ms = 30000) {
   if (!r.ok) {
     let m = `${r.status}`;
     try { const j = await r.json(); m = (j.error && j.error.message) || m; } catch (e) {}
-    throw new Error(m);
+    throw Object.assign(new Error(m), { status: r.status });
   }
   return (await r.json()).result;
 }
@@ -1247,7 +1247,11 @@ async function updatePlugin(r) {
   if (!await ask(`Update ${r.title} from ${u.version} to ${u.remote}?\n\nMoonraker's update manager updates it (entry ${u.entry}).` + after)) return;
   await work(r.name, async () => {
     say("updating…");
-    await mrPostJson(base, "/machine/update/upgrade", { name: u.entry }, 600000);
+    // Moonraker 0.9 (the Sovol M1D's) has the same call as "client"
+    await mrPostJson(base, "/machine/update/upgrade", { name: u.entry }, 600000).catch((e) => {
+      if (e.status !== 404) throw e;
+      return mrPostJson(base, "/machine/update/client", { name: u.entry }, 600000);
+    });
     say(`updated to ${u.remote}.` + (ONPRINTER && r.name === SELF ? " Reload this page to use the new version." : ""), "ok");
     if (Q.fw === "zmod") {
       const s = await printState(base);
