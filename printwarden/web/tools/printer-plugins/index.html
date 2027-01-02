@@ -189,7 +189,7 @@ table.plist input { width: 100%; }
   <table class="pl"><thead><tr><th>Plugin</th><th>On the printer</th><th>Latest</th><th></th></tr></thead><tbody id="plBody"></tbody></table>
   </section>
   <section id="panePrinter" class="pane">
-  <p class="small">The printer's own plugins, through its plugin manager: Zmod, DeltaKit Updater, Kiln OS or a Snapmaker U1 with Extended Firmware. Turn them on or off, update them, and install more: on Zmod and the U1 from <a href="https://github.com/DIEHARDave/helix-plugin-manager/blob/main/catalog.json" target="_blank" rel="noopener">this catalog</a>, on DeltaKit from DeltaKit Updater's list, on Kiln from Kiln's own catalog. Changes are refused while a print runs. <button id="ppCheck" style="margin-left:6px">Check for updates</button></p>
+  <p class="small">The printer's own plugins, through its plugin manager: Zmod, DeltaKit Updater, HydraKit, Kiln OS or a Snapmaker U1 with Extended Firmware. Turn them on or off, update them, and install more: on Zmod and the U1 from <a href="https://github.com/DIEHARDave/helix-plugin-manager/blob/main/catalog.json" target="_blank" rel="noopener">this catalog</a>, on DeltaKit and HydraKit from their own lists, on Kiln from Kiln's own catalog. Changes are refused while a print runs. <button id="ppCheck" style="margin-left:6px">Check for updates</button></p>
   <div id="ppStatus" class="small"></div>
   <table class="pl"><thead><tr><th>Plugin</th><th>State</th><th>Version</th><th></th></tr></thead><tbody id="ppBody"></tbody></table>
   </section>
@@ -232,6 +232,7 @@ table.plist input { width: 100%; }
   <ul class="small" style="margin-top:0">
     <li><b>Zmod</b> (Flashforge AD5M, AD5X, Creator 5 Pro): <code>ENABLE_PLUGIN</code> / <code>DISABLE_PLUGIN</code>. New plugins come from <a href="https://github.com/DIEHARDave/helix-plugin-manager/blob/main/catalog.json" target="_blank" rel="noopener">this catalog</a>.</li>
     <li><b>DeltaKit</b>: DeltaKit Updater's plugin list.</li>
+    <li><b>HydraKit</b> (Sovol M1D): HydraKit's plugin list.</li>
     <li><b>Kiln OS</b>: Kiln's own plugin commands and its signed catalog.</li>
     <li><b>Snapmaker U1</b> (paxx12's Extended Firmware): plugins installed and updated by Helix Plugins Manager's U1 part, from <a href="https://github.com/DIEHARDave/helix-plugin-manager/blob/main/catalog.json" target="_blank" rel="noopener">this catalog</a>, plus Firmware Config's settings. Needs Helix Plugins Manager's U1 part installed once (<a href="https://github.com/DIEHARDave/helix-plugin-manager#install-on-the-u1" target="_blank" rel="noopener">one command</a>).</li>
   </ul>
@@ -724,6 +725,7 @@ async function removePlugin(k) {
 //             catalog plugins are added to mod_data/user.moonraker.conf
 //   DeltaKit  DeltaKit Updater's /server/deltakit/ list / set (its
 //             registry is the catalog); it installs in the background
+//   HydraKit  the same on the Sovol M1D, at /server/hydrakit/
 //   Kiln OS   Kiln's own INSTALL / ENABLE / DISABLE / UPDATE / REMOVE_PLUGIN
 //             (printer.kiln_plugins); installs come from Kiln's signed catalog
 // Updates go through Moonraker's update manager where the plugin has an entry.
@@ -731,8 +733,8 @@ async function removePlugin(k) {
 const ZMOD_CONF_FILES = ["moonraker.conf", "mod_data/extra_plugins.moonraker.conf", "mod_data/plugins.moonraker.conf", "mod_data/user.moonraker.conf"];
 const ZMOD_PLUGINS_CFG = "mod_data/plugins.cfg", ZMOD_USER_CONF = "mod_data/user.moonraker.conf";
 // Never switched from here: the screen itself and the plugin managers.
-const PROTECTED = new Set(["helixscreen", "helix-screen", "helix", "flsun_updater", "flsun-updater", "deltakit_updater", "deltakit-updater"]);
-const FW_LABEL = { zmod: "Zmod", deltakit: "DeltaKit Updater", kiln: "Kiln OS", u1: "Snapmaker U1" };
+const PROTECTED = new Set(["helixscreen", "helix-screen", "helix", "flsun_updater", "flsun-updater", "deltakit_updater", "deltakit-updater", "hydrakit"]);
+const FW_LABEL = { zmod: "Zmod", kiln: "Kiln OS", u1: "Snapmaker U1" };
 // The list is read when the page opens, after each change made here, and on
 // Refresh: never in the background.
 const Q = { fw: null, base: "", rows: [], more: [], vinfo: {}, err: "", busy: "", note: "", kilnObj: "kiln_plugins", objects: null, pending: false, shown: "" };
@@ -825,7 +827,7 @@ async function waitMoonraker(base, say) {
   return null;
 }
 function catalogFor(fw) {
-  const key = fw === "deltakit" ? "flsun" : fw;
+  const key = fw === "deltakit" ? Q.dk.key : fw;
   return (P.catalog || []).filter((k) => k.kind === "printer" && k.printer && typeof k.printer[key] === "string" && offered(k));
 }
 // Whether this printer's Klipper has what the entry's `requires` asks for and
@@ -838,18 +840,27 @@ function offered(k) {
 }
 
 // DeltaKit Updater's API: /server/deltakit/, or before its v0.9.3 only
-// /server/flsun_plugins/. Q.dk is the one this printer answers on.
+// /server/flsun_plugins/. HydraKit (Sovol M1D) has the same one under its own
+// name. Q.dk is the one this printer answers on; key: its name in the catalog.
+const KITS = [
+  { path: "/server/deltakit/", label: "DeltaKit Updater", key: "flsun" },
+  { path: "/server/hydrakit/", label: "HydraKit", key: "hydrakit" },
+  { path: "/server/flsun_plugins/", label: "DeltaKit Updater", key: "flsun" },
+];
 async function deltakitList(base, ms) {
-  try {
-    const res = await mrJson(base, "/server/deltakit/list", ms);
-    Q.dk = "/server/deltakit/";
-    return res;
-  } catch (e) {
-    if (!e.status) throw e;  // no answer at all; an older LaneTag Link refuses the new path
-    const res = await mrJson(base, "/server/flsun_plugins/list", ms);
-    Q.dk = "/server/flsun_plugins/";
-    return res;
+  const last = Q.dkBase === base ? Q.dk : null;
+  let err;
+  for (const kit of last ? [last, ...KITS.filter((k) => k !== last)] : KITS) {
+    try {
+      const res = await mrJson(base, kit.path + "list", ms);
+      Q.dk = kit; Q.dkBase = base;
+      return res;
+    } catch (e) {
+      if (!e.status) throw e;  // no answer at all; an older LaneTag Link refuses the new paths
+      err = e;
+    }
   }
+  throw err;
 }
 
 async function detectFirmware(base) {
@@ -885,7 +896,7 @@ async function readPrinterPlugins(quiet = false) {
     else if (Q.fw === "deltakit") await loadDeltaKit(base);
     else if (Q.fw === "kiln") await loadKiln(base);
     else if (Q.fw === "u1") await loadU1(base);
-    else Q.err = "No plugin manager this page knows on this printer (Zmod, DeltaKit Updater, Kiln OS or a Snapmaker U1 with Extended Firmware). HelixScreen plugins are in the other tab.";
+    else Q.err = "No plugin manager this page knows on this printer (Zmod, DeltaKit Updater, HydraKit, Kiln OS or a Snapmaker U1 with Extended Firmware). HelixScreen plugins are in the other tab.";
   } catch (e) { Q.err = "Reading the plugins failed: " + e.message; }
   if (base === Q.base) renderPrinter();
 }
@@ -1117,10 +1128,10 @@ async function zmodRemove(r) {
   });
 }
 
-// ---------- DeltaKit Updater ----------
+// ---------- DeltaKit Updater and HydraKit ----------
 async function loadDeltaKit(base) {
   const res = await deltakitList(base, 15000);
-  if (!res.ready) { Q.err = "DeltaKit Updater is still setting up; try again in a minute."; return; }
+  if (!res.ready) { Q.err = `${Q.dk.label} is still setting up; try again in a minute.`; return; }
   const all = (res.plugins || []).filter((p) => p && p.name).map((p) => ({ name: p.name, title: p.title || p.name, about: p.description || "",
     want: p.enabled === true, installed: p.installed === true, updatesOff: p.updates === false, upd: updOf(entryOf([p.name], "")) }));
   Q.rows = all.filter((p) => p.installed || p.want);
@@ -1130,11 +1141,11 @@ async function loadDeltaKit(base) {
 }
 async function deltakitSet(p, on) {
   const base = Q.base, say = (t, k) => msg(`${p.title}: ${t}`, k);
-  if (!await ask(`${on ? "Install" : "Remove"} ${p.title}?\n\nDeltaKit Updater ${on ? "installs" : "removes"} it in the background, after any print. That may restart Klipper or Moonraker.`)) return;
+  if (!await ask(`${on ? "Install" : "Remove"} ${p.title}?\n\n${Q.dk.label} ${on ? "installs" : "removes"} it in the background, after any print. That may restart Klipper or Moonraker.`)) return;
   await work(p.name, async () => {
-    await mrPostJson(base, (Q.dk || "/server/flsun_plugins/") + "set", { name: p.name, enabled: on });
-    const cat = (P.catalog || []).find((k) => k.printer && k.printer.flsun === p.name);
-    if (cat) await setPmRecord(base, cat.id, on ? { kind: "printer", backend: "DeltaKit Updater" } : null);
+    await mrPostJson(base, Q.dk.path + "set", { name: p.name, enabled: on });
+    const cat = (P.catalog || []).find((k) => k.printer && k.printer[Q.dk.key] === p.name);
+    if (cat) await setPmRecord(base, cat.id, on ? { kind: "printer", backend: Q.dk.label } : null);
     say(on ? "will be installed in the background." : "will be removed in the background.", "ok");
   });
 }
@@ -1232,7 +1243,7 @@ async function u1Set(it, value) {
 async function updatePlugin(r) {
   const base = Q.base, u = r.upd, say = (t, k) => msg(`${r.title}: ${t}`, k);
   const why = await refuse(base, false); if (why) return say(why, "warn");
-  const after = Q.fw === "zmod" ? "\n\nZmod loads the new code at the next printer reboot; this page offers it afterwards." : Q.fw === "kiln" ? "\n\nRun RESTART afterwards if the plugin's notes ask for it." : "\n\nDeltaKit Updater sets the plugin up again afterwards; that may restart Klipper or Moonraker.";
+  const after = Q.fw === "zmod" ? "\n\nZmod loads the new code at the next printer reboot; this page offers it afterwards." : Q.fw === "kiln" ? "\n\nRun RESTART afterwards if the plugin's notes ask for it." : `\n\n${Q.dk ? Q.dk.label : "The plugin manager"} sets the plugin up again afterwards; that may restart Klipper or Moonraker.`;
   if (!await ask(`Update ${r.title} from ${u.version} to ${u.remote}?\n\nMoonraker's update manager updates it (entry ${u.entry}).` + after)) return;
   await work(r.name, async () => {
     say("updating…");
@@ -1304,10 +1315,10 @@ function renderPrinter() {
   const key = JSON.stringify([Q.fw, Q.err, Q.note, Q.busy, Q.pending, Q.rows, Q.more, Q.u1set, Q.ownCount, PRINTING]);
   if (key === Q.shown) return;
   Q.shown = key;
-  $("ppTitle").textContent = Q.fw ? FW_LABEL[Q.fw] : "";
+  $("ppTitle").textContent = Q.fw === "deltakit" ? Q.dk.label : Q.fw ? FW_LABEL[Q.fw] : "";
   let head = Q.err ? `<span style="color:var(--bad)">${esc(Q.err)}</span>` : !Q.fw ? "Reading…" : "";
   if (Q.fw === "zmod") head = `Zmod's plugins: switching one runs ENABLE_PLUGIN or DISABLE_PLUGIN, and Zmod restarts Klipper. <label><input type="checkbox" id="zmodOwn" ${load("hpm.zmodOwn", false) ? "checked" : ""}> Show Zmod's own plugins${Q.ownCount && Q.ownCount[0] ? ` (${Q.ownCount[0]}, ${Q.ownCount[1]} on)` : ""}</label>`;
-  if (Q.fw === "deltakit") head = "DeltaKit Updater's plugins. It installs and removes them in the background, after any print; this list follows it.";
+  if (Q.fw === "deltakit") head = `${Q.dk.label}'s plugins. It installs and removes them in the background, after any print; this list follows it.`;
   if (Q.fw === "kiln") head = "Kiln OS's plugins. Kiln switches, installs, updates and removes them itself, and restarts Klipper when needed. Installs come from Kiln's own plugin catalog." + (Q.note ? `<br>${esc(Q.note)}` : "");
   if (Q.fw === "u1") head = "The U1's plugins (Extended Firmware): installed and updated from their GitHub releases by Firmware Config's plugin action, as root. Install takes plugins from the catalog only. Firmware Config's own settings are at the end." + (Q.note ? `<br>${esc(Q.note)}` : "");
   if (Q.pending) head += '<br><b>Still working in the background:</b> press Refresh to see how far it got.';
@@ -1379,7 +1390,7 @@ function renderPrinter() {
     ]);
   }
   if (Q.fw && !Q.err) {
-    sect(Q.fw === "kiln" ? "Kiln's catalog" : Q.fw === "deltakit" ? "More from DeltaKit Updater" : "Get more (catalog)", Q.more.length);
+    sect(Q.fw === "kiln" ? "Kiln's catalog" : Q.fw === "deltakit" ? `More from ${Q.dk.label}` : "Get more (catalog)", Q.more.length);
     if (!Q.more.length) note("Nothing more to install here.");
   }
   const moreShown = Q.fw === "kiln" ? grouped(Q.more, [
